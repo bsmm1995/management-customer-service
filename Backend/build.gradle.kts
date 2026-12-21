@@ -8,6 +8,7 @@ plugins {
 group = "com.managementcustomerservice"
 version = "1.0.0"
 val pit = configurations.create("pit")
+val mapstruct = "1.6.3"
 
 dependencies {
     implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
@@ -17,6 +18,12 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
     implementation("org.webjars:swagger-ui:5.36.0")
+    compileOnly("org.projectlombok:lombok")
+    implementation("org.mapstruct:mapstruct:$mapstruct")
+    annotationProcessor(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+    annotationProcessor("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
+    annotationProcessor("org.mapstruct:mapstruct-processor:$mapstruct")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("tools.jackson.dataformat:jackson-dataformat-yaml")
     testImplementation("org.springframework.security:spring-security-test")
@@ -51,6 +58,10 @@ val apiSources = tasks.register<Sync>("apiSources") {
     filter { it.replace("org.springframework.lang.Nullable", "org.jspecify.annotations.Nullable") }
 }
 sourceSets.main { java.srcDir(apiSources) }
+tasks.compileJava {
+    options.compilerArgs.addAll(listOf("-Xlint:-processing",
+        "-Amapstruct.defaultComponentModel=spring", "-Amapstruct.unmappedTargetPolicy=ERROR"))
+}
 tasks.processResources { from(spec) { into("static") } }
 tasks.test { useJUnitPlatform { excludeTags("postgres") } }
 tasks.register<Test>("integrationTest") {
