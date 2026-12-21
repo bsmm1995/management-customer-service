@@ -1,0 +1,22 @@
+import { computed, Injectable, signal } from '@angular/core';
+import { Profile } from '@api/model/profile';
+
+/** The token stays in memory, so closing or reloading the page ends the session on this device. */
+@Injectable({ providedIn: 'root' })
+export class SessionStore {
+  private readonly bearer = signal('');
+  readonly profile = signal<Profile | null>(null);
+  readonly menu = signal<string[]>([]);
+  readonly token = this.bearer.asReadonly();
+  readonly active = computed(() => !!this.bearer() && !!this.profile());
+
+  authorize(token: string) {
+    this.bearer.set(token);
+  }
+
+  clear() {
+    this.bearer.set('');
+    this.profile.set(null);
+    this.menu.set([]);
+  }
+}
