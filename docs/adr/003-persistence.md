@@ -8,10 +8,10 @@ Two operators can request the same ticket type simultaneously or try to start se
 
 ## Decision
 
-Version the schema with Flyway. Use JPA for the customer lifecycle and JDBC for SQL operations that need explicit control over affected rows. Both participate in the application transaction against the same database.
+Version the schema with Flyway. Use JPA for records with a lifecycle: customers, staff, registers, plans, payment methods, contracts and payments. Use JDBC where the statement itself carries the rule: ticket numbering, register locking, sessions and aggregated reports. Both participate in the application transaction against the same database.
 
-- [V001](../../Backend/src/main/resources/db/migration/V001__counter_operations.sql) defines `next_ticket`. It inserts or increments a counter by prefix and business date and returns the code in one statement. The business day follows `America/Guayaquil`.
-- [V002](../../Backend/src/main/resources/db/migration/V002__active_work_and_history_indexes.sql) uses partial unique indexes to limit each register and cashier to one ticket in progress. Soft-deleted tickets are excluded.
+- [V002](../../Backend/src/main/resources/db/migration/V002__functions_and_triggers.sql) defines `next_ticket`. It inserts or increments a counter by prefix and business date and returns the code in one statement. The business day follows `America/Guayaquil`.
+- [V003](../../Backend/src/main/resources/db/migration/V003__indexes.sql) uses partial unique indexes to limit each register and cashier to one ticket in progress. Soft-deleted tickets are excluded.
 
 ## Consequences and verification
 

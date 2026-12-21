@@ -13,7 +13,7 @@ Centralize authentication in [Spring Security](../../Backend/src/main/java/com/m
 1. [Accounts](../../Backend/src/main/java/com/managementcustomerservice/identity/application/Accounts.java) checks the password using PBKDF2, creates a PostgreSQL session and signs a 30-minute HS256 JWT. The session identifier travels in `jti`. Supply the key through `JWT_KEY`.
 2. Angular keeps the token in memory and sends it in the API request's `Authorization` header. Menus and route guards guide navigation. Direct API calls undergo server-side authorization.
 3. Spring checks the signature, issuer and token lifetime. It verifies that the session remains valid and belongs to the user, that the role matches the current role and that the account is active and has not been soft-deleted.
-4. Use cases check roles through [Actor](../../Backend/src/main/java/com/managementcustomerservice/shared/adapter/Actor.java) and must enforce access to individual resources. A manager may propose an account, but only an administrator may approve it.
+4. Use cases check roles through [CurrentActor](../../Backend/src/main/java/com/managementcustomerservice/shared/application/port/CurrentActor.java) and must enforce access to individual resources. A manager may propose an account, but only an administrator may approve it.
 5. Logout removes the current session. A password reset invalidates all sessions for that account. A valid session does not establish recent user activity.
 
 ## Alternatives and consequences
