@@ -55,3 +55,7 @@ application-local.properties
 *.pfx
 *.keystore
 *.kdbx
+Frontend/src/api/.openapi-generator*
+Frontend/src/api/git_push.sh
+Frontend/src/api/README.md
+Frontend/src/api/.gitignore
