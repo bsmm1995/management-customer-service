@@ -1,0 +1,106 @@
+package com.managementcustomerservice.queue.application.service;
+
+import com.managementcustomerservice.identity.application.port.in.StaffDirectoryUseCase;
+import com.managementcustomerservice.queue.application.dto.TicketView;
+import com.managementcustomerservice.queue.application.dto.TicketViewer;
+import com.managementcustomerservice.queue.application.port.in.TicketCompletionUseCase;
+import com.managementcustomerservice.queue.application.port.in.TicketIssuanceUseCase;
+import com.managementcustomerservice.queue.application.port.in.TicketUseCase;
+import com.managementcustomerservice.queue.application.port.out.CashRegisterRepositoryPort;
+import com.managementcustomerservice.queue.application.port.out.QueueQueryPort;
+import com.managementcustomerservice.queue.application.port.out.TicketCustomerPort;
+import com.managementcustomerservice.queue.application.port.out.TicketRepositoryPort;
+import com.managementcustomerservice.queue.domain.exception.QueueError;
+import com.managementcustomerservice.queue.domain.model.CashRegister;
+import com.managementcustomerservice.queue.domain.model.Ticket;
+import com.managementcustomerservice.queue.domain.model.TicketStatus;
+import com.managementcustomerservice.queue.domain.model.TicketType;
+import com.managementcustomerservice.shared.application.dto.PageQuery;
+import com.managementcustomerservice.shared.application.dto.PageResult;
+import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
+import com.managementcustomerservice.shared.domain.exception.BusinessException;
+import com.managementcustomerservice.shared.domain.model.Role;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+class TicketService implements TicketUseCase, TicketCompletionUseCase {
+    private final TicketRepositoryPort tickets;
+    private final CashRegisterRepositoryPort registers;
+    private final QueueQueryPort queries;
+    private final TicketIssuanceUseCase issuance;
+    private final TicketCustomerPort customers;
+    private final StaffDirectoryUseCase staff;
+    private final CurrentUserPort currentUser;
+    private final Clock clock;
+
+    @Override
+    public long createAtCounter(long customerId, TicketType type) {
+        currentUser.requireAnyRole(Role.CASHIER);
+        return issuance.issue(customerId, type);
+    }
+
+    @Override
+    public long requestOwn(TicketType type) {
+        currentUser.requireAnyRole(Role.CUSTOMER);
+        long customer = customers.findIdByAccount(currentUser.id()).orElseThrow(BusinessException::notFound);
+        return issuance.issue(customer, type);
+    }
+
+    @Override
+    public void assign(long id, long registerId, long cashierId) {
+        currentUser.requireAnyRole(Role.MANAGER);
+        staff.requireActiveCashier(cashierId);
+        var register = registers.findForUpdate(registerId).orElseThrow(BusinessException::notFound);
+        var ticket = find(id);
+        ticket.assign(register, cashierId, currentUser.id());
+        tickets.save(ticket);
+    }
+
+    @Override
+    public void start(long id) {
+        currentUser.requireAnyRole(Role.CASHIER);
+        var register = findOpenRegister();
+        var ticket = find(id);
+        ticket.start(register.getId(), currentUser.id());
+        BusinessException.require(tickets.findServingCashier(register.getId()).isEmpty(), QueueError.SERVICE_IN_PROGRESS);
+        tickets.save(ticket);
+    }
+
+    @Override
+    public void complete(long ticketId, TicketType operation, long customerId) {
+        currentUser.requireAnyRole(Role.CASHIER);
+        var register = findOpenRegister();
+        var ticket = find(ticketId);
+        ticket.complete(operation, customerId, register.getId(), currentUser.id(), clock.instant());
+        tickets.save(ticket);
+    }
+
+    @Override
+    public void cancel(long id) {
+        currentUser.requireAnyRole(Role.MANAGER);
+        find(id).requireWaiting();
+        tickets.retire(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<TicketView> list(PageQuery query, TicketStatus status) {
+        return queries.findTickets(query, new TicketViewer(currentUser.id(), currentUser.role()), status);
+    }
+
+    private Ticket find(long id) {
+        return tickets.findForUpdate(id).orElseThrow(BusinessException::notFound);
+    }
+
+    private CashRegister findOpenRegister() {
+        return registers.findBySessionForUpdate(currentUser.sessionId())
+            .orElseThrow(() -> new BusinessException(QueueError.CASH_REGISTER_NOT_OPEN));
+    }
+}

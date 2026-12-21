@@ -1,7 +1,7 @@
-package com.managementcustomerservice.queue.application;
+package com.managementcustomerservice.queue.application.dto;
 
-import com.managementcustomerservice.queue.domain.TicketStatus;
-import com.managementcustomerservice.queue.domain.TicketType;
+import com.managementcustomerservice.queue.domain.model.TicketStatus;
+import com.managementcustomerservice.queue.domain.model.TicketType;
 
 public record TicketView(long id, long customerId, String customerName, String code, TicketType type,
                          TicketStatus status, Long registerId, String registerName, Long cashierId,
