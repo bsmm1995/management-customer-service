@@ -1,3 +1,6 @@
+--liquibase formatted sql
+
+--changeset customer-service:001-schema
 CREATE TABLE staff (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username varchar(20) NOT NULL CHECK (username ~ '^[a-zA-Z0-9]{8,20}$' AND username ~ '[0-9]' AND username ~ '[a-zA-Z]'),

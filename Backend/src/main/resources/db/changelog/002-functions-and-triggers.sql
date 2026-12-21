@@ -1,3 +1,6 @@
+--liquibase formatted sql
+
+--changeset customer-service:002-functions-and-triggers splitStatements:false
 CREATE FUNCTION next_ticket(prefix_code varchar, day_key date) RETURNS text
 LANGUAGE sql AS $$
     INSERT INTO counters VALUES(prefix_code,day_key,1)

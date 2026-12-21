@@ -1,3 +1,6 @@
+--liquibase formatted sql
+
+--changeset customer-service:003-indexes
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE UNIQUE INDEX staff_username ON staff (lower(username));
