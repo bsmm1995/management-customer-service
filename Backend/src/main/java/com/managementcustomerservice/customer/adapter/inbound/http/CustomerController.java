@@ -1,36 +1,38 @@
-package com.managementcustomerservice.customer;
+package com.managementcustomerservice.customer.adapter.inbound.http;
 
+import com.managementcustomerservice.customer.application.Customers;
+import com.managementcustomerservice.customer.domain.CustomerStatus;
+import com.managementcustomerservice.shared.application.Search;
 import contract.api.CustomersApi;
 import contract.model.CustomerInput;
 import contract.model.Lookup;
 import contract.model.Registration;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
-import static com.managementcustomerservice.adapter.inbound.http.Responses.created;
-import static com.managementcustomerservice.adapter.inbound.http.Responses.ok;
+import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.created;
+import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.ok;
 
 @RestController
+@RequiredArgsConstructor
 public class CustomerController implements CustomersApi {
     private final Customers customers;
-
-    public CustomerController(Customers customers) {
-        this.customers = customers;
-    }
+    private final CustomerRequestMapper mapper;
 
     @Override
     public ResponseEntity<?> createCustomer(CustomerInput body) {
-        return created(customers.create(body));
+        return created(customers.create(mapper.toDetails(body)));
     }
 
     @Override
     public ResponseEntity<?> register(Registration body) {
-        return created(customers.register(body));
+        return created(customers.register(mapper.toRegistration(body)));
     }
 
     @Override
     public ResponseEntity<?> customers(Integer page, Integer size, String search) {
-        return ok(customers.search(page, size, search));
+        return ok(customers.search(new Search(page, size, search)));
     }
 
     @Override
@@ -40,13 +42,13 @@ public class CustomerController implements CustomersApi {
 
     @Override
     public ResponseEntity<?> editCustomer(Long id, CustomerInput body) {
-        customers.edit(id, body);
+        customers.edit(id, mapper.toDetails(body));
         return ResponseEntity.noContent().build();
     }
 
     @Override
     public ResponseEntity<?> changeCustomerStatus(Long id, contract.model.CustomerState body) {
-        customers.changeStatus(id, body.getStatus().name());
+        customers.changeStatus(id, CustomerStatus.valueOf(body.getStatus().name()));
         return ResponseEntity.noContent().build();
     }
 
