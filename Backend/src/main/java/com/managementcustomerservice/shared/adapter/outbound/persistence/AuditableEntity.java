@@ -5,9 +5,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
+import lombok.Getter;
+
 import java.net.InetAddress;
 import java.time.Instant;
-import lombok.Getter;
 
 @Getter
 @MappedSuperclass

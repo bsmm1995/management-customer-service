@@ -5,10 +5,11 @@ import com.managementcustomerservice.shared.application.Search;
 import com.managementcustomerservice.shared.domain.Problem;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
-import java.util.Optional;
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
@@ -21,7 +22,9 @@ public class EntityStore {
         return entity.getId();
     }
 
-    /** Pending changes reach the database here, so constraint failures surface inside the use case. */
+    /**
+     * Pending changes reach the database here, so constraint failures surface inside the use case.
+     */
     public void save() {
         em.flush();
     }
@@ -39,7 +42,9 @@ public class EntityStore {
         return find(type, id, LockModeType.PESSIMISTIC_WRITE);
     }
 
-    /** Keeps the row from being retired while another record starts to reference it. */
+    /**
+     * Keeps the row from being retired while another record starts to reference it.
+     */
     public <T extends AuditableEntity> T shared(Class<T> type, long id) {
         return find(type, id, LockModeType.PESSIMISTIC_READ);
     }

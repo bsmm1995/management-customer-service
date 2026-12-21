@@ -1,10 +1,13 @@
 package com.managementcustomerservice.shared.application.port;
 
 import com.managementcustomerservice.shared.domain.Role;
+
 import java.util.UUID;
 
 public interface CurrentActor {
-    /** Audit identifier for operations without an authenticated account. */
+    /**
+     * Audit identifier for operations without an authenticated account.
+     */
     long SYSTEM = 0;
 
     UUID session();

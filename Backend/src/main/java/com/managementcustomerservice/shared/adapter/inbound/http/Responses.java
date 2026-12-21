@@ -39,7 +39,7 @@ public final class Responses {
     }
 
     public static ResponseEntity<?> ok(Object data) {
-        if (data instanceof Page<?> (var rows, var page, var size, var total)) {
+        if (data instanceof Page<?>(var rows, var page, var size, var total)) {
             long pages = Math.ceilDiv(total, size);
             var pagination = new Pagination(page, size, total, pages,
                 page + 1 < pages, page > 0);

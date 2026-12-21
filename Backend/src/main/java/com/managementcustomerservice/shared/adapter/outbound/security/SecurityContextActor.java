@@ -6,13 +6,14 @@ import com.managementcustomerservice.shared.domain.CommonError;
 import com.managementcustomerservice.shared.domain.Problem;
 import com.managementcustomerservice.shared.domain.Role;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Set;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.util.Set;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -28,12 +29,16 @@ class SecurityContextActor implements CurrentActor {
 
     @Override
     public UUID session() {
-        return UUID.fromString(jwt().getId());
+        String id = jwt().getId();
+        assert id != null;
+        return UUID.fromString(id);
     }
 
     @Override
     public long id() {
-        return Long.parseLong(jwt().getSubject());
+        String subject = jwt().getSubject();
+        assert subject != null;
+        return Long.parseLong(subject);
     }
 
     @Override

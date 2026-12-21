@@ -1,10 +1,13 @@
 package com.managementcustomerservice.shared.adapter.outbound.persistence;
 
 import com.managementcustomerservice.shared.application.Search;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Conditions use the alias {@code e}. Values are always bound as parameters. */
+/**
+ * Conditions use the alias {@code e}. Values are always bound as parameters.
+ */
 public record Filter(String condition, Map<String, Object> parameters) {
     public Filter {
         parameters = Map.copyOf(parameters);
