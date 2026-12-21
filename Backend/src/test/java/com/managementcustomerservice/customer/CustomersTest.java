@@ -5,6 +5,7 @@ import com.managementcustomerservice.shared.adapter.Actor;
 import com.managementcustomerservice.shared.adapter.Database;
 import com.managementcustomerservice.shared.domain.Problem;
 import contract.model.CustomerInput;
+import com.managementcustomerservice.shared.application.Search;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceException;
@@ -81,7 +82,7 @@ class CustomersTest {
 
     @Test
     void searchEscapesWildcardCharacters() {
-        assertEquals("% a!%!_!!b  %", Customers.pattern(" a%_!b  "));
-        assertEquals("%", Customers.pattern(null));
+        assertEquals("%a!%!_!!b%", new Search(0, 10, " a%_!b  ").pattern());
+        assertEquals("%%", new Search(0, 10, null).pattern());
     }
 }

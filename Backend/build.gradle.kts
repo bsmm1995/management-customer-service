@@ -18,6 +18,7 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
     implementation("org.webjars:swagger-ui:5.36.0")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("tools.jackson.dataformat:jackson-dataformat-yaml")
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
