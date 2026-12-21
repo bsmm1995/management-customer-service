@@ -1,0 +1,9 @@
+.git
+.tools
+.gradle
+**/build
+**/node_modules
+**/dist
+**/.angular
+.env
+.junie
