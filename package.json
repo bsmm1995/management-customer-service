@@ -8,6 +8,7 @@
     "start": "npm start -w web",
     "build": "npm run build -w web",
     "test": "npm test -w web -- --watch=false",
-    "check": "npm test && npm run build"
+    "check": "npm test && npm run build",
+    "demo": "node scripts/demo-data.mjs"
   }
 }
