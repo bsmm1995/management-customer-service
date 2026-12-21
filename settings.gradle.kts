@@ -4,4 +4,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "management-customer-service"
-include(":services:management-customer-service")
+include(":Backend")

@@ -1,0 +1,64 @@
+plugins {
+    java
+    jacoco
+    id("org.springframework.boot")
+    id("org.openapi.generator") version "7.28.0"
+}
+
+group = "com.managementcustomerservice"
+version = "1.0.0"
+val pit = configurations.create("pit")
+
+dependencies {
+    implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+    listOf("webmvc", "security", "validation", "data-jpa", "flyway", "mail", "security-oauth2-resource-server").forEach {
+        implementation("org.springframework.boot:spring-boot-starter-$it")
+    }
+    implementation("org.flywaydb:flyway-database-postgresql")
+    runtimeOnly("org.postgresql:postgresql")
+    implementation("org.webjars:swagger-ui:5.36.0")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.security:spring-security-test")
+    testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    pit("org.pitest:pitest-command-line:1.31.1")
+    pit("org.pitest:pitest-junit5-plugin:1.2.3")
+}
+
+val spec = rootProject.file("docs/openapi.yaml")
+openApiGenerate {
+    generatorName.set("spring")
+    inputSpec.set(spec.absolutePath)
+    outputDir.set(layout.buildDirectory.dir("api").get().asFile.path)
+    apiPackage.set("contract.api")
+    modelPackage.set("contract.model")
+    configOptions.set(mapOf("useSpringBoot4" to "true", "useJakartaEe" to "true",
+        "generateGenericResponseEntity" to "true", "interfaceOnly" to "true", "skipDefaultInterface" to "true", "useBeanValidation" to "true",
+        "openApiNullable" to "false", "documentationProvider" to "none", "annotationLibrary" to "none",
+        "hideGenerationTimestamp" to "true", "useTags" to "true"))
+}
+tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("angularClient") {
+    generatorName.set("typescript-angular")
+    inputSpec.set(spec.absolutePath)
+    outputDir.set(rootProject.file("Frontend/src/api").path)
+    configOptions.set(mapOf("ngVersion" to "22.3.4", "providedIn" to "root"))
+}
+sourceSets.main { java.srcDir(layout.buildDirectory.dir("api/src/main/java")) }
+tasks.compileJava { dependsOn(tasks.openApiGenerate) }
+tasks.processResources { from(spec) { into("static") } }
+tasks.test { useJUnitPlatform { excludeTags("postgres") } }
+tasks.register<Test>("integrationTest") {
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("postgres") }
+}
+tasks.jacocoTestReport { dependsOn(tasks.test); reports { xml.required.set(true) } }
+tasks.register<JavaExec>("pitest") {
+    dependsOn(tasks.testClasses)
+    classpath = pit + sourceSets.test.get().runtimeClasspath
+    mainClass.set("org.pitest.mutationtest.commandline.MutationCoverageReport")
+    args("--targetClasses", "com.managementcustomerservice.*.domain.*",
+        "--targetTests", "com.managementcustomerservice.*RulesTest",
+        "--reportDir", layout.buildDirectory.dir("reports/pit").get().asFile.path,
+        "--sourceDirs", file("src/main/java").path)
+}
