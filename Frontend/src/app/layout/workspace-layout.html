@@ -1,0 +1,94 @@
+<a class="skip-link" href="#content" (click)="$event.preventDefault(); content.focus()">
+  Ir al contenido
+</a>
+
+<ng-template #navigation>
+  <nav aria-label="Secciones" class="flex-1 overflow-y-auto">
+    <ul class="list-none m-0 p-0 flex flex-column gap-1">
+      @for (link of links(); track link.path) {
+        <li>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="nav-active"
+            ariaCurrentWhenActive="page"
+            class="nav-link no-underline border-round-lg px-3 flex align-items-center gap-3"
+            (click)="open.set(false)"
+          >
+            <i [class]="link.icon" aria-hidden="true"></i>
+            {{ link.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+  @if (profile(); as person) {
+    <div class="border-top-1 surface-border pt-3 mt-3">
+      <p class="m-0 px-3 font-semibold overflow-hidden text-overflow-ellipsis">
+        {{ person.username }}
+      </p>
+      <p class="m-0 px-3 mb-2 text-sm text-color-secondary">{{ roles[person.role] }}</p>
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [text]="true"
+        class="w-full justify-content-start"
+        [disabled]="leaving()"
+        (click)="signOut()"
+      >
+        <i class="pi pi-sign-out" pButtonIcon aria-hidden="true"></i>
+        <span pButtonLabel>{{ leaving() ? 'Cerrando…' : 'Cerrar sesión' }}</span>
+      </button>
+    </div>
+  }
+</ng-template>
+
+<header
+  class="lg:hidden sticky top-0 z-5 surface-card border-bottom-1 surface-border flex align-items-center justify-content-between px-3 py-2"
+>
+  <a routerLink="/home" class="no-underline text-color" aria-label="Atención al cliente, inicio">
+    <app-brand />
+  </a>
+  <button
+    pButton
+    type="button"
+    severity="secondary"
+    [text]="true"
+    aria-label="Abrir menú"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(true)"
+  >
+    <i class="pi pi-bars" pButtonIcon aria-hidden="true"></i>
+  </button>
+</header>
+
+<p-drawer [(visible)]="open" position="right" ariaCloseLabel="Cerrar menú" styleClass="w-18rem">
+  <ng-template #header><span class="font-semibold">Menú</span></ng-template>
+  <div class="flex flex-column h-full">
+    <ng-container [ngTemplateOutlet]="navigation" />
+  </div>
+</p-drawer>
+
+<div class="flex">
+  <aside
+    class="hidden lg:flex flex-column flex-shrink-0 w-17rem h-screen sticky top-0 surface-card border-right-1 surface-border px-3 py-4"
+  >
+    <a
+      routerLink="/home"
+      class="no-underline text-color px-2 mb-4"
+      aria-label="Atención al cliente, inicio"
+    >
+      <app-brand />
+    </a>
+    <ng-container [ngTemplateOutlet]="navigation" />
+  </aside>
+  <main #content id="content" tabindex="-1" class="flex-1 min-w-0 px-3 md:px-5 py-4 md:py-5">
+    <div class="max-w-screen-xl mx-auto">
+      @if (error()) {
+        <p-message severity="error" class="mb-3 block">{{ error() }}</p-message>
+      }
+      <router-outlet />
+    </div>
+  </main>
+</div>
