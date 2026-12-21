@@ -78,16 +78,32 @@
       "value": "20"
     },
     {
-      "key": "cashierSearch",
-      "value": ""
-    },
-    {
       "key": "customerStatus",
       "value": "ACTIVE"
     },
     {
       "key": "ticketStatus",
       "value": "WAITING"
+    },
+    {
+      "key": "newRegisterId",
+      "value": ""
+    },
+    {
+      "key": "newServiceId",
+      "value": ""
+    },
+    {
+      "key": "newMethodId",
+      "value": ""
+    },
+    {
+      "key": "paymentId",
+      "value": ""
+    },
+    {
+      "key": "activityGroup",
+      "value": "REGISTER"
     }
   ],
   "item": [
@@ -685,10 +701,102 @@
       ]
     },
     {
+      "name": "createRegister",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/registers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"C01\"\n}"
+        },
+        "description": "Administrator only. Names are unique among active records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('newRegisterId', String(pm.response.json().data.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "editRegister",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/registers/{{newRegisterId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"C01\"\n}"
+        },
+        "description": "Administrator only."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "deleteRegister",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/registers/{{newRegisterId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Administrator only. The record is retained for audit and rejected while it is in use."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "cashiers",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/cashiers?page={{page}}&size={{size}}&search={{cashierSearch}}",
+        "url": "{{baseUrl}}/cashiers?page={{page}}&size={{size}}",
         "header": [
           {
             "key": "Content-Type",
@@ -1051,6 +1159,98 @@
       ]
     },
     {
+      "name": "createService",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/services",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Fiber 200\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
+        },
+        "description": "Administrator only. Names are unique among active records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('newServiceId', String(pm.response.json().data.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "editService",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/services/{{newServiceId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Fiber 200\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
+        },
+        "description": "Administrator only."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "deleteService",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/services/{{newServiceId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Administrator only. The record is retained for audit and rejected while it is in use."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "methods",
       "request": {
         "method": "GET",
@@ -1074,6 +1274,98 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "createMethod",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/payment-methods",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mobile wallet\"\n}"
+        },
+        "description": "Administrator only. Names are unique among active records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('newMethodId', String(pm.response.json().data.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "editMethod",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/payment-methods/{{newMethodId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mobile wallet\"\n}"
+        },
+        "description": "Administrator only."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "deleteMethod",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/payment-methods/{{newMethodId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Administrator only. The record is retained for audit and rejected while it is in use."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
             ]
           }
         }
@@ -1299,7 +1591,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));"
+              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('paymentId', String(pm.response.json().data.id));"
             ]
           }
         }
@@ -1335,6 +1628,31 @@
       ]
     },
     {
+      "name": "voidPayment",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/payments/{{paymentId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Administrator only. The record is retained for audit. Its amount cannot be edited."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "dashboard",
       "request": {
         "method": "GET",
@@ -1350,6 +1668,31 @@
           }
         ],
         "description": "Show account state and staffing activity within an inclusive date range. Administrator only."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activity",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboard/activity?group={{activityGroup}}&page={{page}}&size={{size}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Administrator only. Lists active registers, cashiers or managers with their completed tickets, busiest first."
       },
       "event": [
         {
