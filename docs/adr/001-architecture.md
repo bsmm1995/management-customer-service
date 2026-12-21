@@ -1,19 +1,19 @@
-# ADR 001 · Un backend modular con Spring MVC
+# ADR 001 · Modular backend with Spring MVC
 
-**Estado** Aceptada
+**Status** Accepted
 
-## Contexto
+## Context
 
-El alta pública crea una cuenta, un cliente y un turno de suscripción. Una falla al emitir el turno debe deshacer el alta completa. La prueba exige JPA o Hibernate y pide entregar backend y frontend en contenedores.
+Public registration creates an account, a customer and a subscription ticket. Failure to issue the ticket must roll back the entire registration. The exercise requires JPA or Hibernate and separate containers for the backend and frontend.
 
-## Decisión
+## Decision
 
-Desplegar Angular y una API Spring Boot por separado. Organizar el backend por capacidades de negocio, con identidad, clientes, turnos y facturación dentro del mismo proceso. Los controladores adaptan HTTP y los servicios de aplicación delimitan las transacciones. Reservar el código compartido para funciones como identidad del solicitante, paginación y errores.
+Package Angular and the Spring Boot API separately. Organize the backend around identity, customers, queue management and billing within one process. Controllers adapt HTTP requests and application services define transaction boundaries. Share infrastructure for the authenticated actor, pagination and error handling.
 
-Usar Spring MVC porque JPA y JDBC realizan llamadas bloqueantes. Con WebFlux habría que aislar esas llamadas de los hilos que procesan eventos. Separar cada capacidad en un microservicio exigiría además coordinar fallos entre procesos.
+JPA and JDBC make blocking calls. Spring MVC accommodates them directly. WebFlux would require isolating these calls from event loop threads. Running each capability as a microservice would also require coordinating failures across processes.
 
-## Consecuencias y comprobación
+## Consequences and verification
 
-El backend se publica y escala como una unidad. Compartir base de datos permite transacciones locales, aunque facilita dependencias entre módulos. [Customers.register](../../Backend/src/main/java/com/managementcustomerservice/customer/Customers.java) llama a identidad y escribe directamente en turnos. Antes de extraer ese módulo, encapsular la emisión del turno y definir cómo compensar un alta incompleta.
+The backend scales and ships as one unit. A common database supports local transactions but makes cross-module dependencies easy to introduce. [Customers.register](../../Backend/src/main/java/com/managementcustomerservice/customer/Customers.java) calls identity and writes directly to the tickets table. Before extracting queue management, encapsulate ticket issuance and define how to compensate for partial registration.
 
-Para verificar la atomicidad, provocar un conflicto de identificación durante el registro y comprobar que tampoco queda una cuenta nueva ni un turno adicional.
+Force a duplicate identification number during registration and verify that neither a new account nor an extra ticket remains.

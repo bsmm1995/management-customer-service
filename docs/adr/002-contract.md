@@ -1,19 +1,19 @@
-# ADR 002 · Contrato HTTP compartido
+# ADR 002 · Shared HTTP contract
 
-**Estado** Aceptada
+**Status** Accepted
 
-## Contexto
+## Context
 
-La prueba pide respuestas uniformes, documentación Swagger y una colección Postman. Mantener las firmas manualmente en Java y TypeScript permite que cambien de forma independiente.
+The exercise requires consistent responses, Swagger documentation and a Postman collection. Manually maintaining Java and TypeScript signatures allows the two clients of the contract to drift apart.
 
-## Decisión
+## Decision
 
-Definir primero rutas, operaciones, esquemas y seguridad en [OpenAPI](../openapi.yaml). Las tareas de [Gradle](../../Backend/build.gradle.kts) generan las interfaces y modelos de Spring y el cliente Angular. Los controladores implementan las interfaces. Actualizar la [colección Postman](../../postman/customer-service.postman_collection.json) al cambiar las operaciones.
+Define paths, operations, schemas and security in [OpenAPI](../openapi.yaml) first. [Gradle tasks](../../Backend/build.gradle.kts) generate Spring interfaces and models and the Angular client. Controllers implement the generated interfaces. Update the [Postman collection](../../postman/customer-service.postman_collection.json) when operations change.
 
-Una alternativa sería deducir el contrato de anotaciones Java. Eso obligaría al frontend a esperar la implementación de los controladores para disponer de las nuevas firmas.
+Deriving the contract from Java annotations would make frontend developers wait for controller changes before obtaining new signatures.
 
-## Consecuencias y comprobación
+## Consequences and verification
 
-Los cambios del contrato pueden afectar a ambos proyectos. Evitar correcciones manuales en código generado. Desde la raíz, regenerar y compilar con `./gradlew :Backend:openApiGenerate :Backend:angularClient :Backend:compileJava` y ejecutar `npm run check` con las dependencias instaladas.
+Contract changes can affect both projects. Avoid manual edits to generated code. From the repository root, regenerate and compile with `./gradlew :Backend:openApiGenerate :Backend:angularClient :Backend:compileJava`. With frontend dependencies installed, run `npm run check`.
 
-La compilación no verifica el contenido real de cada respuesta. Contrastar en pruebas HTTP los campos, códigos de estado y el identificador de solicitud con el contrato. En particular, distinguir un 401 por credenciales inválidas de un 403 por permisos insuficientes.
+Compilation alone cannot validate response bodies. Compare fields, status codes and request identifiers against the contract in HTTP tests. In particular, distinguish invalid credentials (401) from insufficient permissions (403).

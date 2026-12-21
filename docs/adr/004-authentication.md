@@ -1,27 +1,27 @@
-# ADR 004 · Autenticación centralizada y sesiones revocables
+# ADR 004 · Central authentication and revocable sessions
 
-**Estado** Aceptada
+**Status** Accepted
 
-## Contexto
+## Context
 
-La prueba exige inicio de sesión, recuperación de contraseña, rutas protegidas, menú por rol e indicadores de sesión. El interceptor con JWT figura como opcional en la página 5. El [contrato de la API](../openapi.yaml) adopta Bearer JWT. Un administrador debe poder bloquear una cuenta antes de que caduque su token.
+The exercise requires login, password recovery, protected routes, role-based navigation and session indicators. Page 5 describes the JWT interceptor as optional. The [API contract](../openapi.yaml) uses Bearer JWTs. Administrators must be able to block an account before its token expires.
 
-## Decisión
+## Decision
 
-Centralizar la autenticación en [Spring Security](../../Backend/src/main/java/com/managementcustomerservice/configuration/SecurityConfiguration.java). La API admite acceso público al inicio de sesión, solicitud y consumo de recuperación, registro y recursos de documentación. El resto de las operaciones de negocio requiere autenticación.
+Centralize authentication in [Spring Security](../../Backend/src/main/java/com/managementcustomerservice/configuration/SecurityConfiguration.java). Allow public access to login, password recovery requests and resets, registration and documentation assets. Require authentication for all other business operations.
 
-1. [Accounts](../../Backend/src/main/java/com/managementcustomerservice/identity/application/Accounts.java) comprueba la contraseña con PBKDF2, crea una sesión en PostgreSQL y firma un JWT HS256 de 30 minutos. El identificador de sesión viaja en `jti`. La clave se suministra mediante `JWT_KEY`.
-2. Angular conserva el token en memoria y lo envía en la cabecera `Authorization` de la API. El menú y las rutas protegidas orientan al usuario. Los permisos se verifican también al invocar directamente la API.
-3. Spring valida firma, emisor y vigencia. Comprueba que la sesión sigue vigente, pertenece al usuario y coincide con su rol actual y que la cuenta está activa y sin baja lógica.
-4. Los casos de uso verifican los roles mediante [Actor](../../Backend/src/main/java/com/managementcustomerservice/shared/adapter/Actor.java) y deben restringir el acceso al recurso solicitado. Por ejemplo, un gestor puede proponer un usuario, pero solo un administrador puede aprobarlo.
-5. Cerrar sesión elimina la sesión actual. El restablecimiento de contraseña invalida las sesiones de la cuenta. Una sesión vigente indica que las credenciales siguen habilitadas, sin demostrar actividad reciente del usuario.
+1. [Accounts](../../Backend/src/main/java/com/managementcustomerservice/identity/application/Accounts.java) checks the password using PBKDF2, creates a PostgreSQL session and signs a 30-minute HS256 JWT. The session identifier travels in `jti`. Supply the key through `JWT_KEY`.
+2. Angular keeps the token in memory and sends it in the API request's `Authorization` header. Menus and route guards guide navigation. Direct API calls undergo server-side authorization.
+3. Spring checks the signature, issuer and token lifetime. It verifies that the session remains valid and belongs to the user, that the role matches the current role and that the account is active and has not been soft-deleted.
+4. Use cases check roles through [Actor](../../Backend/src/main/java/com/managementcustomerservice/shared/adapter/Actor.java) and must enforce access to individual resources. A manager may propose an account, but only an administrator may approve it.
+5. Logout removes the current session. A password reset invalidates all sessions for that account. A valid session does not establish recent user activity.
 
-## Alternativas y consecuencias
+## Alternatives and consequences
 
-Validar únicamente la firma y la expiración dejaría una ventana de acceso tras revocar una sesión. Consultar PostgreSQL en cada petición protegida añade latencia y dependencia de su disponibilidad. Spring prescinde de la sesión HTTP del contenedor y conserva el estado de revocación en la base de datos.
+Checking signature and expiration alone would leave an access window after revocation. Querying PostgreSQL on each protected request adds latency and an availability dependency. Spring avoids servlet sessions and stores revocation state in the database.
 
-Con una única API, un gateway adicional duplicaría parte de la configuración y agregaría otro componente operativo. Revisar esta decisión si aparecen servicios desplegados de forma independiente o se exige inicio de sesión corporativo. En ese caso evaluar por separado el enrutamiento y el proveedor de identidad. Mantener la autorización de cada recurso en el servicio responsable.
+For a single API, a separate gateway would duplicate configuration and add operational overhead. Revisit this decision if services deploy independently or corporate single sign-on becomes necessary. Evaluate routing and identity providers separately. Keep resource authorization in the responsible service.
 
-## Comprobación
+## Verification
 
-Reutilizar un token después de cerrar sesión, bloquear la cuenta o restablecer la contraseña debe producir 401. Un gestor autenticado que intente aprobar un usuario debe recibir 403. Comprobar además que un cliente no pueda leer turnos de otro cambiando el identificador.
+Reusing a token after logout, account blocking or a password reset should return 401. An authenticated manager attempting to approve a user should receive 403. Verify that changing an identifier cannot reveal another customer's tickets.
