@@ -1,12 +1,31 @@
+@use '@fontsource-variable/hanken-grotesk';
+@use '@fontsource-variable/bricolage-grotesque';
+
+// PrimeNG and PrimeFlex cover layout, spacing and controls. This file only holds what they lack.
+:root {
+  --font-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--font-text);
+  // Paper of the counter ticket. It identifies tickets and never an action.
+  --ticket-paper: #ffc845;
+  --ticket-ink: var(--p-primary-950);
+  --ticket-notch: 0.75rem;
+  --touch-target: 2.75rem;
+}
+
 html {
   color-scheme: light dark;
 }
 
 body {
   margin: 0;
-  background: light-dark(var(--p-surface-100), var(--p-surface-950));
+  background: light-dark(var(--p-surface-50), var(--p-surface-950));
   color: var(--p-text-color);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-text);
+}
+
+button,
+input {
+  font-family: inherit;
 }
 
 a {
@@ -18,7 +37,160 @@ a {
   outline-offset: 2px;
 }
 
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
 td,
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.overflow-wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+
+.field-error {
+  color: light-dark(var(--p-red-700), var(--p-red-300));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  inset: 0.5rem auto auto 0.5rem;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+.nav-link {
+  min-height: var(--touch-target);
+  color: var(--p-text-color);
+
+  &:hover {
+    background: light-dark(var(--p-surface-100), var(--p-surface-800));
+  }
+
+  &.nav-active {
+    background: light-dark(var(--p-primary-50), var(--p-primary-900));
+    color: light-dark(var(--p-primary-800), var(--p-primary-100));
+    font-weight: 600;
+  }
+}
+
+.brand-ticket {
+  fill: var(--ticket-paper);
+}
+
+.brand-signal {
+  stroke: var(--ticket-ink);
+}
+
+.ticket {
+  border-radius: 0.75rem;
+  background: var(--ticket-paper);
+  color: var(--ticket-ink);
+}
+
+// Dashed fold with a half circle cut at each side, as in a tear-off ticket.
+.ticket-cut {
+  position: relative;
+  margin-inline: calc(var(--ticket-notch) * 1.5);
+  border-top: 2px dashed color-mix(in srgb, var(--ticket-ink) 45%, transparent);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--ticket-notch) * -1 - 1px);
+    width: var(--ticket-notch);
+    height: calc(var(--ticket-notch) * 2);
+    background: light-dark(var(--p-surface-50), var(--p-surface-950));
+  }
+
+  &::before {
+    left: calc(var(--ticket-notch) * -1.5);
+    border-radius: 0 var(--ticket-notch) var(--ticket-notch) 0;
+  }
+
+  &::after {
+    right: calc(var(--ticket-notch) * -1.5);
+    border-radius: var(--ticket-notch) 0 0 var(--ticket-notch);
+  }
+}
+
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.steps li {
+  border-top: 4px solid light-dark(var(--p-surface-300), var(--p-surface-600));
+
+  &.step-reached {
+    border-color: var(--p-primary-color);
+  }
+}
+
+.step-button {
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+
+  &:enabled {
+    cursor: pointer;
+  }
+}
+
+.bar {
+  height: 0.5rem;
+  border-radius: 1rem;
+  background: light-dark(var(--p-surface-100), var(--p-surface-800));
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--p-primary-color);
+}
+
+@media (pointer: coarse) {
+  .p-button {
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }
