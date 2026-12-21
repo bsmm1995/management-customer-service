@@ -1,14 +1,12 @@
 package com.managementcustomerservice.configuration;
 
-import com.managementcustomerservice.identity.application.Accounts;
-import com.managementcustomerservice.identity.application.Recovery;
-import com.managementcustomerservice.shared.adapter.Actor;
-import com.managementcustomerservice.shared.adapter.Database;
+import com.managementcustomerservice.identity.adapter.outbound.security.JwtTokenIssuer;
+import com.managementcustomerservice.identity.application.port.SessionRepository;
+import com.managementcustomerservice.shared.domain.Role;
+import java.time.Instant;
 import java.util.Base64;
-import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidationException;
 
 import static org.assertj.core.api.Assertions.*;
@@ -19,15 +17,12 @@ class TokenTest {
     void signedSessionIsRejectedAfterRevocation() {
         var config = new SecurityConfiguration();
         var key = config.key(Base64.getEncoder().encodeToString(new byte[32]));
-        var db = mock(Database.class);
-        var passwords = mock(PasswordEncoder.class);
-        var accounts = new Accounts(db, mock(Actor.class), passwords, config.encoder(key), mock(Recovery.class));
-        when(db.one(contains("lower(username)"), eq("operator1"))).thenReturn(Map.of("id", 7L));
-        when(db.one(contains("password_hash"), eq(7L))).thenReturn(Map.of("password_hash", "hash", "role", "ADMIN"));
-        when(passwords.matches("Sample123", "hash")).thenReturn(true);
-        when(db.exists(contains("sessions"), any(UUID.class), eq(7L), eq("ADMIN"))).thenReturn(true, false);
-        var token = accounts.login("operator1", "Sample123").get("token");
-        var decoder = config.decoder(key, db);
+        var accounts = mock(SessionRepository.class);
+        var session = UUID.randomUUID();
+        when(accounts.isActive(session, 7, Role.ADMIN)).thenReturn(true, false);
+        var now = Instant.now();
+        var token = new JwtTokenIssuer(config.encoder(key)).issue(7, Role.ADMIN, session, now, now.plusSeconds(60));
+        var decoder = config.decoder(key, accounts);
         assertThat(decoder.decode(token).getSubject()).isEqualTo("7");
         assertThatThrownBy(() -> decoder.decode(token)).isInstanceOf(JwtValidationException.class);
     }
