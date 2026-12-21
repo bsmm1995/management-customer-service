@@ -12,7 +12,7 @@ paths:
       tags:
       - Identity
       operationId: login
-      summary: Login
+      summary: Sign in.
       description: Validate credentials and issue a short-lived bearer token.
       security: []
       parameters: []
@@ -54,10 +54,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/auth/forgot:
@@ -97,10 +93,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/auth/reset:
@@ -140,10 +132,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/auth/logout:
@@ -173,8 +161,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/profile:
@@ -222,8 +208,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/menu:
@@ -287,8 +271,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users:
@@ -363,8 +345,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
@@ -414,8 +394,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users/{id}:
@@ -465,8 +443,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
@@ -504,8 +480,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users/{id}/approval:
@@ -544,8 +518,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registration:
@@ -602,10 +574,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers:
@@ -684,8 +652,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
@@ -738,8 +704,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/lookup:
@@ -796,8 +760,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/{id}:
@@ -850,8 +812,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
@@ -889,8 +849,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers:
@@ -946,7 +904,10 @@ paths:
                 data:
                 - id: 1
                   name: Home 100
-                  occupied: false
+                  session: AVAILABLE
+                  cashiers:
+                  - id: 3
+                    username: cashier1
           headers:
             X-Request-Id:
               description: Correlation identifier for this request.
@@ -963,8 +924,52 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+    post:
+      tags:
+      - Queue
+      operationId: createRegister
+      summary: Create a cash register.
+      description: Administrator only. Names are unique among active records.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+            example:
+              name: C01
+      responses:
+        '201':
+          description: Created. The response contains the new identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptResult'
+              example:
+                meta:
+                  requestId: 550e8400-e29b-41d4-a716-446655440000
+                  timestamp: '2026-12-21T19:30:00Z'
+                data:
+                  id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/assignments:
@@ -1011,8 +1016,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/assignments/{cashierId}:
@@ -1060,8 +1063,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/session:
@@ -1100,8 +1101,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
@@ -1139,8 +1138,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets:
@@ -1204,7 +1201,8 @@ paths:
                 data:
                 - id: 1
                   customerId: 1
-                  code: PS0001
+                  customerName: María Rivera
+                  code: CS0001
                   type: SUBSCRIPTION
                   status: WAITING
                   registerId: null
@@ -1225,8 +1223,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
@@ -1274,8 +1270,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/mine:
@@ -1323,8 +1317,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}/assignment:
@@ -1372,8 +1364,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}/start:
@@ -1412,8 +1402,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}:
@@ -1452,8 +1440,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/services:
@@ -1529,8 +1515,56 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+    post:
+      tags:
+      - Billing
+      operationId: createService
+      summary: Create a service plan.
+      description: Administrator only. Names are unique among active records.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+            example:
+              name: Fiber 200
+              description: Residential fiber
+              equipment: Wi-Fi 6 router
+              speedMbps: 200
+              price: 24.99
+      responses:
+        '201':
+          description: Created. The response contains the new identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptResult'
+              example:
+                meta:
+                  requestId: 550e8400-e29b-41d4-a716-446655440000
+                  timestamp: '2026-12-21T19:30:00Z'
+                data:
+                  id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/payment-methods:
@@ -1602,8 +1636,52 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+    post:
+      tags:
+      - Billing
+      operationId: createMethod
+      summary: Create a payment method.
+      description: Administrator only. Names are unique among active records.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MethodInput'
+            example:
+              name: Mobile wallet
+      responses:
+        '201':
+          description: Created. The response contains the new identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptResult'
+              example:
+                meta:
+                  requestId: 550e8400-e29b-41d4-a716-446655440000
+                  timestamp: '2026-12-21T19:30:00Z'
+                data:
+                  id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts:
@@ -1638,6 +1716,13 @@ paths:
           minLength: 1
           maxLength: 100
         description: Literal search text. Wildcards have no special meaning.
+      - in: query
+        name: customerId
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Restrict results to one customer.
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
@@ -1659,8 +1744,12 @@ paths:
                 data:
                 - id: 1
                   customerId: 1
+                  customerName: María Rivera
                   serviceId: 1
                   methodId: 1
+                  serviceName: Fiber 100
+                  methodName: CASH
+                  startDate: '2026-12-21'
                   endDate: '2028-01-01'
                   status: ACTIVE
           headers:
@@ -1679,8 +1768,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
@@ -1732,7 +1819,7 @@ paths:
         '409':
           $ref: '#/components/responses/CONFLICT'
         '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
+          $ref: '#/components/responses/INVALID_END_DATE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/plan:
@@ -1790,8 +1877,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/method:
@@ -1839,8 +1924,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/cancellation:
@@ -1887,8 +1970,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}:
@@ -1927,8 +2008,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/payments:
@@ -1978,8 +2057,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     get:
@@ -2035,6 +2112,7 @@ paths:
                 - id: 1
                   contractId: 1
                   amount: 25.75
+                  paidAt: '2026-12-21T19:30:00Z'
           headers:
             X-Request-Id:
               description: Correlation identifier for this request.
@@ -2051,8 +2129,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/dashboard:
@@ -2060,7 +2136,7 @@ paths:
       tags:
       - Identity
       operationId: dashboard
-      summary: Dashboard
+      summary: Show account and activity totals.
       description: Show account state and staffing activity within an inclusive date
         range. Administrator only.
       parameters:
@@ -2111,8 +2187,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/{id}/status:
@@ -2160,8 +2234,6 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/cashiers:
@@ -2233,8 +2305,384 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
-        '422':
-          $ref: '#/components/responses/INVALID_TRANSITION'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+  /api/v1/services/{id}:
+    put:
+      tags:
+      - Billing
+      operationId: editService
+      summary: Update a service plan.
+      description: Administrator only.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+            example:
+              name: Fiber 200
+              description: Residential fiber
+              equipment: Wi-Fi 6 router
+              speedMbps: 200
+              price: 24.99
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+    delete:
+      tags:
+      - Billing
+      operationId: deleteService
+      summary: Retire a service plan.
+      description: Administrator only. The record is retained for audit and rejected while it is in use.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+  /api/v1/payment-methods/{id}:
+    put:
+      tags:
+      - Billing
+      operationId: editMethod
+      summary: Update a payment method.
+      description: Administrator only.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MethodInput'
+            example:
+              name: Mobile wallet
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+    delete:
+      tags:
+      - Billing
+      operationId: deleteMethod
+      summary: Retire a payment method.
+      description: Administrator only. The record is retained for audit and rejected while it is in use.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+  /api/v1/registers/{id}:
+    put:
+      tags:
+      - Queue
+      operationId: editRegister
+      summary: Update a cash register.
+      description: Administrator only.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+            example:
+              name: C01
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+    delete:
+      tags:
+      - Queue
+      operationId: deleteRegister
+      summary: Retire a cash register.
+      description: Administrator only. The record is retained for audit and rejected while it is in use.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+  /api/v1/payments/{id}:
+    delete:
+      tags:
+      - Billing
+      operationId: voidPayment
+      summary: Void a payment.
+      description: Administrator only. The record is retained for audit. Its amount cannot be edited.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+  /api/v1/dashboard/activity:
+    get:
+      tags:
+      - Queue
+      operationId: activity
+      summary: Break down completed tickets.
+      description: Administrator only. Lists active registers, cashiers or managers with their completed tickets, busiest first.
+      parameters:
+      - in: query
+        name: group
+        required: true
+        schema:
+          type: string
+          enum:
+          - REGISTER
+          - CASHIER
+          - MANAGER
+        description: Resource used to break down completed tickets.
+        example: REGISTER
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        description: Inclusive local date in Ecuador.
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        description: Inclusive local date in Ecuador.
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+        description: Zero-based page index.
+      - in: query
+        name: size
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+        description: Maximum rows per page.
+      responses:
+        '200':
+          description: Result with correlation ID and UTC timestamp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityPage'
+              example:
+                meta:
+                  requestId: 550e8400-e29b-41d4-a716-446655440000
+                  timestamp: '2026-12-21T19:30:00Z'
+                  pagination:
+                    page: 0
+                    size: 10
+                    totalElements: 1
+                    totalPages: 1
+                    hasNext: false
+                    hasPrevious: false
+                data:
+                - id: 1
+                  name: A01
+                  attended: 12
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
 components:
@@ -2256,7 +2704,7 @@ components:
               timestamp: '2026-12-21T19:30:00Z'
             error:
               code: VALIDATION_FAILED
-              message: validation failed
+              message: Validation failed.
     UNAUTHORIZED:
       description: unauthorized
       content:
@@ -2269,7 +2717,7 @@ components:
               timestamp: '2026-12-21T19:30:00Z'
             error:
               code: UNAUTHORIZED
-              message: unauthorized
+              message: Authentication is required.
     ACCESS_DENIED:
       description: access denied
       content:
@@ -2282,7 +2730,7 @@ components:
               timestamp: '2026-12-21T19:30:00Z'
             error:
               code: ACCESS_DENIED
-              message: access denied
+              message: Access denied.
     RESOURCE_NOT_FOUND:
       description: resource not found
       content:
@@ -2295,7 +2743,7 @@ components:
               timestamp: '2026-12-21T19:30:00Z'
             error:
               code: RESOURCE_NOT_FOUND
-              message: resource not found
+              message: Resource not found.
     CONFLICT:
       description: conflict
       content:
@@ -2308,8 +2756,8 @@ components:
               timestamp: '2026-12-21T19:30:00Z'
             error:
               code: CONFLICT
-              message: conflict
-    INVALID_TRANSITION:
+              message: The resource already exists or changed state.
+    INVALID_END_DATE:
       description: invalid transition
       content:
         application/json:
@@ -2320,21 +2768,8 @@ components:
               requestId: 550e8400-e29b-41d4-a716-446655440000
               timestamp: '2026-12-21T19:30:00Z'
             error:
-              code: INVALID_TRANSITION
-              message: invalid transition
-    TOO_MANY_REQUESTS:
-      description: too many requests
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Failure'
-          example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: TOO_MANY_REQUESTS
-              message: too many requests
+              code: INVALID_END_DATE
+              message: The end date must be after today.
     INTERNAL_SERVER_ERROR:
       description: internal server error
       content:
@@ -2347,7 +2782,7 @@ components:
               timestamp: '2026-12-21T19:30:00Z'
             error:
               code: INTERNAL_SERVER_ERROR
-              message: internal server error
+              message: Internal server error.
   schemas:
     Meta:
       type: object
@@ -2926,6 +3361,14 @@ components:
           type: string
           minLength: 1
           maxLength: 16
+        approvedBy:
+          type: string
+          nullable: true
+          maxLength: 20
+        approvedAt:
+          type: string
+          format: date-time
+          nullable: true
     Customer:
       type: object
       additionalProperties: false
@@ -2990,7 +3433,8 @@ components:
       required:
       - id
       - name
-      - occupied
+      - session
+      - cashiers
       properties:
         id:
           type: integer
@@ -3000,18 +3444,133 @@ components:
           type: string
           minLength: 1
           maxLength: 80
-        occupied:
-          type: boolean
+        session:
+          type: string
+          description: Session state relative to the caller. PREVIOUS belongs to an earlier login of the same cashier.
+          enum:
+          - AVAILABLE
+          - CURRENT
+          - PREVIOUS
+          - OCCUPIED
+        cashiers:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/Cashier'
+    ServiceInput:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - description
+      - equipment
+      - speedMbps
+      - price
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: ^\S.*$
+          maxLength: 80
+        description:
+          type: string
+          minLength: 1
+          pattern: ^\S.*$
+          maxLength: 256
+        equipment:
+          type: string
+          minLength: 1
+          pattern: ^\S.*$
+          maxLength: 256
+        speedMbps:
+          type: integer
+          format: int64
+          minimum: 1
+        price:
+          type: number
+          minimum: 0.01
+          maximum: 9999999.99
+          multipleOf: 0.01
+    MethodInput:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: ^\S.*$
+          maxLength: 80
+    RegisterInput:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: ^\S.*$
+          maxLength: 80
+    Activity:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - attended
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        attended:
+          type: integer
+          minimum: 0
+    ActivityPage:
+      type: object
+      additionalProperties: false
+      required:
+      - meta
+      - data
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+          maxItems: 100
     Ticket:
       type: object
       additionalProperties: false
       required:
       - id
       - customerId
+      - customerName
       - code
       - type
       - status
       properties:
+        customerName:
+          type: string
+          minLength: 1
+          maxLength: 161
+        registerName:
+          type: string
+          minLength: 1
+          maxLength: 80
+          nullable: true
+        cashierName:
+          type: string
+          minLength: 1
+          maxLength: 20
+          nullable: true
         id:
           type: integer
           format: int64
@@ -3053,11 +3612,19 @@ components:
       required:
       - id
       - customerId
+      - customerName
       - serviceId
       - methodId
+      - serviceName
+      - methodName
+      - startDate
       - endDate
       - status
       properties:
+        customerName:
+          type: string
+          minLength: 1
+          maxLength: 161
         id:
           type: integer
           format: int64
@@ -3074,6 +3641,17 @@ components:
           type: integer
           format: int64
           minimum: 1
+        serviceName:
+          type: string
+          minLength: 1
+          maxLength: 80
+        methodName:
+          type: string
+          minLength: 1
+          maxLength: 80
+        startDate:
+          type: string
+          format: date
         endDate:
           type: string
           format: date
@@ -3088,7 +3666,11 @@ components:
       - id
       - contractId
       - amount
+      - paidAt
       properties:
+        paidAt:
+          type: string
+          format: date-time
         id:
           type: integer
           format: int64
