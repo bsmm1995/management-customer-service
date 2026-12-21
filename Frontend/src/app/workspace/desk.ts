@@ -1,66 +1,102 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, Input, OnInit, signal } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { FormsModule } from '@angular/forms';
 import {
   catchError,
-  concatMap,
   debounceTime,
   distinctUntilChanged,
-  finalize,
-  from,
   map,
+  Observable,
   of,
   Subject,
   switchMap,
-  toArray,
 } from 'rxjs';
-
-import { ButtonModule } from 'primeng/button';
-import { IdentityService } from '../../api/api/identity.service';
 import { CustomersService } from '../../api/api/customers.service';
+import { ApiError, describeError, messages } from '../messages';
 import { SessionStore } from '../session';
+import { columns, display, isNumeric, isTag, severity } from './columns';
+import { CsvImport } from './csv-import';
+import { labels, Row } from './fields';
 import { Action, Operations, ResultPage } from './operations';
-import { buildForm, inputType, hints, labels, options, Row } from './fields';
+import { RecordForm } from './record-form';
+
+const placeholders: Record<string, string> = {
+  customers: 'Nombre o identificación',
+  contracts: 'Número de contrato',
+  payments: 'Número de contrato',
+  tickets: 'Código de turno',
+};
 
 @Component({
   selector: 'app-desk',
-  imports: [ReactiveFormsModule, ButtonModule],
+  imports: [
+    FormsModule,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    SelectModule,
+    TableModule,
+    TagModule,
+    CsvImport,
+    RecordForm,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './desk.html',
 })
 export class Desk implements OnInit {
   private readonly operations = inject(Operations);
-  private readonly identity = inject(IdentityService);
   private readonly customers = inject(CustomersService);
   private readonly destroy = inject(DestroyRef);
-  readonly role = inject(SessionStore).profile()?.role ?? '';
-  @Input({ required: true }) section = '';
+  private readonly requests = new Subject<void>();
+  private readonly profile = inject(SessionStore).profile();
+  readonly section = input.required<string>();
   readonly labels = labels;
-  readonly options = options;
-  readonly hints = hints;
-  readonly inputType = inputType;
+  readonly display = display;
+  readonly isTag = isTag;
+  readonly isNumeric = isNumeric;
+  readonly severity = severity;
+  readonly stages = ['WAITING', 'IN_PROGRESS', 'COMPLETED'].map((value) => ({
+    value,
+    label: labels[value],
+  }));
   readonly rows = signal<Row[]>([]);
-  readonly columns = signal<string[]>([]);
-  readonly pagination = signal<ResultPage['meta']['pagination'] | null>(null);
+  readonly total = signal(0);
+  readonly first = signal(0);
+  readonly size = signal(10);
   readonly loading = signal(false);
-  readonly saving = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
-  readonly metrics = signal<Row>({});
+  readonly open = signal<{ action: Action; row?: Row } | null>(null);
+  readonly importing = signal(false);
   readonly search = new Subject<string>();
-  private readonly requests = new Subject<void>();
-  page = 0;
-  term = '';
-  stage = '';
-  from = '';
-  to = '';
-  action?: Action;
-  selected?: Row;
+  columns: string[] = [];
   create?: Action;
-  form = buildForm([]);
+  placeholder = '';
+  importable = false;
+  stage: string | null = null;
+  private term = '';
 
   ngOnInit() {
-    this.create = this.operations.create(this.section, this.role);
+    const section = this.section();
+    const role = this.profile?.role ?? '';
+    this.columns = columns[section];
+    this.placeholder = placeholders[section] ?? 'Buscar por nombre';
+    this.create = this.operations.create(section, role);
+    this.importable = section === 'customers' || (section === 'users' && role === 'ADMIN');
     this.search
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroy))
       .subscribe((value) => {
@@ -72,166 +108,61 @@ export class Desk implements OnInit {
         switchMap(() => {
           this.loading.set(true);
           this.error.set('');
-          if (this.section === 'dashboard')
-            return this.identity.dashboard(this.from || undefined, this.to || undefined).pipe(
-              map((result) => ({ metrics: result.data })),
-              catchError((err) => this.failed(err)),
-            );
-          if (this.section === 'customers' && /^\d{10,13}$/.test(this.term))
-            return this.customers.lookup({ identification: this.term }).pipe(
-              map((result) => ({ data: [result.data], meta: { pagination: null } })),
-              catchError((err) => this.failed(err)),
-            );
-          return this.operations
-            .list(this.section, this.page, this.term, this.stage)
-            .pipe(catchError((err) => this.failed(err)));
+          return this.fetch().pipe(
+            catchError((failure: ApiError) => {
+              this.error.set(describeError(failure));
+              return of({ data: [], meta: { pagination: null } });
+            }),
+          );
         }),
         takeUntilDestroyed(this.destroy),
       )
-      .subscribe((result) => {
+      .subscribe(({ data, meta }) => {
         this.loading.set(false);
-        if (!result) {
-          this.rows.set([]);
-          this.pagination.set(null);
-          this.metrics.set({});
-          return;
-        }
-        if ('metrics' in result) {
-          this.metrics.set({ ...result.metrics });
-          this.columns.set(Object.keys(result.metrics));
-          return;
-        }
-        this.rows.set(result.data as Row[]);
-        this.columns.set(Object.keys(result.data[0] ?? {}));
-        this.pagination.set(result.meta.pagination);
+        this.rows.set(data as Row[]);
+        this.total.set(meta.pagination?.totalElements ?? data.length);
       });
     this.go(0);
   }
 
-  go(index: number) {
-    this.page = index;
-    this.requests.next();
-  }
-  actions(row: Row) {
-    return this.operations.actions(this.section, this.role, row);
-  }
-  show(action: Action, row?: Row) {
-    this.selected = row;
-    this.form = buildForm(action.fields, row);
-    this.error.set('');
-    this.notice.set('');
-    this.action = action;
-  }
-  display(key: string, value: Row[string]) {
-    return ['status', 'type', 'role', 'occupied', 'name'].includes(key)
-      ? (labels[String(value)] ?? value)
-      : value;
-  }
-  save() {
-    if (!this.action || this.saving()) return;
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.saving.set(true);
-    this.action
-      .run(this.form.getRawValue())
-      .pipe(
-        takeUntilDestroyed(this.destroy),
-        finalize(() => this.saving.set(false)),
-      )
-      .subscribe({
-        next: () => {
-          this.action = undefined;
-          this.notice.set('Operación completada.');
-          this.go(this.page);
-        },
-        error: (err) => this.failed(err),
-      });
-  }
-  private failed(err: { status: number; error?: { error?: { code?: string } } }) {
-    const messages: Record<string, string> = {
-      CASH_REGISTER_CAPACITY_EXCEEDED: 'La caja ya tiene dos cajeros.',
-      CASH_REGISTER_ALREADY_IN_USE: 'La caja está en uso.',
-      CONTRACT_REQUIRED: 'El cliente necesita un contrato vigente.',
-      TICKET_MISMATCH: 'Comprueba el trámite, la caja, el cliente y el turno.',
-      SAME_SERVICE: 'Selecciona un plan diferente.',
-      INVALID_END_DATE: 'La fecha de fin debe ser posterior a hoy.',
-      SERVICE_IN_PROGRESS: 'Finaliza la atención antes de cerrar la caja.',
-    };
-    const fallback: Record<number, string> = {
-      400: 'Revisa los campos ingresados.',
-      403: 'No tienes permisos para esta acción.',
-      404: 'No se encontró un registro disponible.',
-      409: 'El registro está duplicado o cambió de estado.',
-    };
-    this.error.set(
-      messages[err.error?.error?.code ?? ''] ?? fallback[err.status] ?? 'No se pudo completar la operación.',
+  private fetch(): Observable<ResultPage> {
+    if (this.section() === 'customers' && /^\d{10,13}$/.test(this.term))
+      return this.customers
+        .lookup({ identification: this.term })
+        .pipe(map(({ data }) => ({ data: [data], meta: { pagination: null } })));
+    const page = this.first() / this.size();
+    return this.operations.list(
+      this.section(),
+      page,
+      this.size(),
+      this.term,
+      this.stage ?? undefined,
     );
-    return of(null);
   }
 
-  async upload(input: HTMLInputElement) {
-    const file = input.files?.[0],
-      action = this.create;
-    input.value = '';
-    if (!file || !action || this.saving()) return;
-    this.error.set('');
+  go(first: number, size = this.size()) {
+    this.first.set(first);
+    this.size.set(size);
+    this.requests.next();
+  }
+
+  actions(row: Row) {
+    return this.operations.actions(
+      this.section(),
+      this.profile?.role ?? '',
+      this.profile?.id ?? 0,
+      row,
+    );
+  }
+
+  show(action: Action, row?: Row) {
     this.notice.set('');
-    if (file.size > 1_000_000 || !file.name.toLowerCase().endsWith('.csv')) {
-      this.error.set('Selecciona un CSV de hasta 1 MB.');
-      return;
-    }
-    this.saving.set(true);
-    try {
-      const csv = (await import('papaparse')).default;
-      const result = csv.parse<Record<string, string>>(await file.text(), {
-        header: true,
-        skipEmptyLines: 'greedy',
-        preview: 501,
-      });
-      if (
-        result.errors.length ||
-        !result.data.length ||
-        result.data.length > 500 ||
-        result.meta.fields?.join(',') !== action.fields.join(',')
-      )
-        throw new Error('Invalid CSV');
-      const invalid = result.data.findIndex(
-        (row) =>
-          buildForm(action.fields, row).invalid ||
-          action.fields.some((key) => !row[key] || (options[key] && !options[key].includes(row[key]))),
-      );
-      if (invalid !== -1) {
-        this.error.set('Revisa la fila ' + (invalid + 2) + '.');
-        this.saving.set(false);
-        return;
-      }
-      from(result.data)
-        .pipe(
-          concatMap((row, index) =>
-            action.run(row).pipe(
-              map(() => 0),
-              catchError(() => of(index + 2)),
-            ),
-          ),
-          toArray(),
-          takeUntilDestroyed(this.destroy),
-          finalize(() => this.saving.set(false)),
-        )
-        .subscribe((lines) => {
-          const rejected = lines.filter(Boolean);
-          this.notice.set(
-            'Filas registradas: ' +
-              (lines.length - rejected.length) +
-              '.' +
-              (rejected.length ? ' Revisa las filas ' + rejected.join(', ') + '.' : ''),
-          );
-          this.go(0);
-        });
-    } catch {
-      this.saving.set(false);
-      this.error.set('Revisa el encabezado y el límite de 500 filas del CSV.');
-    }
+    this.open.set({ action, row });
+  }
+
+  completed() {
+    this.open.set(null);
+    this.notice.set(messages.operationCompleted);
+    this.go(this.first());
   }
 }
