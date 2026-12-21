@@ -1,27 +1,50 @@
 openapi: 3.0.3
 info:
-  title: Customer service
+  title: Customer service API
   version: 1.0.0
-  description: Internet subscriptions and counter operations. Send bearer credentials
-    after login. Use X-Request-Id when reporting errors.
+  description: Internet subscriptions and counter operations. Sign in and send the bearer token. Successful responses
+    share the meta and data envelope. Errors use application/problem+json. Include X-Request-Id when reporting a
+    problem.
 security:
-- bearer: []
+  - bearer: []
+tags:
+  - name: Authentication
+    description: Sign-in, sign-out and password recovery.
+  - name: Profile
+    description: Signed-in account and its authorized navigation.
+  - name: Users
+    description: Staff accounts and approvals.
+  - name: Customers
+    description: Customer records and self-registration.
+  - name: CashRegisters
+    description: Registers, cashier assignment and exclusive sessions.
+  - name: Tickets
+    description: Ticket issue, assignment and service.
+  - name: ServicePlans
+    description: Internet plan catalog.
+  - name: PaymentMethods
+    description: Payment method catalog.
+  - name: Contracts
+    description: Subscription lifecycle.
+  - name: Payments
+    description: Payments against current contracts.
+  - name: Dashboard
+    description: Administrator indicators.
 paths:
   /api/v1/auth/login:
     post:
       tags:
-      - Identity
+        - Authentication
       operationId: login
-      summary: Sign in.
+      summary: Sign in
       description: Validate credentials and issue a short-lived bearer token.
       security: []
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Login'
+              $ref: '#/components/schemas/LoginRequest'
             example:
               username: mrivera1
               password: Sample123
@@ -31,7 +54,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SessionResult'
+                $ref: '#/components/schemas/AccessTokenResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -40,38 +63,31 @@ paths:
                   token: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/auth/forgot:
     post:
       tags:
-      - Identity
-      operationId: forgot
-      summary: Forgot
-      description: Send a single-use link to a registered address without revealing
-        membership.
+        - Authentication
+      operationId: requestPasswordReset
+      summary: Request a password reset link
+      description: Send a single-use link to a registered address without revealing membership.
       security: []
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Forgot'
+              $ref: '#/components/schemas/PasswordResetRequest'
             example:
               email: maria@example.org
       responses:
@@ -79,37 +95,29 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
-        '401':
-          $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/auth/reset:
     post:
       tags:
-      - Identity
-      operationId: reset
-      summary: Reset
+        - Authentication
+      operationId: resetPassword
+      summary: Set a new password
       description: Consume a reset token and invalidate previous sessions.
       security: []
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Reset'
+              $ref: '#/components/schemas/PasswordResetConfirmation'
             example:
               token: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
               password: Sample123
@@ -118,66 +126,46 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
-        '401':
-          $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/auth/logout:
     post:
       tags:
-      - Identity
+        - Authentication
       operationId: logout
-      summary: Logout
+      summary: Sign out
       description: Revoke the current session.
-      parameters: []
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
-        '400':
-          $ref: '#/components/responses/VALIDATION_FAILED'
+              $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/profile:
     get:
       tags:
-      - Identity
-      operationId: profile
-      summary: Profile
+        - Profile
+      operationId: getProfile
+      summary: Get the signed-in account
       description: Return the current account and today's activity in Ecuador.
-      parameters: []
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProfileResult'
+                $ref: '#/components/schemas/ProfileResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -194,54 +182,29 @@ paths:
                   completed: 0
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
-        '400':
-          $ref: '#/components/responses/VALIDATION_FAILED'
+              $ref: '#/components/headers/RequestId'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/menu:
     get:
       tags:
-      - Identity
-      operationId: menu
-      summary: Load authorized navigation entries for the current role.
-      description: Load authorized navigation entries for the current role. Results
-        use a stable server-defined order.
+        - Profile
+      operationId: listMenuEntries
+      summary: List authorized navigation entries
+      description: Load authorized navigation entries for the current role. Results use a stable server-defined
+        order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MenuPage'
+                $ref: '#/components/schemas/MenuEntryPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -254,64 +217,35 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - path: customers
+                  - path: customers
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users:
     get:
       tags:
-      - Identity
-      operationId: users
-      summary: Administrators see staff. Managers see their own pending requests.
-      description: Administrators see staff. Managers see their own pending requests.
-        Results use a stable server-defined order.
+        - Users
+      operationId: listUsers
+      summary: List staff accounts
+      description: Administrators see staff. Managers see their own pending requests. Results use a stable server-defined
+        order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserPage'
+                $ref: '#/components/schemas/UserPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -324,42 +258,34 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  username: mrivera1
-                  email: maria@example.org
-                  role: MANAGER
-                  status: ACTIVE
+                  - id: 1
+                    username: mrivera1
+                    email: maria@example.org
+                    role: MANAGER
+                    status: ACTIVE
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
-      - Identity
+        - Users
       operationId: createUser
       summary: Create user
       description: Administrators create active staff. Manager requests require approval.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewUser'
+              $ref: '#/components/schemas/CreateUserRequest'
             example:
               username: mrivera1
               email: maria@example.org
@@ -367,11 +293,11 @@ paths:
               password: Sample123
       responses:
         '201':
-          description: Result with correlation ID and UTC timestamp.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -380,45 +306,34 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users/{id}:
     put:
       tags:
-      - Identity
-      operationId: editUser
-      summary: Edit user
+        - Users
+      operationId: updateUser
+      summary: Update user
       description: Update staff details and state after approval. Administrator only.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EditUser'
+              $ref: '#/components/schemas/UpdateUserRequest'
             example:
               username: mrivera1
               email: maria@example.org
@@ -429,10 +344,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -443,33 +355,24 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
-      - Identity
+        - Users
       operationId: deleteUser
       summary: Delete user
       description: Deactivate a staff account and revoke access. Administrator only.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -485,29 +388,18 @@ paths:
   /api/v1/users/{id}/approval:
     patch:
       tags:
-      - Identity
-      operationId: approve
-      summary: Approve
+        - Users
+      operationId: approveUser
+      summary: Approve a pending staff account
       description: Approve a pending staff account as administrator.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -523,35 +415,34 @@ paths:
   /api/v1/registration:
     post:
       tags:
-      - Customers
-      operationId: register
-      summary: Register
+        - Customers
+      operationId: registerCustomer
+      summary: Register as a customer
       description: Create a customer login and the mandatory subscription ticket atomically.
       security: []
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Registration'
+              $ref: '#/components/schemas/RegistrationRequest'
             example:
               firstName: María
               lastName: Rivera
-              identification: 0912345678
+              identification: '0912345678'
               email: maria@example.org
-              phone: 0991234567
+              phone: '0991234567'
               address: Avenida Amazonas 123, Quito
               addressReference: Across from the central park
               username: mrivera1
               password: Sample123
       responses:
         '201':
-          description: Result with correlation ID and UTC timestamp.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -560,61 +451,35 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
-        '401':
-          $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers:
     get:
       tags:
-      - Customers
-      operationId: customers
-      summary: Search active customers by name as cashier.
-      description: Search active customers by name as cashier. Results use a stable
-        server-defined order.
+        - Customers
+      operationId: listCustomers
+      summary: Search active customers
+      description: Search active customers by name as cashier. Results use a stable server-defined order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerPage'
+                $ref: '#/components/schemas/CustomerPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -627,61 +492,53 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  firstName: María
-                  lastName: Rivera
-                  identification: 0912345678
-                  email: maria@example.org
-                  phone: 0991234567
-                  address: Avenida Amazonas 123, Quito
-                  addressReference: Across from the central park
-                  status: ACTIVE
+                  - id: 1
+                    firstName: María
+                    lastName: Rivera
+                    identification: '0912345678'
+                    email: maria@example.org
+                    phone: '0991234567'
+                    address: Avenida Amazonas 123, Quito
+                    addressReference: Across from the central park
+                    status: ACTIVE
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
-      - Customers
+        - Customers
       operationId: createCustomer
       summary: Create customer
       description: Register a new customer as cashier.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CustomerInput'
+              $ref: '#/components/schemas/CustomerRequest'
             example:
               firstName: María
               lastName: Rivera
-              identification: 0912345678
+              identification: '0912345678'
               email: maria@example.org
-              phone: 0991234567
+              phone: '0991234567'
               address: Avenida Amazonas 123, Quito
               addressReference: Across from the central park
       responses:
         '201':
-          description: Result with correlation ID and UTC timestamp.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -690,46 +547,41 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/lookup:
     post:
       tags:
-      - Customers
-      operationId: lookup
-      summary: Lookup
-      description: Find a customer by exact identification without putting it in a
-        URL.
-      parameters: []
+        - Customers
+      operationId: findCustomerByIdentification
+      summary: Find a customer by identification
+      description: Find a customer by exact identification without putting it in a URL.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Lookup'
+              $ref: '#/components/schemas/CustomerLookupRequest'
             example:
-              identification: 0912345678
+              identification: '0912345678'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerResult'
+                $ref: '#/components/schemas/CustomerResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -738,18 +590,15 @@ paths:
                   id: 1
                   firstName: María
                   lastName: Rivera
-                  identification: 0912345678
+                  identification: '0912345678'
                   email: maria@example.org
-                  phone: 0991234567
+                  phone: '0991234567'
                   address: Avenida Amazonas 123, Quito
                   addressReference: Across from the central park
                   status: ACTIVE
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -758,39 +607,31 @@ paths:
           $ref: '#/components/responses/ACCESS_DENIED'
         '404':
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/{id}:
     put:
       tags:
-      - Customers
-      operationId: editCustomer
-      summary: Edit customer
+        - Customers
+      operationId: updateCustomer
+      summary: Update customer
       description: Update contact details as cashier.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CustomerInput'
+              $ref: '#/components/schemas/CustomerRequest'
             example:
               firstName: María
               lastName: Rivera
-              identification: 0912345678
+              identification: '0912345678'
               email: maria@example.org
-              phone: 0991234567
+              phone: '0991234567'
               address: Avenida Amazonas 123, Quito
               addressReference: Across from the central park
       responses:
@@ -798,10 +639,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -812,33 +650,24 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
-      - Customers
+        - Customers
       operationId: deleteCustomer
       summary: Delete customer
       description: Retire a customer without an open contract.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -854,42 +683,21 @@ paths:
   /api/v1/registers:
     get:
       tags:
-      - Queue
-      operationId: registers
-      summary: Show register availability to staff.
-      description: Show register availability to staff. Results use a stable server-defined
-        order.
+        - CashRegisters
+      operationId: listCashRegisters
+      summary: List registers
+      description: Show register availability to staff. Results use a stable server-defined order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RegisterPage'
+                $ref: '#/components/schemas/CashRegisterPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -902,52 +710,44 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  name: Home 100
-                  session: AVAILABLE
-                  cashiers:
-                  - id: 3
-                    username: cashier1
+                  - id: 1
+                    name: Home 100
+                    session: AVAILABLE
+                    cashiers:
+                      - id: 3
+                        username: cashier1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
-      - Queue
-      operationId: createRegister
-      summary: Create a cash register.
+        - CashRegisters
+      operationId: createCashRegister
+      summary: Create cash register
       description: Administrator only. Names are unique among active records.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RegisterInput'
+              $ref: '#/components/schemas/CashRegisterRequest'
             example:
               name: C01
       responses:
         '201':
-          description: Created. The response contains the new identifier.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -956,45 +756,34 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/assignments:
     put:
       tags:
-      - Queue
-      operationId: assign
-      summary: Assign
+        - CashRegisters
+      operationId: assignCashier
+      summary: Assign a cashier
       description: Assign a cashier to an available slot as manager.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Assignment'
+              $ref: '#/components/schemas/CashierAssignmentRequest'
             example:
               cashierId: 1
       responses:
@@ -1002,10 +791,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1016,43 +802,34 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/assignments/{cashierId}:
     delete:
       tags:
-      - Queue
-      operationId: unassign
-      summary: Unassign
+        - CashRegisters
+      operationId: unassignCashier
+      summary: Release a cashier
       description: Release a cashier slot after closing the session.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
-      - in: path
-        name: cashierId
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
+        - in: path
+          name: cashierId
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          description: Target resource identifier.
+          example: 1
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1068,29 +845,18 @@ paths:
   /api/v1/registers/{id}/session:
     post:
       tags:
-      - Queue
-      operationId: openRegister
-      summary: Open register
+        - CashRegisters
+      operationId: openCashRegister
+      summary: Open cash register
       description: Open an exclusive session as an assigned cashier.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1105,29 +871,18 @@ paths:
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
-      - Queue
-      operationId: closeRegister
-      summary: Close register
+        - CashRegisters
+      operationId: closeCashRegister
+      summary: Close cash register
       description: Close your register session after finishing service.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1143,50 +898,27 @@ paths:
   /api/v1/tickets:
     get:
       tags:
-      - Queue
-      operationId: tickets
-      summary: Customers see their own tickets. Cashiers see their assignments. Search
-        by code.
-      description: Customers see their own tickets. Cashiers see their assignments.
-        Search by code. Results use a stable server-defined order.
+        - Tickets
+      operationId: listTickets
+      summary: List tickets
+      description: Customers see their own tickets. Cashiers see their assignments. Search by code. Results use
+        a stable server-defined order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
-      - in: query
-        name: status
-        description: Restrict the current role’s queue to one stage.
-        schema:
-          type: string
-          pattern: ^(WAITING|IN_PROGRESS|COMPLETED)$
-          maxLength: 11
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - in: query
+          name: status
+          description: Restrict the current role’s queue to one stage.
+          schema:
+            $ref: '#/components/schemas/TicketStatus'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TicketPage'
+                $ref: '#/components/schemas/TicketPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1199,55 +931,45 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  customerId: 1
-                  customerName: María Rivera
-                  code: CS0001
-                  type: SUBSCRIPTION
-                  status: WAITING
-                  registerId: null
-                  cashierId: null
+                  - id: 1
+                    customerId: 1
+                    customerName: María Rivera
+                    code: CS0001
+                    type: SUBSCRIPTION
+                    status: WAITING
+                    registerId: null
+                    cashierId: null
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
-      - Queue
+        - Tickets
       operationId: createTicket
       summary: Create ticket
       description: Issue a ticket at the counter for an existing customer.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTicket'
+              $ref: '#/components/schemas/CreateTicketRequest'
             example:
               customerId: 1
               type: SUBSCRIPTION
       responses:
         '201':
-          description: Result with correlation ID and UTC timestamp.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1256,10 +978,7 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1270,31 +989,32 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/mine:
     post:
       tags:
-      - Queue
+        - Tickets
       operationId: requestTicket
       summary: Request ticket
       description: Request service for the authenticated customer.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TicketRequest'
+              $ref: '#/components/schemas/TicketSelfServiceRequest'
             example:
               type: SUBSCRIPTION
       responses:
         '201':
-          description: Result with correlation ID and UTC timestamp.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1303,10 +1023,7 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1317,31 +1034,25 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}/assignment:
     put:
       tags:
-      - Queue
-      operationId: routeTicket
-      summary: Route ticket
+        - Tickets
+      operationId: assignTicket
+      summary: Assign ticket
       description: Assign a waiting ticket to a register and cashier as manager.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RouteTicket'
+              $ref: '#/components/schemas/TicketAssignmentRequest'
             example:
               registerId: 1
               cashierId: 1
@@ -1350,10 +1061,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1364,34 +1072,25 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}/start:
     patch:
       tags:
-      - Queue
+        - Tickets
       operationId: startTicket
       summary: Start ticket
       description: Begin service at the assigned open register.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1407,29 +1106,18 @@ paths:
   /api/v1/tickets/{id}:
     delete:
       tags:
-      - Queue
-      operationId: deleteTicket
-      summary: Delete ticket
+        - Tickets
+      operationId: cancelTicket
+      summary: Cancel ticket
       description: Cancel a waiting ticket as manager.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1445,42 +1133,21 @@ paths:
   /api/v1/services:
     get:
       tags:
-      - Billing
-      operationId: services
-      summary: Browse plans with equipment and monthly price in USD.
-      description: Browse plans with equipment and monthly price in USD. Results use
-        a stable server-defined order.
+        - ServicePlans
+      operationId: listServicePlans
+      summary: List plans
+      description: Browse plans with equipment and monthly price in USD. Results use a stable server-defined order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ServicePage'
+                $ref: '#/components/schemas/ServicePlanPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1493,43 +1160,33 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  name: Home 100
-                  description: Residential fiber
-                  equipment: Router
-                  speedMbps: 1
-                  price: 25.75
+                  - id: 1
+                    name: Home 100
+                    description: Residential fiber
+                    equipment: Router
+                    speedMbps: 1
+                    price: 25.75
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
-      - Billing
-      operationId: createService
-      summary: Create a service plan.
+        - ServicePlans
+      operationId: createServicePlan
+      summary: Create service plan
       description: Administrator only. Names are unique among active records.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ServiceInput'
+              $ref: '#/components/schemas/ServicePlanRequest'
             example:
               name: Fiber 200
               description: Residential fiber
@@ -1538,11 +1195,11 @@ paths:
               price: 24.99
       responses:
         '201':
-          description: Created. The response contains the new identifier.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1551,61 +1208,37 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/payment-methods:
     get:
       tags:
-      - Billing
-      operationId: methods
-      summary: Browse available payment methods.
-      description: Browse available payment methods. Results use a stable server-defined
-        order.
+        - PaymentMethods
+      operationId: listPaymentMethods
+      summary: List payment methods
+      description: Browse available payment methods. Results use a stable server-defined order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MethodPage'
+                $ref: '#/components/schemas/PaymentMethodPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1618,48 +1251,38 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  name: Home 100
+                  - id: 1
+                    name: Home 100
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
-        '403':
-          $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
-      - Billing
-      operationId: createMethod
-      summary: Create a payment method.
+        - PaymentMethods
+      operationId: createPaymentMethod
+      summary: Create payment method
       description: Administrator only. Names are unique among active records.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MethodInput'
+              $ref: '#/components/schemas/PaymentMethodRequest'
             example:
               name: Mobile wallet
       responses:
         '201':
-          description: Created. The response contains the new identifier.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1668,68 +1291,44 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts:
     get:
       tags:
-      - Billing
-      operationId: contracts
-      summary: Search contracts by number as cashier.
-      description: Search contracts by number as cashier. Results use a stable server-defined
-        order.
+        - Contracts
+      operationId: listContracts
+      summary: List contracts
+      description: Search contracts by number as cashier. Results use a stable server-defined order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
-      - in: query
-        name: customerId
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Restrict results to one customer.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - in: query
+          name: customerId
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          description: Restrict results to one customer.
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ContractPage'
+                $ref: '#/components/schemas/ContractPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1742,47 +1341,39 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  customerId: 1
-                  customerName: María Rivera
-                  serviceId: 1
-                  methodId: 1
-                  serviceName: Fiber 100
-                  methodName: CASH
-                  startDate: '2026-12-21'
-                  endDate: '2028-01-01'
-                  status: ACTIVE
+                  - id: 1
+                    customerId: 1
+                    customerName: María Rivera
+                    serviceId: 1
+                    methodId: 1
+                    serviceName: Fiber 100
+                    methodName: CASH
+                    startDate: '2026-12-21'
+                    endDate: '2028-01-01'
+                    status: ACTIVE
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
-      - Billing
-      operationId: subscribe
-      summary: Subscribe
+        - Contracts
+      operationId: createContract
+      summary: Create a contract
       description: Create a subscription and complete its ticket.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewContract'
+              $ref: '#/components/schemas/CreateContractRequest'
             example:
               customerId: 1
               serviceId: 1
@@ -1791,11 +1382,11 @@ paths:
               ticketId: 1
       responses:
         '201':
-          description: Result with correlation ID and UTC timestamp.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1804,10 +1395,7 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1818,6 +1406,8 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '422':
           $ref: '#/components/responses/INVALID_END_DATE'
         '500':
@@ -1825,26 +1415,18 @@ paths:
   /api/v1/contracts/{id}/plan:
     patch:
       tags:
-      - Billing
-      operationId: changePlan
-      summary: Change plan
+        - Contracts
+      operationId: changeContractPlan
+      summary: Change contract plan
       description: Replace a contract while retaining its end date.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ChangePlan'
+              $ref: '#/components/schemas/ChangePlanRequest'
             example:
               serviceId: 1
               ticketId: 1
@@ -1854,7 +1436,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -1863,10 +1445,7 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1877,31 +1456,25 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/method:
     patch:
       tags:
-      - Billing
-      operationId: changeMethod
-      summary: Change method
+        - Contracts
+      operationId: changeContractPaymentMethod
+      summary: Change contract payment method
       description: Update the payment method on a current contract.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ChangeMethod'
+              $ref: '#/components/schemas/ChangePaymentMethodRequest'
             example:
               methodId: 1
               ticketId: 1
@@ -1910,10 +1483,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1924,31 +1494,25 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/cancellation:
     post:
       tags:
-      - Billing
-      operationId: cancel
-      summary: Cancel
+        - Contracts
+      operationId: cancelContract
+      summary: Cancel contract
       description: End the agreement today and preserve its history.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TicketLink'
+              $ref: '#/components/schemas/CancelContractRequest'
             example:
               ticketId: 1
       responses:
@@ -1956,10 +1520,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1970,34 +1531,25 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}:
     delete:
       tags:
-      - Billing
-      operationId: archive
-      summary: Archive
+        - Contracts
+      operationId: archiveContract
+      summary: Archive contract
       description: Archive a terminated agreement as administrator.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2013,28 +1565,27 @@ paths:
   /api/v1/payments:
     post:
       tags:
-      - Billing
-      operationId: pay
-      summary: Pay
+        - Payments
+      operationId: createPayment
+      summary: Record a payment
       description: Record a payment against a current agreement in USD.
-      parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewPayment'
+              $ref: '#/components/schemas/CreatePaymentRequest'
             example:
               contractId: 1
               ticketId: 1
               amount: 25.75
       responses:
         '201':
-          description: Result with correlation ID and UTC timestamp.
+          description: Created resource identifier.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReceiptResult'
+                $ref: '#/components/schemas/ResourceReferenceResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -2043,10 +1594,7 @@ paths:
                   id: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2057,46 +1605,27 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     get:
       tags:
-      - Billing
-      operationId: payments
-      summary: List receipts by contract number as cashier.
-      description: List receipts by contract number as cashier. Results use a stable
-        server-defined order.
+        - Payments
+      operationId: listPayments
+      summary: List payments
+      description: List receipts by contract number as cashier. Results use a stable server-defined order.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaymentPage'
+                $ref: '#/components/schemas/PaymentPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -2109,56 +1638,38 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  contractId: 1
-                  amount: 25.75
-                  paidAt: '2026-12-21T19:30:00Z'
+                  - id: 1
+                    contractId: 1
+                    amount: 25.75
+                    paidAt: '2026-12-21T19:30:00Z'
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/dashboard:
     get:
       tags:
-      - Identity
-      operationId: dashboard
-      summary: Show account and activity totals.
-      description: Show account state and staffing activity within an inclusive date
-        range. Administrator only.
+        - Dashboard
+      operationId: getDashboardMetrics
+      summary: Get dashboard indicators
+      description: Show account state and staffing activity within an inclusive date range. Administrator only.
       parameters:
-      - in: query
-        name: from
-        schema:
-          type: string
-          format: date
-        description: Inclusive local date in Ecuador.
-      - in: query
-        name: to
-        schema:
-          type: string
-          format: date
-        description: Inclusive local date in Ecuador.
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MetricsResult'
+                $ref: '#/components/schemas/DashboardMetricsResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -2173,46 +1684,31 @@ paths:
                   attended: 1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/{id}/status:
     patch:
       tags:
-      - Customers
+        - Customers
       operationId: changeCustomerStatus
-      summary: Enable or suspend a customer.
-      description: Cashiers can suspend an account with no outstanding service. This
-        revokes linked sessions. Retirement is a separate operation.
+      summary: Change customer status
+      description: Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement
+        is a separate operation.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CustomerState'
+              $ref: '#/components/schemas/CustomerStatusRequest'
             example:
               status: INACTIVE
       responses:
@@ -2220,10 +1716,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2234,47 +1727,29 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/cashiers:
     get:
       tags:
-      - Identity
-      operationId: cashiers
-      summary: Find active cashiers by username.
-      description: Managers use numeric identifiers from this directory when assigning
-        registers and tickets. No contact details are returned.
+        - Users
+      operationId: listCashiers
+      summary: List active cashiers
+      description: Managers use numeric identifiers from this directory when assigning registers and tickets. No
+        contact details are returned.
       parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
-      - in: query
-        name: search
-        schema:
-          type: string
-          minLength: 1
-          maxLength: 100
-        description: Literal search text. Wildcards have no special meaning.
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CashierPage'
+                $ref: '#/components/schemas/CashierPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -2287,49 +1762,34 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 3
-                  username: cashier1
+                  - id: 3
+                    username: cashier1
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/services/{id}:
     put:
       tags:
-      - Billing
-      operationId: editService
-      summary: Update a service plan.
+        - ServicePlans
+      operationId: updateServicePlan
+      summary: Update service plan
       description: Administrator only.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ServiceInput'
+              $ref: '#/components/schemas/ServicePlanRequest'
             example:
               name: Fiber 200
               description: Residential fiber
@@ -2341,10 +1801,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2355,33 +1812,24 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
-      - Billing
-      operationId: deleteService
-      summary: Retire a service plan.
+        - ServicePlans
+      operationId: deleteServicePlan
+      summary: Delete service plan
       description: Administrator only. The record is retained for audit and rejected while it is in use.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2397,26 +1845,18 @@ paths:
   /api/v1/payment-methods/{id}:
     put:
       tags:
-      - Billing
-      operationId: editMethod
-      summary: Update a payment method.
+        - PaymentMethods
+      operationId: updatePaymentMethod
+      summary: Update payment method
       description: Administrator only.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MethodInput'
+              $ref: '#/components/schemas/PaymentMethodRequest'
             example:
               name: Mobile wallet
       responses:
@@ -2424,10 +1864,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2438,33 +1875,24 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
-      - Billing
-      operationId: deleteMethod
-      summary: Retire a payment method.
+        - PaymentMethods
+      operationId: deletePaymentMethod
+      summary: Delete payment method
       description: Administrator only. The record is retained for audit and rejected while it is in use.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2480,26 +1908,18 @@ paths:
   /api/v1/registers/{id}:
     put:
       tags:
-      - Queue
-      operationId: editRegister
-      summary: Update a cash register.
+        - CashRegisters
+      operationId: updateCashRegister
+      summary: Update cash register
       description: Administrator only.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RegisterInput'
+              $ref: '#/components/schemas/CashRegisterRequest'
             example:
               name: C01
       responses:
@@ -2507,10 +1927,7 @@ paths:
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2521,33 +1938,24 @@ paths:
           $ref: '#/components/responses/RESOURCE_NOT_FOUND'
         '409':
           $ref: '#/components/responses/CONFLICT'
+        '413':
+          $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
-      - Queue
-      operationId: deleteRegister
-      summary: Retire a cash register.
+        - CashRegisters
+      operationId: deleteCashRegister
+      summary: Delete cash register
       description: Administrator only. The record is retained for audit and rejected while it is in use.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2563,29 +1971,18 @@ paths:
   /api/v1/payments/{id}:
     delete:
       tags:
-      - Billing
+        - Payments
       operationId: voidPayment
-      summary: Void a payment.
+      summary: Void payment
       description: Administrator only. The record is retained for audit. Its amount cannot be edited.
       parameters:
-      - in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-        description: Target resource identifier.
-        example: 1
+        - $ref: '#/components/parameters/ResourceId'
       responses:
         '204':
           description: Completed without a response body.
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -2601,57 +1998,30 @@ paths:
   /api/v1/dashboard/activity:
     get:
       tags:
-      - Queue
-      operationId: activity
-      summary: Break down completed tickets.
-      description: Administrator only. Lists active registers, cashiers or managers with their completed tickets, busiest first.
+        - Dashboard
+      operationId: listTicketActivity
+      summary: List ticket activity
+      description: Administrator only. Lists active registers, cashiers or managers with their completed tickets,
+        busiest first.
       parameters:
-      - in: query
-        name: group
-        required: true
-        schema:
-          type: string
-          enum:
-          - REGISTER
-          - CASHIER
-          - MANAGER
-        description: Resource used to break down completed tickets.
-        example: REGISTER
-      - in: query
-        name: from
-        schema:
-          type: string
-          format: date
-        description: Inclusive local date in Ecuador.
-      - in: query
-        name: to
-        schema:
-          type: string
-          format: date
-        description: Inclusive local date in Ecuador.
-      - in: query
-        name: page
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 1000000
-          default: 0
-        description: Zero-based page index.
-      - in: query
-        name: size
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 10
-        description: Maximum rows per page.
+        - in: query
+          name: group
+          required: true
+          schema:
+            $ref: '#/components/schemas/ActivityGroup'
+          description: Resource used to break down completed tickets.
+          example: REGISTER
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ActivityPage'
+                $ref: '#/components/schemas/TicketActivityPageResponse'
               example:
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
@@ -2664,25 +2034,18 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                - id: 1
-                  name: A01
-                  attended: 12
+                  - id: 1
+                    name: A01
+                    attended: 12
           headers:
             X-Request-Id:
-              description: Correlation identifier for this request.
-              schema:
-                type: string
-                format: uuid
+              $ref: '#/components/headers/RequestId'
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
           $ref: '#/components/responses/UNAUTHORIZED'
         '403':
           $ref: '#/components/responses/ACCESS_DENIED'
-        '404':
-          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
-        '409':
-          $ref: '#/components/responses/CONFLICT'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
 components:
@@ -2691,105 +2054,310 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  headers:
+    RequestId:
+      description: Correlation identifier for this request.
+      schema:
+        type: string
+        format: uuid
+  parameters:
+    Page:
+      in: query
+      name: page
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 1000000
+        default: 0
+      description: Zero-based page index.
+    Size:
+      in: query
+      name: size
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+      description: Maximum rows per page.
+    Search:
+      in: query
+      name: search
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+      description: Literal search text. Wildcards have no special meaning.
+    ResourceId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      description: Target resource identifier.
+      example: 1
+    FromDate:
+      in: query
+      name: from
+      schema:
+        type: string
+        format: date
+      description: Inclusive local date in Ecuador.
+    ToDate:
+      in: query
+      name: to
+      schema:
+        type: string
+        format: date
+      description: Inclusive local date in Ecuador.
   responses:
     VALIDATION_FAILED:
-      description: validation failed
+      description: The request does not meet the contract.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/Failure'
+            $ref: '#/components/schemas/Problem'
           example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: VALIDATION_FAILED
-              message: Validation failed.
+            type: urn:problem:customer-service:validation-failed
+            title: Bad Request
+            status: 400
+            detail: Check the submitted fields.
+            instance: /api/v1/resource
+            code: VALIDATION_FAILED
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
     UNAUTHORIZED:
-      description: unauthorized
+      description: Missing, expired or revoked credentials.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/Failure'
+            $ref: '#/components/schemas/Problem'
           example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: UNAUTHORIZED
-              message: Authentication is required.
+            type: urn:problem:customer-service:unauthorized
+            title: Unauthorized
+            status: 401
+            detail: Authentication is required.
+            instance: /api/v1/resource
+            code: UNAUTHORIZED
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
     ACCESS_DENIED:
-      description: access denied
+      description: The role cannot perform this operation.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/Failure'
+            $ref: '#/components/schemas/Problem'
           example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: ACCESS_DENIED
-              message: Access denied.
+            type: urn:problem:customer-service:access-denied
+            title: Forbidden
+            status: 403
+            detail: Access denied.
+            instance: /api/v1/resource
+            code: ACCESS_DENIED
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
     RESOURCE_NOT_FOUND:
-      description: resource not found
+      description: The resource does not exist or was retired.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/Failure'
+            $ref: '#/components/schemas/Problem'
           example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: RESOURCE_NOT_FOUND
-              message: Resource not found.
+            type: urn:problem:customer-service:resource-not-found
+            title: Not Found
+            status: 404
+            detail: Resource not found.
+            instance: /api/v1/resource
+            code: RESOURCE_NOT_FOUND
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
     CONFLICT:
-      description: conflict
+      description: The current state does not allow the operation. The code identifies the violated rule.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/Failure'
+            $ref: '#/components/schemas/Problem'
           example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: CONFLICT
-              message: The resource already exists or changed state.
+            type: urn:problem:customer-service:conflict
+            title: Conflict
+            status: 409
+            detail: The resource already exists or changed state.
+            instance: /api/v1/resource
+            code: CONFLICT
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
+    PAYLOAD_TOO_LARGE:
+      description: The body exceeds the accepted size.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:problem:customer-service:payload-too-large
+            title: Content Too Large
+            status: 413
+            detail: The request body is too large.
+            instance: /api/v1/resource
+            code: PAYLOAD_TOO_LARGE
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
     INVALID_END_DATE:
-      description: invalid transition
+      description: The dates violate a business rule.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/Failure'
+            $ref: '#/components/schemas/Problem'
           example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: INVALID_END_DATE
-              message: The end date must be after today.
+            type: urn:problem:customer-service:invalid-end-date
+            title: Unprocessable Content
+            status: 422
+            detail: The end date must be after today.
+            instance: /api/v1/resource
+            code: INVALID_END_DATE
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
+    TOO_MANY_REQUESTS:
+      description: The client exceeded the request limit.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Retry-After:
+          description: Seconds to wait before a new attempt.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:problem:customer-service:too-many-requests
+            title: Too Many Requests
+            status: 429
+            detail: Too many requests. Try again later.
+            instance: /api/v1/resource
+            code: TOO_MANY_REQUESTS
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
     INTERNAL_SERVER_ERROR:
-      description: internal server error
+      description: Unexpected failure without internal details.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '#/components/schemas/Failure'
+            $ref: '#/components/schemas/Problem'
           example:
-            meta:
-              requestId: 550e8400-e29b-41d4-a716-446655440000
-              timestamp: '2026-12-21T19:30:00Z'
-            error:
-              code: INTERNAL_SERVER_ERROR
-              message: Internal server error.
+            type: urn:problem:customer-service:internal-server-error
+            title: Internal Server Error
+            status: 500
+            detail: Internal server error.
+            instance: /api/v1/resource
+            code: INTERNAL_SERVER_ERROR
+            requestId: 550e8400-e29b-41d4-a716-446655440000
+            timestamp: '2026-12-21T19:30:00Z'
   schemas:
-    Meta:
+    Role:
+      type: string
+      description: Account role.
+      enum:
+        - ADMIN
+        - MANAGER
+        - CASHIER
+        - CUSTOMER
+    StaffRole:
+      type: string
+      description: Role available to staff accounts.
+      enum:
+        - MANAGER
+        - CASHIER
+    AccountStatus:
+      type: string
+      description: Account state. PENDING staff wait for administrator approval.
+      enum:
+        - PENDING
+        - ACTIVE
+        - BLOCKED
+    StaffAccountStatus:
+      type: string
+      description: State an administrator can set after approval.
+      enum:
+        - ACTIVE
+        - BLOCKED
+    CustomerStatus:
+      type: string
+      description: Customer state.
+      enum:
+        - ACTIVE
+        - INACTIVE
+    RegisterOccupancy:
+      type: string
+      description: Session state relative to the caller. PREVIOUS belongs to an earlier login of the same cashier.
+      enum:
+        - AVAILABLE
+        - CURRENT
+        - PREVIOUS
+        - OCCUPIED
+    TicketType:
+      type: string
+      description: Requested service. It determines the ticket code prefix.
+      enum:
+        - SUBSCRIPTION
+        - PAYMENT
+        - CHANGE_PLAN
+        - CHANGE_METHOD
+        - CANCELLATION
+    TicketStatus:
+      type: string
+      description: Ticket progress.
+      enum:
+        - WAITING
+        - IN_PROGRESS
+        - COMPLETED
+    ContractStatus:
+      type: string
+      description: Contract state. A plan change marks the former contract REPLACED and the new one RENEWED.
+      enum:
+        - ACTIVE
+        - RENEWED
+        - REPLACED
+        - CANCELLED
+    ActivityGroup:
+      type: string
+      description: Resource used to break down completed tickets.
+      enum:
+        - REGISTER
+        - CASHIER
+        - MANAGER
+    ResponseMetadata:
       type: object
       additionalProperties: false
       required:
-      - requestId
-      - timestamp
+        - requestId
+        - timestamp
       properties:
         requestId:
           type: string
@@ -2801,12 +2369,12 @@ components:
       type: object
       additionalProperties: false
       required:
-      - page
-      - size
-      - totalElements
-      - totalPages
-      - hasNext
-      - hasPrevious
+        - page
+        - size
+        - totalElements
+        - totalPages
+        - hasNext
+        - hasPrevious
       properties:
         page:
           type: integer
@@ -2822,17 +2390,18 @@ components:
         totalPages:
           type: integer
           minimum: 0
+          format: int64
         hasNext:
           type: boolean
         hasPrevious:
           type: boolean
-    PageMeta:
+    PageMetadata:
       type: object
       additionalProperties: false
       required:
-      - requestId
-      - timestamp
-      - pagination
+        - requestId
+        - timestamp
+        - pagination
       properties:
         requestId:
           type: string
@@ -2842,59 +2411,78 @@ components:
           format: date-time
         pagination:
           $ref: '#/components/schemas/Pagination'
-    Failure:
+    Problem:
       type: object
+      description: RFC 9457 problem details (obsoletes RFC 7807) with a stable code and the request identifier.
       additionalProperties: false
       required:
-      - meta
-      - error
+        - type
+        - title
+        - status
+        - detail
+        - instance
+        - code
+        - requestId
+        - timestamp
       properties:
-        meta:
-          $ref: '#/components/schemas/Meta'
-        error:
-          type: object
-          additionalProperties: false
-          required:
-          - code
-          - message
-          properties:
-            code:
-              type: string
-              minLength: 1
-              maxLength: 80
-            message:
-              type: string
-              minLength: 1
-              maxLength: 500
-            details:
-              type: array
-              items:
-                type: object
-                additionalProperties: false
-                required:
-                - field
-                - code
-                - message
-                properties:
-                  field:
-                    type: string
-                    minLength: 1
-                    maxLength: 80
-                  code:
-                    type: string
-                    minLength: 1
-                    maxLength: 80
-                  message:
-                    type: string
-                    minLength: 1
-                    maxLength: 500
-              maxItems: 100
-    Login:
+        type:
+          type: string
+          format: uri
+          maxLength: 200
+          description: Identifies the kind of problem.
+        title:
+          type: string
+          maxLength: 80
+          description: HTTP reason phrase.
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          maxLength: 500
+          description: Explanation safe to display.
+        instance:
+          type: string
+          format: uri-reference
+          maxLength: 2048
+          description: Path of the rejected request.
+        code:
+          type: string
+          maxLength: 80
+          pattern: ^[A-Z_]+$
+          description: Stable code from the error catalog.
+        requestId:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+        errors:
+          type: array
+          maxItems: 100
+          description: Rejected fields.
+          items:
+            $ref: '#/components/schemas/FieldViolation'
+    FieldViolation:
       type: object
       additionalProperties: false
       required:
-      - username
-      - password
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          maxLength: 80
+        message:
+          type: string
+          maxLength: 500
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - username
+        - password
       properties:
         username:
           type: string
@@ -2907,23 +2495,23 @@ components:
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
-    Forgot:
+    PasswordResetRequest:
       type: object
       additionalProperties: false
       required:
-      - email
+        - email
       properties:
         email:
           type: string
           minLength: 5
           maxLength: 254
           format: email
-    Reset:
+    PasswordResetConfirmation:
       type: object
       additionalProperties: false
       required:
-      - token
-      - password
+        - token
+        - password
       properties:
         token:
           type: string
@@ -2936,14 +2524,14 @@ components:
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
-    NewUser:
+    CreateUserRequest:
       type: object
       additionalProperties: false
       required:
-      - username
-      - email
-      - role
-      - password
+        - username
+        - email
+        - role
+        - password
       properties:
         username:
           type: string
@@ -2956,24 +2544,21 @@ components:
           maxLength: 254
           format: email
         role:
-          type: string
-          enum:
-          - MANAGER
-          - CASHIER
+          $ref: '#/components/schemas/StaffRole'
         password:
           type: string
           minLength: 8
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
-    EditUser:
+    UpdateUserRequest:
       type: object
       additionalProperties: false
       required:
-      - username
-      - email
-      - role
-      - status
+        - username
+        - email
+        - role
+        - status
       properties:
         username:
           type: string
@@ -2986,26 +2571,20 @@ components:
           maxLength: 254
           format: email
         role:
-          type: string
-          enum:
-          - MANAGER
-          - CASHIER
+          $ref: '#/components/schemas/StaffRole'
         status:
-          type: string
-          enum:
-          - ACTIVE
-          - BLOCKED
-    CustomerInput:
+          $ref: '#/components/schemas/StaffAccountStatus'
+    CustomerRequest:
       type: object
       additionalProperties: false
       required:
-      - firstName
-      - lastName
-      - identification
-      - email
-      - phone
-      - address
-      - addressReference
+        - firstName
+        - lastName
+        - identification
+        - email
+        - phone
+        - address
+        - addressReference
       properties:
         firstName:
           type: string
@@ -3042,19 +2621,19 @@ components:
           minLength: 20
           maxLength: 100
           pattern: ^\S.*$
-    Registration:
+    RegistrationRequest:
       type: object
       additionalProperties: false
       required:
-      - firstName
-      - lastName
-      - identification
-      - email
-      - phone
-      - address
-      - addressReference
-      - username
-      - password
+        - firstName
+        - lastName
+        - identification
+        - email
+        - phone
+        - address
+        - addressReference
+        - username
+        - password
       properties:
         firstName:
           type: string
@@ -3102,66 +2681,54 @@ components:
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
-    Lookup:
+    CustomerLookupRequest:
       type: object
       additionalProperties: false
       required:
-      - identification
+        - identification
       properties:
         identification:
           type: string
           minLength: 10
           maxLength: 13
           pattern: ^[0-9]+$
-    Assignment:
+    CashierAssignmentRequest:
       type: object
       additionalProperties: false
       required:
-      - cashierId
+        - cashierId
       properties:
         cashierId:
           type: integer
           format: int64
           minimum: 1
-    NewTicket:
+    CreateTicketRequest:
       type: object
       additionalProperties: false
       required:
-      - customerId
-      - type
+        - customerId
+        - type
       properties:
         customerId:
           type: integer
           format: int64
           minimum: 1
         type:
-          type: string
-          enum:
-          - SUBSCRIPTION
-          - PAYMENT
-          - CHANGE_PLAN
-          - CHANGE_METHOD
-          - CANCELLATION
-    TicketRequest:
+          $ref: '#/components/schemas/TicketType'
+    TicketSelfServiceRequest:
       type: object
       additionalProperties: false
       required:
-      - type
+        - type
       properties:
         type:
-          type: string
-          enum:
-          - SUBSCRIPTION
-          - PAYMENT
-          - CHANGE_PLAN
-          - CHANGE_METHOD
-          - CANCELLATION
-    RouteTicket:
+          $ref: '#/components/schemas/TicketType'
+    TicketAssignmentRequest:
       type: object
       additionalProperties: false
       required:
-      - registerId
-      - cashierId
+        - registerId
+        - cashierId
       properties:
         registerId:
           type: integer
@@ -3171,15 +2738,15 @@ components:
           type: integer
           format: int64
           minimum: 1
-    NewContract:
+    CreateContractRequest:
       type: object
       additionalProperties: false
       required:
-      - customerId
-      - serviceId
-      - methodId
-      - endDate
-      - ticketId
+        - customerId
+        - serviceId
+        - methodId
+        - endDate
+        - ticketId
       properties:
         customerId:
           type: integer
@@ -3200,12 +2767,12 @@ components:
           type: integer
           format: int64
           minimum: 1
-    ChangePlan:
+    ChangePlanRequest:
       type: object
       additionalProperties: false
       required:
-      - serviceId
-      - ticketId
+        - serviceId
+        - ticketId
       properties:
         serviceId:
           type: integer
@@ -3215,12 +2782,12 @@ components:
           type: integer
           format: int64
           minimum: 1
-    ChangeMethod:
+    ChangePaymentMethodRequest:
       type: object
       additionalProperties: false
       required:
-      - methodId
-      - ticketId
+        - methodId
+        - ticketId
       properties:
         methodId:
           type: integer
@@ -3230,23 +2797,23 @@ components:
           type: integer
           format: int64
           minimum: 1
-    TicketLink:
+    CancelContractRequest:
       type: object
       additionalProperties: false
       required:
-      - ticketId
+        - ticketId
       properties:
         ticketId:
           type: integer
           format: int64
           minimum: 1
-    NewPayment:
+    CreatePaymentRequest:
       type: object
       additionalProperties: false
       required:
-      - contractId
-      - ticketId
-      - amount
+        - contractId
+        - ticketId
+        - amount
       properties:
         contractId:
           type: integer
@@ -3261,11 +2828,13 @@ components:
           minimum: 0.01
           maximum: 9999999.99
           multipleOf: 0.01
-    Session:
+          description: Amount in USD.
+          x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
+    AccessToken:
       type: object
       additionalProperties: false
       required:
-      - token
+        - token
       properties:
         token:
           type: string
@@ -3275,15 +2844,15 @@ components:
       type: object
       additionalProperties: false
       required:
-      - id
-      - username
-      - email
-      - role
-      - attended
-      - pending
-      - waiting
-      - inProgress
-      - completed
+        - id
+        - username
+        - email
+        - role
+        - attended
+        - pending
+        - waiting
+        - inProgress
+        - completed
       properties:
         id:
           type: integer
@@ -3300,29 +2869,32 @@ components:
           maxLength: 254
           format: email
         role:
-          type: string
-          minLength: 1
-          maxLength: 16
+          $ref: '#/components/schemas/Role'
         attended:
           type: integer
           minimum: 0
+          format: int64
         pending:
           type: integer
           minimum: 0
+          format: int64
         waiting:
           type: integer
           minimum: 0
+          format: int64
         inProgress:
           type: integer
           minimum: 0
+          format: int64
         completed:
           type: integer
           minimum: 0
-    Menu:
+          format: int64
+    MenuEntry:
       type: object
       additionalProperties: false
       required:
-      - path
+        - path
       properties:
         path:
           type: string
@@ -3332,11 +2904,11 @@ components:
       type: object
       additionalProperties: false
       required:
-      - id
-      - username
-      - email
-      - role
-      - status
+        - id
+        - username
+        - email
+        - role
+        - status
       properties:
         id:
           type: integer
@@ -3353,14 +2925,9 @@ components:
           maxLength: 254
           format: email
         role:
-          type: string
-          enum:
-          - MANAGER
-          - CASHIER
+          $ref: '#/components/schemas/StaffRole'
         status:
-          type: string
-          minLength: 1
-          maxLength: 16
+          $ref: '#/components/schemas/AccountStatus'
         approvedBy:
           type: string
           nullable: true
@@ -3373,15 +2940,15 @@ components:
       type: object
       additionalProperties: false
       required:
-      - id
-      - firstName
-      - lastName
-      - identification
-      - email
-      - phone
-      - address
-      - addressReference
-      - status
+        - id
+        - firstName
+        - lastName
+        - identification
+        - email
+        - phone
+        - address
+        - addressReference
+        - status
       properties:
         id:
           type: integer
@@ -3423,18 +2990,15 @@ components:
           maxLength: 100
           pattern: ^\S.*$
         status:
-          type: string
-          enum: &id001
-          - ACTIVE
-          - INACTIVE
-    Register:
+          $ref: '#/components/schemas/CustomerStatus'
+    CashRegister:
       type: object
       additionalProperties: false
       required:
-      - id
-      - name
-      - session
-      - cashiers
+        - id
+        - name
+        - session
+        - cashiers
       properties:
         id:
           type: integer
@@ -3445,27 +3009,21 @@ components:
           minLength: 1
           maxLength: 80
         session:
-          type: string
-          description: Session state relative to the caller. PREVIOUS belongs to an earlier login of the same cashier.
-          enum:
-          - AVAILABLE
-          - CURRENT
-          - PREVIOUS
-          - OCCUPIED
+          $ref: '#/components/schemas/RegisterOccupancy'
         cashiers:
           type: array
           maxItems: 2
           items:
             $ref: '#/components/schemas/Cashier'
-    ServiceInput:
+    ServicePlanRequest:
       type: object
       additionalProperties: false
       required:
-      - name
-      - description
-      - equipment
-      - speedMbps
-      - price
+        - name
+        - description
+        - equipment
+        - speedMbps
+        - price
       properties:
         name:
           type: string
@@ -3486,40 +3044,43 @@ components:
           type: integer
           format: int64
           minimum: 1
+          maximum: 100000
         price:
           type: number
           minimum: 0.01
           maximum: 9999999.99
           multipleOf: 0.01
-    MethodInput:
+          description: Amount in USD.
+          x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
+    PaymentMethodRequest:
       type: object
       additionalProperties: false
       required:
-      - name
+        - name
       properties:
         name:
           type: string
           minLength: 1
           pattern: ^\S.*$
           maxLength: 80
-    RegisterInput:
+    CashRegisterRequest:
       type: object
       additionalProperties: false
       required:
-      - name
+        - name
       properties:
         name:
           type: string
           minLength: 1
           pattern: ^\S.*$
           maxLength: 80
-    Activity:
+    TicketActivity:
       type: object
       additionalProperties: false
       required:
-      - id
-      - name
-      - attended
+        - id
+        - name
+        - attended
       properties:
         id:
           type: integer
@@ -3532,30 +3093,31 @@ components:
         attended:
           type: integer
           minimum: 0
-    ActivityPage:
+          format: int64
+    TicketActivityPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
-            $ref: '#/components/schemas/Activity'
+            $ref: '#/components/schemas/TicketActivity'
           maxItems: 100
     Ticket:
       type: object
       additionalProperties: false
       required:
-      - id
-      - customerId
-      - customerName
-      - code
-      - type
-      - status
+        - id
+        - customerId
+        - customerName
+        - code
+        - type
+        - status
       properties:
         customerName:
           type: string
@@ -3585,17 +3147,9 @@ components:
           maxLength: 6
           pattern: ^[A-Z]{2}[0-9]{4}$
         type:
-          type: string
-          enum:
-          - SUBSCRIPTION
-          - PAYMENT
-          - CHANGE_PLAN
-          - CHANGE_METHOD
-          - CANCELLATION
+          $ref: '#/components/schemas/TicketType'
         status:
-          type: string
-          minLength: 1
-          maxLength: 16
+          $ref: '#/components/schemas/TicketStatus'
         registerId:
           type: integer
           format: int64
@@ -3610,16 +3164,16 @@ components:
       type: object
       additionalProperties: false
       required:
-      - id
-      - customerId
-      - customerName
-      - serviceId
-      - methodId
-      - serviceName
-      - methodName
-      - startDate
-      - endDate
-      - status
+        - id
+        - customerId
+        - customerName
+        - serviceId
+        - methodId
+        - serviceName
+        - methodName
+        - startDate
+        - endDate
+        - status
       properties:
         customerName:
           type: string
@@ -3656,17 +3210,15 @@ components:
           type: string
           format: date
         status:
-          type: string
-          minLength: 1
-          maxLength: 16
+          $ref: '#/components/schemas/ContractStatus'
     Payment:
       type: object
       additionalProperties: false
       required:
-      - id
-      - contractId
-      - amount
-      - paidAt
+        - id
+        - contractId
+        - amount
+        - paidAt
       properties:
         paidAt:
           type: string
@@ -3684,16 +3236,18 @@ components:
           minimum: 0.01
           maximum: 9999999.99
           multipleOf: 0.01
-    Service:
+          description: Amount in USD.
+          x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
+    ServicePlan:
       type: object
       additionalProperties: false
       required:
-      - id
-      - name
-      - description
-      - equipment
-      - speedMbps
-      - price
+        - id
+        - name
+        - description
+        - equipment
+        - speedMbps
+        - price
       properties:
         id:
           type: integer
@@ -3715,17 +3269,20 @@ components:
           type: integer
           format: int64
           minimum: 1
+          maximum: 100000
         price:
           type: number
           minimum: 0.01
           maximum: 9999999.99
           multipleOf: 0.01
-    Method:
+          description: Amount in USD.
+          x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
+    PaymentMethod:
       type: object
       additionalProperties: false
       required:
-      - id
-      - name
+        - id
+        - name
       properties:
         id:
           type: integer
@@ -3735,245 +3292,251 @@ components:
           type: string
           minLength: 1
           maxLength: 80
-    Metrics:
+    DashboardMetrics:
       type: object
       additionalProperties: false
       required:
-      - active
-      - inactive
-      - blocked
-      - registers
-      - cashiers
-      - managers
-      - attended
+        - active
+        - inactive
+        - blocked
+        - registers
+        - cashiers
+        - managers
+        - attended
       properties:
         active:
           type: integer
           minimum: 0
+          format: int64
         inactive:
           type: integer
           minimum: 0
+          format: int64
         blocked:
           type: integer
           minimum: 0
+          format: int64
         registers:
           type: integer
           minimum: 0
+          format: int64
         cashiers:
           type: integer
           minimum: 0
+          format: int64
         managers:
           type: integer
           minimum: 0
+          format: int64
         attended:
           type: integer
           minimum: 0
-    Receipt:
+          format: int64
+    ResourceReference:
       type: object
       additionalProperties: false
       required:
-      - id
+        - id
       properties:
         id:
           type: integer
           format: int64
           minimum: 1
-    SessionResult:
+    AccessTokenResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/Meta'
+          $ref: '#/components/schemas/ResponseMetadata'
         data:
-          $ref: '#/components/schemas/Session'
-    ProfileResult:
+          $ref: '#/components/schemas/AccessToken'
+    ProfileResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/Meta'
+          $ref: '#/components/schemas/ResponseMetadata'
         data:
           $ref: '#/components/schemas/Profile'
-    MenuPage:
+    MenuEntryPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
-            $ref: '#/components/schemas/Menu'
+            $ref: '#/components/schemas/MenuEntry'
           maxItems: 100
-    UserPage:
+    UserPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
             $ref: '#/components/schemas/User'
           maxItems: 100
-    ReceiptResult:
+    ResourceReferenceResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/Meta'
+          $ref: '#/components/schemas/ResponseMetadata'
         data:
-          $ref: '#/components/schemas/Receipt'
-    CustomerPage:
+          $ref: '#/components/schemas/ResourceReference'
+    CustomerPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
             $ref: '#/components/schemas/Customer'
           maxItems: 100
-    CustomerResult:
+    CustomerResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/Meta'
+          $ref: '#/components/schemas/ResponseMetadata'
         data:
           $ref: '#/components/schemas/Customer'
-    RegisterPage:
+    CashRegisterPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
-            $ref: '#/components/schemas/Register'
+            $ref: '#/components/schemas/CashRegister'
           maxItems: 100
-    TicketPage:
+    TicketPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
             $ref: '#/components/schemas/Ticket'
           maxItems: 100
-    ServicePage:
+    ServicePlanPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
-            $ref: '#/components/schemas/Service'
+            $ref: '#/components/schemas/ServicePlan'
           maxItems: 100
-    MethodPage:
+    PaymentMethodPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
-            $ref: '#/components/schemas/Method'
+            $ref: '#/components/schemas/PaymentMethod'
           maxItems: 100
-    ContractPage:
+    ContractPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
             $ref: '#/components/schemas/Contract'
           maxItems: 100
-    PaymentPage:
+    PaymentPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
             $ref: '#/components/schemas/Payment'
           maxItems: 100
-    MetricsResult:
+    DashboardMetricsResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/Meta'
+          $ref: '#/components/schemas/ResponseMetadata'
         data:
-          $ref: '#/components/schemas/Metrics'
-    CustomerState:
+          $ref: '#/components/schemas/DashboardMetrics'
+    CustomerStatusRequest:
       type: object
       additionalProperties: false
       required:
-      - status
+        - status
       properties:
         status:
-          type: string
-          enum: *id001
+          $ref: '#/components/schemas/CustomerStatus'
     Cashier:
       type: object
       additionalProperties: false
       required:
-      - id
-      - username
+        - id
+        - username
       properties:
         id:
           type: integer
@@ -3984,15 +3547,15 @@ components:
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
-    CashierPage:
+    CashierPageResponse:
       type: object
       additionalProperties: false
       required:
-      - meta
-      - data
+        - meta
+        - data
       properties:
         meta:
-          $ref: '#/components/schemas/PageMeta'
+          $ref: '#/components/schemas/PageMetadata'
         data:
           type: array
           items:
