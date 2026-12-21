@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -7,29 +7,50 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { TicketStatus } from './ticketStatus';
+import { TicketType } from './ticketType';
 
 
+/**
+ * Place in the queue for one errand.
+ */
 export interface Ticket { 
+    /**
+     * Full name of the customer.
+     */
     customerName: string;
+    /**
+     * Name of the assigned register.
+     */
     registerName?: string | null;
+    /**
+     * User name of the assigned cashier.
+     */
     cashierName?: string | null;
+    /**
+     * Record identifier.
+     */
     id: number;
+    /**
+     * Customer record.
+     */
     customerId: number;
+    /**
+     * Two letters for the errand and a daily sequence of four digits.
+     */
     code: string;
-    type: Ticket.TypeEnum;
-    status: string;
+    type: TicketType;
+    status: TicketStatus;
+    /**
+     * Cash register.
+     */
     registerId?: number | null;
+    /**
+     * Cashier account.
+     */
     cashierId?: number | null;
 }
 export namespace Ticket {
-    export const TypeEnum = {
-        Subscription: 'SUBSCRIPTION',
-        Payment: 'PAYMENT',
-        ChangePlan: 'CHANGE_PLAN',
-        ChangeMethod: 'CHANGE_METHOD',
-        Cancellation: 'CANCELLATION',
-    } as const;
-    export type TypeEnum = typeof TypeEnum[keyof typeof TypeEnum];
 }
 
 

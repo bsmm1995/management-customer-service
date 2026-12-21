@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -9,12 +9,33 @@
  */
 
 
+/**
+ * Position of a page within the results.
+ */
 export interface Pagination { 
+    /**
+     * Requested page, from 0.
+     */
     page: number;
+    /**
+     * Requested page size.
+     */
     size: number;
+    /**
+     * Records that match the search.
+     */
     totalElements: number;
+    /**
+     * Pages that match the search.
+     */
     totalPages: number;
+    /**
+     * Whether a later page exists.
+     */
     hasNext: boolean;
+    /**
+     * Whether an earlier page exists.
+     */
     hasPrevious: boolean;
 }
 

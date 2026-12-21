@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -7,18 +7,52 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ContractStatus } from './contractStatus';
 
 
+/**
+ * Internet subscription of a customer.
+ */
 export interface Contract { 
+    /**
+     * Full name of the customer.
+     */
     customerName: string;
+    /**
+     * Record identifier.
+     */
     id: number;
+    /**
+     * Customer record.
+     */
     customerId: number;
+    /**
+     * Service plan.
+     */
     serviceId: number;
+    /**
+     * Payment method.
+     */
     methodId: number;
+    /**
+     * Name of the plan.
+     */
     serviceName: string;
+    /**
+     * Name of the payment method.
+     */
     methodName: string;
+    /**
+     * First day of the contract.
+     */
     startDate: string;
+    /**
+     * Last day of the contract. New contracts need a later day than today.
+     */
     endDate: string;
-    status: string;
+    status: ContractStatus;
 }
+export namespace Contract {
+}
+
 

@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -7,17 +7,48 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Role } from './role';
 
 
+/**
+ * Signed-in account and its activity today.
+ */
 export interface Profile { 
+    /**
+     * Record identifier.
+     */
     id: number;
+    /**
+     * Sign-in name with 8 to 20 letters and digits, at least one of each.
+     */
     username: string;
+    /**
+     * Contact address, unique among active records.
+     */
     email: string;
-    role: string;
+    role: Role;
+    /**
+     * Completed tickets in the period.
+     */
     attended: number;
+    /**
+     * Staff accounts that wait for approval.
+     */
     pending: number;
+    /**
+     * Own tickets that wait.
+     */
     waiting: number;
+    /**
+     * Own tickets in service.
+     */
     inProgress: number;
+    /**
+     * Own completed tickets.
+     */
     completed: number;
 }
+export namespace Profile {
+}
+
 

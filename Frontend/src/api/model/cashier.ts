@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -9,8 +9,17 @@
  */
 
 
+/**
+ * Active cashier without contact details.
+ */
 export interface Cashier { 
+    /**
+     * Record identifier.
+     */
     id: number;
+    /**
+     * Sign-in name with 8 to 20 letters and digits, at least one of each.
+     */
     username: string;
 }
 

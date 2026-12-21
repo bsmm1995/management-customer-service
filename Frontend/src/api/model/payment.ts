@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -9,10 +9,25 @@
  */
 
 
+/**
+ * Payment of a contract.
+ */
 export interface Payment { 
+    /**
+     * When the payment was recorded.
+     */
     paidAt: string;
+    /**
+     * Record identifier.
+     */
     id: number;
+    /**
+     * Current contract of the customer being served.
+     */
     contractId: number;
+    /**
+     * Amount in USD.
+     */
     amount: number;
 }
 

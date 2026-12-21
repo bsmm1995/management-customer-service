@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -7,25 +7,48 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { CustomerStatus } from './customerStatus';
 
 
+/**
+ * Customer with contact details.
+ */
 export interface Customer { 
+    /**
+     * Record identifier.
+     */
     id: number;
+    /**
+     * Given names as shown in the identity document.
+     */
     firstName: string;
+    /**
+     * Family names as shown in the identity document.
+     */
     lastName: string;
+    /**
+     * National identity card or taxpayer number, 10 to 13 digits.
+     */
     identification: string;
+    /**
+     * Contact address, unique among active records.
+     */
     email: string;
+    /**
+     * Mobile number that starts with 09.
+     */
     phone: string;
+    /**
+     * Address where the service is installed.
+     */
     address: string;
+    /**
+     * Landmark that helps to find the address.
+     */
     addressReference: string;
-    status: Customer.StatusEnum;
+    status: CustomerStatus;
 }
 export namespace Customer {
-    export const StatusEnum = {
-        Active: 'ACTIVE',
-        Inactive: 'INACTIVE',
-    } as const;
-    export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
 }
 
 

@@ -1,5 +1,5 @@
 /**
- * Customer service
+ * Customer service API
  *
  * 
  *
@@ -7,23 +7,38 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { AccountStatus } from './accountStatus';
+import { StaffRole } from './staffRole';
 
 
+/**
+ * Staff account.
+ */
 export interface User { 
+    /**
+     * Record identifier.
+     */
     id: number;
+    /**
+     * Sign-in name with 8 to 20 letters and digits, at least one of each.
+     */
     username: string;
+    /**
+     * Contact address, unique among active records.
+     */
     email: string;
-    role: User.RoleEnum;
-    status: string;
+    role: StaffRole;
+    status: AccountStatus;
+    /**
+     * Administrator who approved the account.
+     */
     approvedBy?: string | null;
+    /**
+     * When the account was approved.
+     */
     approvedAt?: string | null;
 }
 export namespace User {
-    export const RoleEnum = {
-        Manager: 'MANAGER',
-        Cashier: 'CASHIER',
-    } as const;
-    export type RoleEnum = typeof RoleEnum[keyof typeof RoleEnum];
 }
 
 
