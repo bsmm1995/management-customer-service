@@ -4,7 +4,8 @@ COPY package.json package-lock.json ./
 COPY Frontend/package.json Frontend/package.json
 RUN npm ci
 COPY Frontend Frontend
-RUN npm run build -w web
+ARG PRIMEUI_LICENSE=
+RUN npm run build -w web -- --define "PRIMEUI_LICENSE='$PRIMEUI_LICENSE'"
 
 FROM nginx:alpine
 COPY Frontend/nginx.conf /etc/nginx/conf.d/default.conf
