@@ -1,48 +1,53 @@
-package com.managementcustomerservice.shared.adapter;
+package com.managementcustomerservice.shared.adapter.outbound.security;
 
+import com.managementcustomerservice.shared.adapter.outbound.persistence.Database;
+import com.managementcustomerservice.shared.application.port.CurrentActor;
+import com.managementcustomerservice.shared.domain.CommonError;
 import com.managementcustomerservice.shared.domain.Problem;
+import com.managementcustomerservice.shared.domain.Role;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Set;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.util.Set;
-import java.util.UUID;
-
 @Component
-public class Actor {
+@RequiredArgsConstructor
+class SecurityContextActor implements CurrentActor {
     private final Database db;
     private final HttpServletRequest request;
-
-    public Actor(Database db, HttpServletRequest request) {
-        this.db = db;
-        this.request = request;
-    }
 
     private Jwt jwt() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof Jwt token) return token;
-        throw new Problem(401, "UNAUTHORIZED");
+        throw new Problem(CommonError.UNAUTHORIZED);
     }
 
+    @Override
     public UUID session() {
         return UUID.fromString(jwt().getId());
     }
 
+    @Override
     public long id() {
         return Long.parseLong(jwt().getSubject());
     }
 
-    public String role() {
-        return jwt().getClaimAsString("role");
+    @Override
+    public Role role() {
+        return Role.valueOf(jwt().getClaimAsString(TokenClaims.ROLE));
     }
 
-    public void require(String... roles) {
-        if (!Set.of(roles).contains(role())) throw new Problem(403, "ACCESS_DENIED");
+    @Override
+    public void require(Role... roles) {
+        if (!Set.of(roles).contains(role())) throw new Problem(CommonError.ACCESS_DENIED);
         audit(id());
     }
 
+    @Override
     public void audit(long user) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             db.one("select set_config('app.actor',?,true) actor, set_config('app.ip',?,true) ip",
