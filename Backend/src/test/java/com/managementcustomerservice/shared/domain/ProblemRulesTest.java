@@ -8,14 +8,14 @@ class ProblemRulesTest {
     @Test
     void missingResourceHasStableHttpMapping() {
         var problem = Problem.missing();
-        assertThat(problem.code()).isEqualTo("RESOURCE_NOT_FOUND");
-        assertThat(problem.status()).isEqualTo(404);
+        assertThat(problem.error()).isEqualTo(CommonError.RESOURCE_NOT_FOUND);
+        assertThat(problem.error().status()).isEqualTo(404);
     }
 
     @Test
     void rejectedTransitionPreservesItsBusinessCode() {
-        var conflict = assertThrows(Problem.class, () -> Problem.require(false, "SAME_SERVICE"));
-        assertThat(conflict.code()).isEqualTo("SAME_SERVICE");
-        assertThat(conflict.status()).isEqualTo(409);
+        var conflict = assertThrows(Problem.class, () -> Problem.require(false, CommonError.CONFLICT));
+        assertThat(conflict.error()).isEqualTo(CommonError.CONFLICT);
+        assertThat(conflict.error().status()).isEqualTo(409);
     }
 }

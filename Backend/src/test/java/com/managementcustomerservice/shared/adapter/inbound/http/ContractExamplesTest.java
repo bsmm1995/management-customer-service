@@ -1,27 +1,36 @@
-package com.managementcustomerservice.adapter.inbound.http;
+package com.managementcustomerservice.shared.adapter.inbound.http;
 
-import com.managementcustomerservice.billing.adapter.BillingController;
+import com.managementcustomerservice.billing.adapter.inbound.http.BillingController;
+import com.managementcustomerservice.billing.adapter.inbound.http.PlanRequestMapper;
 import com.managementcustomerservice.billing.application.BillingService;
-import com.managementcustomerservice.billing.application.Ledger;
+import com.managementcustomerservice.billing.application.CatalogService;
+import com.managementcustomerservice.billing.application.port.Catalogs;
+import com.managementcustomerservice.billing.application.port.Ledger;
 import com.managementcustomerservice.billing.domain.Agreement;
-import com.managementcustomerservice.customer.CustomerController;
-import com.managementcustomerservice.customer.Customers;
-import com.managementcustomerservice.identity.adapter.IdentityController;
+import com.managementcustomerservice.customer.adapter.inbound.http.CustomerController;
+import com.managementcustomerservice.customer.adapter.inbound.http.CustomerRequestMapper;
+import com.managementcustomerservice.customer.application.Customers;
+import com.managementcustomerservice.identity.adapter.inbound.http.IdentityController;
 import com.managementcustomerservice.identity.application.Accounts;
-import com.managementcustomerservice.queue.adapter.QueueController;
-import com.managementcustomerservice.queue.application.CounterPort;
+import com.managementcustomerservice.identity.application.Recovery;
+import com.managementcustomerservice.queue.adapter.inbound.http.QueueController;
 import com.managementcustomerservice.queue.application.CounterService;
-import com.managementcustomerservice.shared.adapter.Actor;
+import com.managementcustomerservice.queue.application.port.ActivityReport;
+import com.managementcustomerservice.queue.application.port.Counters;
+import com.managementcustomerservice.queue.application.port.RegisterRepository;
 import com.managementcustomerservice.shared.application.Page;
+import com.managementcustomerservice.shared.application.port.CurrentActor;
+import com.managementcustomerservice.shared.domain.Role;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mapstruct.factory.Mappers;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -40,26 +49,37 @@ class ContractExamplesTest {
 
     @BeforeAll
     void bindControllers() {
-        var actor = mock(Actor.class);
+        var actor = mock(CurrentActor.class);
         when(actor.session()).thenReturn(UUID.randomUUID());
-        when(actor.role()).thenReturn("CASHIER");
+        when(actor.role()).thenReturn(Role.CASHIER);
         var ledger = mock(Ledger.class);
         when(ledger.current(anyLong())).thenReturn(new Agreement(1, 2, 1, LocalDate.of(2030, 1, 1)));
-        var queue = mock(CounterPort.class);
+        var queue = mock(Counters.class);
         var identity = mock(Accounts.class);
         var customers = mock(Customers.class);
-        Page<Map<String,Object>> empty = new Page<>(List.of(), 0, 10, 0);
-        when(ledger.list(any(), any())).thenReturn(empty);
-        when(queue.registers(any())).thenReturn(empty);
-        when(queue.tickets(any(), anyLong(), anyString(), isNull())).thenReturn(empty);
-        when(identity.menu(any())).thenReturn(empty);
-        when(identity.users(any())).thenReturn(empty);
-        when(identity.cashiers(any())).thenReturn(empty);
-        when(customers.search(anyInt(), anyInt(), isNull())).thenReturn(new Page<>(List.of(), 0, 10, 0));
-        mvc = MockMvcBuilders.standaloneSetup(new IdentityController(identity), new CustomerController(customers),
-                new QueueController(new CounterService(queue, actor)),
-                new BillingController(new BillingService(ledger, actor)))
+        var mapper = Mappers.getMapper(CustomerRequestMapper.class);
+        var catalogs = mock(Catalogs.class);
+        var activity = mock(ActivityReport.class);
+        when(ledger.contracts(any(), any())).thenReturn(empty());
+        when(ledger.payments(any())).thenReturn(empty());
+        when(catalogs.plans(any())).thenReturn(empty());
+        when(catalogs.methods(any())).thenReturn(empty());
+        when(activity.completedTickets(any(), any(), any())).thenReturn(empty());
+        when(queue.registers(any(), anyLong(), any())).thenReturn(empty());
+        when(queue.tickets(any(), anyLong(), any(), isNull())).thenReturn(empty());
+        when(identity.menu(any())).thenReturn(empty());
+        when(identity.users(any())).thenReturn(empty());
+        when(identity.cashiers(any())).thenReturn(empty());
+        when(customers.search(any())).thenReturn(empty());
+        mvc = MockMvcBuilders.standaloneSetup(new IdentityController(identity, mock(Recovery.class)), new CustomerController(customers, mapper),
+                new QueueController(new CounterService(queue, mock(RegisterRepository.class), activity, actor)),
+                new BillingController(new BillingService(ledger, queue, actor), new CatalogService(catalogs, actor),
+                    Mappers.getMapper(PlanRequestMapper.class)))
                 .setControllerAdvice(new GlobalErrorHandler(json)).addFilters(new RequestLogFilter()).build();
+    }
+
+    private static <T> Page<T> empty() {
+        return new Page<>(List.of(), 0, 10, 0);
     }
 
     Stream<Example> operations() throws Exception {
@@ -74,8 +94,11 @@ class ContractExamplesTest {
     @MethodSource("operations")
     void documentedExampleReachesItsHandler(Example example) throws Exception {
         var operation = example.operation();
+        String query = operation.path("parameters").valueStream().filter(p -> p.path("required").asBoolean(false))
+                .filter(p -> "query".equals(p.get("in").asString()))
+                .map(p -> p.get("name").asString() + "=" + p.get("example").asString()).collect(Collectors.joining("&"));
         var path = example.path().replaceAll("\\{[a-zA-Z]+}", "1");
-        var builder = request(HttpMethod.valueOf(example.method().toUpperCase(java.util.Locale.ROOT)), path);
+        var builder = request(HttpMethod.valueOf(example.method().toUpperCase(java.util.Locale.ROOT)), path + "?" + query);
         var body = operation.at("/requestBody/content/application~1json/example");
         if (!body.isMissingNode()) builder.contentType("application/json").content(json.writeValueAsBytes(body));
         var response = mvc.perform(builder).andReturn().getResponse();
