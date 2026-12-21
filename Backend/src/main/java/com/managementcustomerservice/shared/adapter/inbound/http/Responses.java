@@ -1,4 +1,4 @@
-package com.managementcustomerservice.adapter.inbound.http;
+package com.managementcustomerservice.shared.adapter.inbound.http;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.managementcustomerservice.shared.application.Page;
@@ -35,7 +35,7 @@ public final class Responses {
     }
 
     static Meta meta(Pagination pagination) {
-        return new Meta(MDC.get("requestId"), Instant.now(), pagination);
+        return new Meta(MDC.get(RequestLogFilter.REQUEST_ID), Instant.now(), pagination);
     }
 
     public static ResponseEntity<?> ok(Object data) {
