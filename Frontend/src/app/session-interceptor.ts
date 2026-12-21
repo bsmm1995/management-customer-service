@@ -11,7 +11,12 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request).pipe(
     tap({
       error: (err: HttpErrorResponse) => {
-        if (err.status === 401 && token && token === session.token && request.url.startsWith('/api/v1/')) {
+        if (
+          err.status === 401 &&
+          token &&
+          token === session.token &&
+          request.url.startsWith('/api/v1/')
+        ) {
           session.clear();
           void router.navigateByUrl('/login');
         }
