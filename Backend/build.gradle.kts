@@ -12,12 +12,18 @@ val mapstruct = "1.6.3"
 
 dependencies {
     implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
-    listOf("webmvc", "security", "validation", "data-jpa", "flyway", "mail", "security-oauth2-resource-server").forEach {
+    listOf(
+        "webmvc", "security", "validation", "data-jpa", "liquibase", "mail", "security-oauth2-resource-server",
+        "actuator", "opentelemetry"
+    ).forEach {
         implementation("org.springframework.boot:spring-boot-starter-$it")
     }
-    implementation("org.flywaydb:flyway-database-postgresql")
+    implementation("com.github.ben-manes.caffeine:caffeine")
+    implementation("com.bucket4j:bucket4j_jdk17-core:8.23.0")
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
     runtimeOnly("org.postgresql:postgresql")
-    implementation("org.webjars:swagger-ui:5.36.0")
+    runtimeOnly("org.webjars:swagger-ui:5.36.0")
+    runtimeOnly("org.webjars:webjars-locator-lite")
     compileOnly("org.projectlombok:lombok")
     implementation("org.mapstruct:mapstruct:$mapstruct")
     annotationProcessor(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
@@ -26,7 +32,7 @@ dependencies {
     annotationProcessor("org.mapstruct:mapstruct-processor:$mapstruct")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("tools.jackson.dataformat:jackson-dataformat-yaml")
-    testImplementation("org.springframework.security:spring-security-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-security-test")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     pit("org.pitest:pitest-command-line:1.31.1")
@@ -38,10 +44,13 @@ openApiGenerate {
     generatorName.set("spring")
     inputSpec.set(spec.absolutePath)
     outputDir.set(layout.buildDirectory.dir("api").get().asFile.path)
-    apiPackage.set("contract.api")
-    modelPackage.set("contract.model")
+    apiPackage.set("$group.generated.api")
+    modelPackage.set("$group.generated.model")
+    modelNameSuffix.set("Dto")
+    typeMappings.set(mapOf("OffsetDateTime" to "Instant"))
+    importMappings.set(mapOf("java.time.OffsetDateTime" to "java.time.Instant"))
     configOptions.set(mapOf("useSpringBoot4" to "true", "useJakartaEe" to "true",
-        "generateGenericResponseEntity" to "true", "interfaceOnly" to "true", "skipDefaultInterface" to "true", "useBeanValidation" to "true",
+        "interfaceOnly" to "true", "skipDefaultInterface" to "true", "useBeanValidation" to "true",
         "openApiNullable" to "false", "documentationProvider" to "none", "annotationLibrary" to "none",
         "hideGenerationTimestamp" to "true", "useTags" to "true"))
 }
@@ -73,7 +82,7 @@ tasks.jacocoTestReport {
     dependsOn(tasks.test)
     mustRunAfter("integrationTest")
     executionData.setFrom(layout.buildDirectory.asFileTree.matching { include("jacoco/*.exec") })
-    classDirectories.setFrom(sourceSets.main.get().output.asFileTree.matching { exclude("contract/**") })
+    classDirectories.setFrom(sourceSets.main.get().output.asFileTree.matching { exclude("**/generated/**") })
     reports { xml.required.set(true) }
 }
 tasks.register<JavaExec>("pitest") {
