@@ -75,7 +75,7 @@ export const labels: Record<string, string> = {
   SUBSCRIPTION: 'Contratación',
   PAYMENT: 'Pago',
   CHANGE_PLAN: 'Cambio de plan',
-  CHANGE_METHOD: 'Cambio de pago',
+  CHANGE_METHOD: 'Cambio de forma de pago',
   CANCELLATION: 'Cancelación',
   RENEWED: 'Renovado',
   REPLACED: 'Sustituido',
