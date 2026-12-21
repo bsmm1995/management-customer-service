@@ -3,6 +3,7 @@
 Run npm commands from the repository root. [Setup and verification](../README.md) includes the API and SMTP configuration.
 
 The application keeps bearer credentials in memory. Reloading the browser requires a fresh login.
+PrimeNG 22 requires a PrimeUI license key. Set `PRIMEUI_LICENSE` when building the image. Without it the application works and PrimeNG displays a notice.
 The server supplies menu routes by role. An HTTP 401 clears the active session.
 
 ## CSV imports
