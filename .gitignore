@@ -1,0 +1,57 @@
+# Local tools and JVM output
+.tools/
+.gradle/
+.kotlin/
+build/
+out/
+target/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+*.hprof
+*.jfr
+hs_err_pid*
+
+# Node, Angular and test results
+node_modules/
+dist/
+.angular/
+coverage/
+.nyc_output/
+.npm/
+.cache/
+*.tsbuildinfo
+playwright-report/
+test-results/
+*.log
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+.npmrc
+local.properties
+application-local.yml
+application-local.yaml
+application-local.properties
+*.pem
+*.key
+*.p12
+*.jks
+*.pfx
+*.keystore
+*.kdbx

@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info:
+  title: Gestión de atención en caja
+  version: 0.1.0
+  description: Contrato inicial para consulta de clientes por cajeros.
+paths:
+  /api/v1/clientes/busqueda:
+    post:
+      operationId: buscarCliente
+      description: La identificación viaja en el cuerpo para evitar su registro en la URL.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [identificacion]
+              properties:
+                identificacion:
+                  type: string
+                  pattern: '^[0-9]{10,13}$'
+      responses:
+        '200':
+          description: Cliente localizado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Respuesta'
+                  - type: object
+                    required: [data]
+                    properties:
+                      code: {const: CLIENTE_ENCONTRADO}
+                      data:
+                        type: object
+                        required: [id, nombres, apellidos]
+                        properties:
+                          id: {type: integer, format: int64}
+                          nombres: {type: string}
+                          apellidos: {type: string}
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    Respuesta:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        requestId: {type: string, format: uuid, description: Coincide con X-Request-Id y la traza de la solicitud.}
+  responses:
+    Error:
+      description: 400 DATOS_INVALIDOS, 401 SIN_SESION, 403 ACCESO_DENEGADO, 404 CLIENTE_NO_ENCONTRADO, 500 ERROR_INTERNO.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Respuesta'
+              - type: object
+                required: [errors]
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      required: [field, message]
+                      properties:
+                        field: {type: string}
+                        message: {type: string}
