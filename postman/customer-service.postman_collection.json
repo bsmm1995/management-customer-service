@@ -122,7 +122,7 @@
           "mode": "raw",
           "raw": "{{loginPayload}}"
         },
-        "description": "Validate credentials and issue a short-lived bearer token."
+        "description": "Validate credentials and issue a short-lived bearer token.\n\n**Public.**"
       },
       "event": [
         {
@@ -165,7 +165,7 @@
           "mode": "raw",
           "raw": "{\n  \"email\": \"maria@example.org\"\n}"
         },
-        "description": "Send a single-use link to a registered address without revealing membership."
+        "description": "Send a single-use link to a registered address without revealing membership.\n\n**Public.**"
       },
       "event": [
         {
@@ -194,7 +194,7 @@
           "mode": "raw",
           "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"Sample123\"\n}"
         },
-        "description": "Consume a reset token and invalidate previous sessions."
+        "description": "Consume a reset token and invalidate previous sessions.\n\n**Public.**"
       },
       "event": [
         {
@@ -223,7 +223,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Revoke the current session."
+        "description": "Revoke the current session.\n\n**Any signed-in role.**"
       },
       "event": [
         {
@@ -253,7 +253,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Return the current account and today's activity in Ecuador."
+        "description": "Return the current account and today's activity in Ecuador.\n\n**Any signed-in role.**"
       },
       "event": [
         {
@@ -282,7 +282,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Load authorized navigation entries for the current role. Results use a stable server-defined order."
+        "description": "Load authorized navigation entries for the current role. Results use a stable server-defined order.\n\n**Any signed-in role.**"
       },
       "event": [
         {
@@ -311,7 +311,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Administrators see staff. Managers see their own pending requests. Results use a stable server-defined order."
+        "description": "Administrators see staff. Managers see their own pending requests. Results use a stable server-defined order.\n\n**Roles: administrator, manager.**"
       },
       "event": [
         {
@@ -344,7 +344,7 @@
           "mode": "raw",
           "raw": "{\n  \"username\": \"mrivera1\",\n  \"email\": \"maria@example.org\",\n  \"role\": \"MANAGER\",\n  \"password\": \"Sample123\"\n}"
         },
-        "description": "Administrators create active staff. Manager requests require approval."
+        "description": "Administrators create active staff. Manager requests require approval.\n\n**Roles: administrator, manager.**"
       },
       "event": [
         {
@@ -378,7 +378,7 @@
           "mode": "raw",
           "raw": "{\n  \"username\": \"mrivera1\",\n  \"email\": \"maria@example.org\",\n  \"role\": \"MANAGER\",\n  \"status\": \"ACTIVE\"\n}"
         },
-        "description": "Update staff details and state after approval. Administrator only."
+        "description": "Update staff details and state after approval.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -407,7 +407,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Approve a pending staff account as administrator."
+        "description": "Approve a pending staff account as administrator.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -436,7 +436,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Deactivate a staff account and revoke access. Administrator only."
+        "description": "Deactivate a staff account and revoke access.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -465,7 +465,7 @@
           "mode": "raw",
           "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"0912345679\",\n  \"email\": \"customer8@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"customer8\",\n  \"password\": \"Sample123\"\n}"
         },
-        "description": "Create a customer login and the mandatory subscription ticket atomically."
+        "description": "Create a customer login and the mandatory subscription ticket atomically.\n\n**Public.**"
       },
       "event": [
         {
@@ -495,7 +495,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Search active customers by name as cashier. Results use a stable server-defined order."
+        "description": "Search active customers by name as cashier. Results use a stable server-defined order.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -528,7 +528,7 @@
           "mode": "raw",
           "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"0912345678\",\n  \"email\": \"maria@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\"\n}"
         },
-        "description": "Register a new customer as cashier."
+        "description": "Register a new customer as cashier.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -562,7 +562,7 @@
           "mode": "raw",
           "raw": "{\n  \"identification\": \"0912345678\"\n}"
         },
-        "description": "Find a customer by exact identification without putting it in a URL."
+        "description": "Find a customer by exact identification without putting it in a URL.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -595,7 +595,7 @@
           "mode": "raw",
           "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"0912345678\",\n  \"email\": \"maria@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\"\n}"
         },
-        "description": "Update contact details as cashier."
+        "description": "Update contact details as cashier.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -628,7 +628,7 @@
           "mode": "raw",
           "raw": "{\n  \"status\": \"{{customerStatus}}\"\n}"
         },
-        "description": "Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement is a separate operation."
+        "description": "Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement is a separate operation.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -657,7 +657,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Retire a customer without an open contract."
+        "description": "Retire a customer without an open contract.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -686,7 +686,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Show register availability to staff. Results use a stable server-defined order."
+        "description": "Show register availability to staff. Results use a stable server-defined order.\n\n**Roles: administrator, manager, cashier.**"
       },
       "event": [
         {
@@ -719,7 +719,7 @@
           "mode": "raw",
           "raw": "{\n  \"name\": \"C01\"\n}"
         },
-        "description": "Administrator only. Names are unique among active records."
+        "description": "Names are unique among active records.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -753,7 +753,7 @@
           "mode": "raw",
           "raw": "{\n  \"name\": \"C01\"\n}"
         },
-        "description": "Administrator only."
+        "description": "**Roles: administrator.**"
       },
       "event": [
         {
@@ -778,7 +778,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Administrator only. The record is retained for audit and rejected while it is in use."
+        "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -807,7 +807,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Managers use numeric identifiers from this directory when assigning registers and tickets. No contact details are returned."
+        "description": "Managers use numeric identifiers from this directory when assigning registers and tickets. No contact details are returned.\n\n**Roles: manager.**"
       },
       "event": [
         {
@@ -840,7 +840,7 @@
           "mode": "raw",
           "raw": "{\n  \"cashierId\": {{cashierId}}\n}"
         },
-        "description": "Assign a cashier to an available slot as manager."
+        "description": "Assign a cashier to an available slot as manager.\n\n**Roles: manager.**"
       },
       "event": [
         {
@@ -869,7 +869,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Release a cashier slot after closing the session."
+        "description": "Release a cashier slot after closing the session.\n\n**Roles: manager.**"
       },
       "event": [
         {
@@ -898,7 +898,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Open an exclusive session as an assigned cashier."
+        "description": "Open an exclusive session as an assigned cashier.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -927,7 +927,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Close your register session after finishing service."
+        "description": "Close your register session after finishing service.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -956,7 +956,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Customers see their own tickets. Cashiers see their assignments. Search by code. Results use a stable server-defined order. Set ticketStatus to WAITING, IN_PROGRESS or COMPLETED. Remove the status parameter to see all states."
+        "description": "Customers see their own tickets. Cashiers see their assignments. Search by code. Results use a stable server-defined order.\n\n**Any signed-in role.**"
       },
       "event": [
         {
@@ -989,7 +989,7 @@
           "mode": "raw",
           "raw": "{\n  \"customerId\": {{customerId}},\n  \"type\": \"SUBSCRIPTION\"\n}"
         },
-        "description": "Issue a ticket at the counter for an existing customer."
+        "description": "Issue a ticket at the counter for an existing customer.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -1023,7 +1023,7 @@
           "mode": "raw",
           "raw": "{\n  \"type\": \"SUBSCRIPTION\"\n}"
         },
-        "description": "Request service for the authenticated customer."
+        "description": "Request service for the authenticated customer.\n\n**Roles: customer.**"
       },
       "event": [
         {
@@ -1057,7 +1057,7 @@
           "mode": "raw",
           "raw": "{\n  \"registerId\": {{registerId}},\n  \"cashierId\": {{cashierId}}\n}"
         },
-        "description": "Assign a waiting ticket to a register and cashier as manager."
+        "description": "Assign a waiting ticket to a register and cashier as manager.\n\n**Roles: manager.**"
       },
       "event": [
         {
@@ -1086,7 +1086,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Begin service at the assigned open register."
+        "description": "Begin service at the assigned open register.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -1115,7 +1115,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Cancel a waiting ticket as manager."
+        "description": "Cancel a waiting ticket as manager.\n\n**Roles: manager.**"
       },
       "event": [
         {
@@ -1144,7 +1144,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Browse plans with equipment and monthly price in USD. Results use a stable server-defined order."
+        "description": "Browse plans with equipment and monthly price in USD. Results use a stable server-defined order.\n\n**Any signed-in role.**"
       },
       "event": [
         {
@@ -1177,7 +1177,7 @@
           "mode": "raw",
           "raw": "{\n  \"name\": \"Fiber 200\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
         },
-        "description": "Administrator only. Names are unique among active records."
+        "description": "Names are unique among active records.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -1211,7 +1211,7 @@
           "mode": "raw",
           "raw": "{\n  \"name\": \"Fiber 200\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
         },
-        "description": "Administrator only."
+        "description": "**Roles: administrator.**"
       },
       "event": [
         {
@@ -1236,7 +1236,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Administrator only. The record is retained for audit and rejected while it is in use."
+        "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -1265,7 +1265,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Browse available payment methods. Results use a stable server-defined order."
+        "description": "Browse available payment methods. Results use a stable server-defined order.\n\n**Any signed-in role.**"
       },
       "event": [
         {
@@ -1298,7 +1298,7 @@
           "mode": "raw",
           "raw": "{\n  \"name\": \"Mobile wallet\"\n}"
         },
-        "description": "Administrator only. Names are unique among active records."
+        "description": "Names are unique among active records.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -1332,7 +1332,7 @@
           "mode": "raw",
           "raw": "{\n  \"name\": \"Mobile wallet\"\n}"
         },
-        "description": "Administrator only."
+        "description": "**Roles: administrator.**"
       },
       "event": [
         {
@@ -1357,7 +1357,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Administrator only. The record is retained for audit and rejected while it is in use."
+        "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -1386,7 +1386,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Search contracts by number as cashier. Results use a stable server-defined order."
+        "description": "Search contracts by number as cashier. Results use a stable server-defined order.\n\n**Roles: administrator, cashier.**"
       },
       "event": [
         {
@@ -1419,7 +1419,7 @@
           "mode": "raw",
           "raw": "{\n  \"customerId\": {{customerId}},\n  \"serviceId\": {{serviceId}},\n  \"methodId\": {{methodId}},\n  \"endDate\": \"2099-01-01\",\n  \"ticketId\": {{ticketId}}\n}"
         },
-        "description": "Create a subscription and complete its ticket."
+        "description": "Create a subscription and complete its ticket.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -1453,7 +1453,7 @@
           "mode": "raw",
           "raw": "{\n  \"serviceId\": {{nextServiceId}},\n  \"ticketId\": {{ticketId}}\n}"
         },
-        "description": "Replace a contract while retaining its end date."
+        "description": "Replace a contract while retaining its end date.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -1488,7 +1488,7 @@
           "mode": "raw",
           "raw": "{\n  \"methodId\": {{nextMethodId}},\n  \"ticketId\": {{ticketId}}\n}"
         },
-        "description": "Update the payment method on a current contract."
+        "description": "Update the payment method on a current contract.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -1521,7 +1521,7 @@
           "mode": "raw",
           "raw": "{\n  \"ticketId\": {{ticketId}}\n}"
         },
-        "description": "End the agreement today and preserve its history."
+        "description": "End the agreement today and preserve its history.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -1550,7 +1550,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Archive a terminated agreement as administrator."
+        "description": "Archive a terminated agreement as administrator.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -1583,7 +1583,7 @@
           "mode": "raw",
           "raw": "{\n  \"contractId\": {{contractId}},\n  \"ticketId\": {{ticketId}},\n  \"amount\": 25.75\n}"
         },
-        "description": "Record a payment against a current agreement in USD."
+        "description": "Record a payment against a current agreement in USD.\n\n**Roles: cashier.**"
       },
       "event": [
         {
@@ -1613,7 +1613,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "List receipts by contract number as cashier. Results use a stable server-defined order."
+        "description": "List receipts by contract number as cashier. Results use a stable server-defined order.\n\n**Roles: administrator, cashier.**"
       },
       "event": [
         {
@@ -1638,7 +1638,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Administrator only. The record is retained for audit. Its amount cannot be edited."
+        "description": "The record is retained for audit. Its amount cannot be edited.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -1667,7 +1667,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Show account state and staffing activity within an inclusive date range. Administrator only."
+        "description": "Show account state and staffing activity within an inclusive date range.\n\n**Roles: administrator.**"
       },
       "event": [
         {
@@ -1692,7 +1692,7 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "description": "Administrator only. Lists active registers, cashiers or managers with their completed tickets, busiest first."
+        "description": "Lists active registers, cashiers or managers with their completed tickets, busiest first.\n\n**Roles: administrator.**"
       },
       "event": [
         {

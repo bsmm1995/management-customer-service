@@ -2,9 +2,48 @@ openapi: 3.0.3
 info:
   title: Customer service API
   version: 1.0.0
-  description: Internet subscriptions and counter operations. Sign in and send the bearer token. Successful responses
-    share the meta and data envelope. Errors use application/problem+json. Include X-Request-Id when reporting a
-    problem.
+  description: |
+    Subscriptions, payments and counter service for an internet provider.
+
+    ## How to try it
+
+    1. Run `POST /api/v1/auth/login` with one of your accounts and copy `data.token`.
+    2. Select **Authorize**, paste the token and close the dialog.
+    3. Every operation states the roles that can run it. Other roles receive `403`.
+
+    Self-registered customers sign in at once. An administrator approves the staff created by managers.
+
+    ## Service workflow
+
+    1. A customer registers or requests a ticket. A cashier can also issue it at the counter.
+    2. A manager assigns the waiting ticket to a register and one of its cashiers.
+    3. The cashier opens the register, starts the ticket and runs the operation that matches its type.
+    4. That operation completes the ticket in the same transaction.
+
+    ## Conventions
+
+    - Successful responses wrap the result in `data` and add `meta` with the request identifier.
+    - Lists accept `page` from 0, `size` up to 100 and an optional `search`. The order is stable.
+    - Amounts are US dollars with two decimals. Dates use ISO 8601. Business days follow America/Guayaquil.
+    - Personal identifications travel in request bodies, never in addresses.
+    - Requests are limited to 64 KB. Public operations accept 20 attempts per minute from each address.
+
+    ## Errors
+
+    Failures use `application/problem+json` as defined by RFC 9457. `code` is stable and safe to branch on.
+    `errors` lists the rejected fields. Quote `requestId` when you report a problem.
+
+    | Status | Codes |
+    | --- | --- |
+    | 400 | `VALIDATION_FAILED`, `INVALID_RANGE`, `INVALID_RESET_TOKEN` |
+    | 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS` |
+    | 403 | `ACCESS_DENIED` |
+    | 404 | `RESOURCE_NOT_FOUND` |
+    | 409 | `CONFLICT`, `OPEN_TICKETS`, `ACTIVE_CONTRACT`, `CONTRACT_REQUIRED`, `CONTRACT_NOT_CURRENT`, `CATALOG_IN_USE`, `SAME_SERVICE`, `SAME_PAYMENT_METHOD`, `INVALID_ACCOUNT_STATE`, `CASHIER_UNAVAILABLE`, `CASHIER_ALREADY_ASSIGNED`, `CASHIER_NOT_ASSIGNED`, `CASH_REGISTER_CAPACITY_EXCEEDED`, `CASH_REGISTER_ALREADY_IN_USE`, `CASH_REGISTER_NOT_OPEN`, `SERVICE_IN_PROGRESS`, `TICKET_NOT_WAITING`, `TICKET_MISMATCH` |
+    | 422 | `INVALID_END_DATE` |
+servers:
+  - url: /
+    description: Same origin that serves this document.
 security:
   - bearer: []
 tags:
@@ -37,7 +76,10 @@ paths:
         - Authentication
       operationId: login
       summary: Sign in
-      description: Validate credentials and issue a short-lived bearer token.
+      description: |-
+        Validate credentials and issue a short-lived bearer token.
+        
+        **Public.**
       security: []
       requestBody:
         required: true
@@ -80,7 +122,10 @@ paths:
         - Authentication
       operationId: requestPasswordReset
       summary: Request a password reset link
-      description: Send a single-use link to a registered address without revealing membership.
+      description: |-
+        Send a single-use link to a registered address without revealing membership.
+        
+        **Public.**
       security: []
       requestBody:
         required: true
@@ -110,7 +155,10 @@ paths:
         - Authentication
       operationId: resetPassword
       summary: Set a new password
-      description: Consume a reset token and invalidate previous sessions.
+      description: |-
+        Consume a reset token and invalidate previous sessions.
+        
+        **Public.**
       security: []
       requestBody:
         required: true
@@ -141,7 +189,10 @@ paths:
         - Authentication
       operationId: logout
       summary: Sign out
-      description: Revoke the current session.
+      description: |-
+        Revoke the current session.
+        
+        **Any signed-in role.**
       responses:
         '204':
           description: Completed without a response body.
@@ -158,7 +209,10 @@ paths:
         - Profile
       operationId: getProfile
       summary: Get the signed-in account
-      description: Return the current account and today's activity in Ecuador.
+      description: |-
+        Return the current account and today's activity in Ecuador.
+        
+        **Any signed-in role.**
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
@@ -193,8 +247,10 @@ paths:
         - Profile
       operationId: listMenuEntries
       summary: List authorized navigation entries
-      description: Load authorized navigation entries for the current role. Results use a stable server-defined
-        order.
+      description: |-
+        Load authorized navigation entries for the current role. Results use a stable server-defined order.
+        
+        **Any signed-in role.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -233,8 +289,10 @@ paths:
         - Users
       operationId: listUsers
       summary: List staff accounts
-      description: Administrators see staff. Managers see their own pending requests. Results use a stable server-defined
-        order.
+      description: |-
+        Administrators see staff. Managers see their own pending requests. Results use a stable server-defined order.
+        
+        **Roles: administrator, manager.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -279,7 +337,10 @@ paths:
         - Users
       operationId: createUser
       summary: Create user
-      description: Administrators create active staff. Manager requests require approval.
+      description: |-
+        Administrators create active staff. Manager requests require approval.
+        
+        **Roles: administrator, manager.**
       requestBody:
         required: true
         content:
@@ -325,7 +386,10 @@ paths:
         - Users
       operationId: updateUser
       summary: Update user
-      description: Update staff details and state after approval. Administrator only.
+      description: |-
+        Update staff details and state after approval.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -364,7 +428,10 @@ paths:
         - Users
       operationId: deleteUser
       summary: Delete user
-      description: Deactivate a staff account and revoke access. Administrator only.
+      description: |-
+        Deactivate a staff account and revoke access.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -391,7 +458,10 @@ paths:
         - Users
       operationId: approveUser
       summary: Approve a pending staff account
-      description: Approve a pending staff account as administrator.
+      description: |-
+        Approve a pending staff account as administrator.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -418,7 +488,10 @@ paths:
         - Customers
       operationId: registerCustomer
       summary: Register as a customer
-      description: Create a customer login and the mandatory subscription ticket atomically.
+      description: |-
+        Create a customer login and the mandatory subscription ticket atomically.
+        
+        **Public.**
       security: []
       requestBody:
         required: true
@@ -468,7 +541,10 @@ paths:
         - Customers
       operationId: listCustomers
       summary: Search active customers
-      description: Search active customers by name as cashier. Results use a stable server-defined order.
+      description: |-
+        Search active customers by name as cashier. Results use a stable server-defined order.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -517,7 +593,10 @@ paths:
         - Customers
       operationId: createCustomer
       summary: Create customer
-      description: Register a new customer as cashier.
+      description: |-
+        Register a new customer as cashier.
+        
+        **Roles: cashier.**
       requestBody:
         required: true
         content:
@@ -566,7 +645,10 @@ paths:
         - Customers
       operationId: findCustomerByIdentification
       summary: Find a customer by identification
-      description: Find a customer by exact identification without putting it in a URL.
+      description: |-
+        Find a customer by exact identification without putting it in a URL.
+        
+        **Roles: cashier.**
       requestBody:
         required: true
         content:
@@ -617,7 +699,10 @@ paths:
         - Customers
       operationId: updateCustomer
       summary: Update customer
-      description: Update contact details as cashier.
+      description: |-
+        Update contact details as cashier.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -659,7 +744,10 @@ paths:
         - Customers
       operationId: deleteCustomer
       summary: Delete customer
-      description: Retire a customer without an open contract.
+      description: |-
+        Retire a customer without an open contract.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -686,7 +774,10 @@ paths:
         - CashRegisters
       operationId: listCashRegisters
       summary: List registers
-      description: Show register availability to staff. Results use a stable server-defined order.
+      description: |-
+        Show register availability to staff. Results use a stable server-defined order.
+        
+        **Roles: administrator, manager, cashier.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -732,7 +823,10 @@ paths:
         - CashRegisters
       operationId: createCashRegister
       summary: Create cash register
-      description: Administrator only. Names are unique among active records.
+      description: |-
+        Names are unique among active records.
+        
+        **Roles: administrator.**
       requestBody:
         required: true
         content:
@@ -775,7 +869,10 @@ paths:
         - CashRegisters
       operationId: assignCashier
       summary: Assign a cashier
-      description: Assign a cashier to an available slot as manager.
+      description: |-
+        Assign a cashier to an available slot as manager.
+        
+        **Roles: manager.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -812,7 +909,10 @@ paths:
         - CashRegisters
       operationId: unassignCashier
       summary: Release a cashier
-      description: Release a cashier slot after closing the session.
+      description: |-
+        Release a cashier slot after closing the session.
+        
+        **Roles: manager.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
         - in: path
@@ -848,7 +948,10 @@ paths:
         - CashRegisters
       operationId: openCashRegister
       summary: Open cash register
-      description: Open an exclusive session as an assigned cashier.
+      description: |-
+        Open an exclusive session as an assigned cashier.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -874,7 +977,10 @@ paths:
         - CashRegisters
       operationId: closeCashRegister
       summary: Close cash register
-      description: Close your register session after finishing service.
+      description: |-
+        Close your register session after finishing service.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -901,8 +1007,10 @@ paths:
         - Tickets
       operationId: listTickets
       summary: List tickets
-      description: Customers see their own tickets. Cashiers see their assignments. Search by code. Results use
-        a stable server-defined order.
+      description: |-
+        Customers see their own tickets. Cashiers see their assignments. Search by code. Results use a stable server-defined order.
+        
+        **Any signed-in role.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -953,7 +1061,10 @@ paths:
         - Tickets
       operationId: createTicket
       summary: Create ticket
-      description: Issue a ticket at the counter for an existing customer.
+      description: |-
+        Issue a ticket at the counter for an existing customer.
+        
+        **Roles: cashier.**
       requestBody:
         required: true
         content:
@@ -999,7 +1110,10 @@ paths:
         - Tickets
       operationId: requestTicket
       summary: Request ticket
-      description: Request service for the authenticated customer.
+      description: |-
+        Request service for the authenticated customer.
+        
+        **Roles: customer.**
       requestBody:
         required: true
         content:
@@ -1044,7 +1158,10 @@ paths:
         - Tickets
       operationId: assignTicket
       summary: Assign ticket
-      description: Assign a waiting ticket to a register and cashier as manager.
+      description: |-
+        Assign a waiting ticket to a register and cashier as manager.
+        
+        **Roles: manager.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1082,7 +1199,10 @@ paths:
         - Tickets
       operationId: startTicket
       summary: Start ticket
-      description: Begin service at the assigned open register.
+      description: |-
+        Begin service at the assigned open register.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -1109,7 +1229,10 @@ paths:
         - Tickets
       operationId: cancelTicket
       summary: Cancel ticket
-      description: Cancel a waiting ticket as manager.
+      description: |-
+        Cancel a waiting ticket as manager.
+        
+        **Roles: manager.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -1136,7 +1259,10 @@ paths:
         - ServicePlans
       operationId: listServicePlans
       summary: List plans
-      description: Browse plans with equipment and monthly price in USD. Results use a stable server-defined order.
+      description: |-
+        Browse plans with equipment and monthly price in USD. Results use a stable server-defined order.
+        
+        **Any signed-in role.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -1180,7 +1306,10 @@ paths:
         - ServicePlans
       operationId: createServicePlan
       summary: Create service plan
-      description: Administrator only. Names are unique among active records.
+      description: |-
+        Names are unique among active records.
+        
+        **Roles: administrator.**
       requestBody:
         required: true
         content:
@@ -1227,7 +1356,10 @@ paths:
         - PaymentMethods
       operationId: listPaymentMethods
       summary: List payment methods
-      description: Browse available payment methods. Results use a stable server-defined order.
+      description: |-
+        Browse available payment methods. Results use a stable server-defined order.
+        
+        **Any signed-in role.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -1267,7 +1399,10 @@ paths:
         - PaymentMethods
       operationId: createPaymentMethod
       summary: Create payment method
-      description: Administrator only. Names are unique among active records.
+      description: |-
+        Names are unique among active records.
+        
+        **Roles: administrator.**
       requestBody:
         required: true
         content:
@@ -1310,7 +1445,10 @@ paths:
         - Contracts
       operationId: listContracts
       summary: List contracts
-      description: Search contracts by number as cashier. Results use a stable server-defined order.
+      description: |-
+        Search contracts by number as cashier. Results use a stable server-defined order.
+        
+        **Roles: administrator, cashier.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -1367,7 +1505,10 @@ paths:
         - Contracts
       operationId: createContract
       summary: Create a contract
-      description: Create a subscription and complete its ticket.
+      description: |-
+        Create a subscription and complete its ticket.
+        
+        **Roles: cashier.**
       requestBody:
         required: true
         content:
@@ -1418,7 +1559,10 @@ paths:
         - Contracts
       operationId: changeContractPlan
       summary: Change contract plan
-      description: Replace a contract while retaining its end date.
+      description: |-
+        Replace a contract while retaining its end date.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1466,7 +1610,10 @@ paths:
         - Contracts
       operationId: changeContractPaymentMethod
       summary: Change contract payment method
-      description: Update the payment method on a current contract.
+      description: |-
+        Update the payment method on a current contract.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1504,7 +1651,10 @@ paths:
         - Contracts
       operationId: cancelContract
       summary: Cancel contract
-      description: End the agreement today and preserve its history.
+      description: |-
+        End the agreement today and preserve its history.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1541,7 +1691,10 @@ paths:
         - Contracts
       operationId: archiveContract
       summary: Archive contract
-      description: Archive a terminated agreement as administrator.
+      description: |-
+        Archive a terminated agreement as administrator.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -1568,7 +1721,10 @@ paths:
         - Payments
       operationId: createPayment
       summary: Record a payment
-      description: Record a payment against a current agreement in USD.
+      description: |-
+        Record a payment against a current agreement in USD.
+        
+        **Roles: cashier.**
       requestBody:
         required: true
         content:
@@ -1614,7 +1770,10 @@ paths:
         - Payments
       operationId: listPayments
       summary: List payments
-      description: List receipts by contract number as cashier. Results use a stable server-defined order.
+      description: |-
+        List receipts by contract number as cashier. Results use a stable server-defined order.
+        
+        **Roles: administrator, cashier.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -1659,7 +1818,10 @@ paths:
         - Dashboard
       operationId: getDashboardMetrics
       summary: Get dashboard indicators
-      description: Show account state and staffing activity within an inclusive date range. Administrator only.
+      description: |-
+        Show account state and staffing activity within an inclusive date range.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/FromDate'
         - $ref: '#/components/parameters/ToDate'
@@ -1699,8 +1861,10 @@ paths:
         - Customers
       operationId: changeCustomerStatus
       summary: Change customer status
-      description: Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement
-        is a separate operation.
+      description: |-
+        Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement is a separate operation.
+        
+        **Roles: cashier.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1737,8 +1901,10 @@ paths:
         - Users
       operationId: listCashiers
       summary: List active cashiers
-      description: Managers use numeric identifiers from this directory when assigning registers and tickets. No
-        contact details are returned.
+      description: |-
+        Managers use numeric identifiers from this directory when assigning registers and tickets. No contact details are returned.
+        
+        **Roles: manager.**
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
@@ -1781,7 +1947,8 @@ paths:
         - ServicePlans
       operationId: updateServicePlan
       summary: Update service plan
-      description: Administrator only.
+      description: |-
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1821,7 +1988,10 @@ paths:
         - ServicePlans
       operationId: deleteServicePlan
       summary: Delete service plan
-      description: Administrator only. The record is retained for audit and rejected while it is in use.
+      description: |-
+        The record is retained for audit and rejected while it is in use.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -1848,7 +2018,8 @@ paths:
         - PaymentMethods
       operationId: updatePaymentMethod
       summary: Update payment method
-      description: Administrator only.
+      description: |-
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1884,7 +2055,10 @@ paths:
         - PaymentMethods
       operationId: deletePaymentMethod
       summary: Delete payment method
-      description: Administrator only. The record is retained for audit and rejected while it is in use.
+      description: |-
+        The record is retained for audit and rejected while it is in use.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -1911,7 +2085,8 @@ paths:
         - CashRegisters
       operationId: updateCashRegister
       summary: Update cash register
-      description: Administrator only.
+      description: |-
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       requestBody:
@@ -1947,7 +2122,10 @@ paths:
         - CashRegisters
       operationId: deleteCashRegister
       summary: Delete cash register
-      description: Administrator only. The record is retained for audit and rejected while it is in use.
+      description: |-
+        The record is retained for audit and rejected while it is in use.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -1974,7 +2152,10 @@ paths:
         - Payments
       operationId: voidPayment
       summary: Void payment
-      description: Administrator only. The record is retained for audit. Its amount cannot be edited.
+      description: |-
+        The record is retained for audit. Its amount cannot be edited.
+        
+        **Roles: administrator.**
       parameters:
         - $ref: '#/components/parameters/ResourceId'
       responses:
@@ -2001,8 +2182,10 @@ paths:
         - Dashboard
       operationId: listTicketActivity
       summary: List ticket activity
-      description: Administrator only. Lists active registers, cashiers or managers with their completed tickets,
-        busiest first.
+      description: |-
+        Lists active registers, cashiers or managers with their completed tickets, busiest first.
+        
+        **Roles: administrator.**
       parameters:
         - in: query
           name: group
@@ -2353,6 +2536,7 @@ components:
         - CASHIER
         - MANAGER
     ResponseMetadata:
+      description: Trace of a response.
       type: object
       additionalProperties: false
       required:
@@ -2360,12 +2544,15 @@ components:
         - timestamp
       properties:
         requestId:
+          description: Identifier of the request, also sent in the X-Request-Id header.
           type: string
           format: uuid
         timestamp:
+          description: When the response was created, in UTC.
           type: string
           format: date-time
     Pagination:
+      description: Position of a page within the results.
       type: object
       additionalProperties: false
       required:
@@ -2377,25 +2564,32 @@ components:
         - hasPrevious
       properties:
         page:
+          description: Requested page, from 0.
           type: integer
           minimum: 0
         size:
+          description: Requested page size.
           type: integer
           minimum: 1
           maximum: 100
         totalElements:
+          description: Records that match the search.
           type: integer
           minimum: 0
           format: int64
         totalPages:
+          description: Pages that match the search.
           type: integer
           minimum: 0
           format: int64
         hasNext:
+          description: Whether a later page exists.
           type: boolean
         hasPrevious:
+          description: Whether an earlier page exists.
           type: boolean
     PageMetadata:
+      description: Trace of a response and position of its page.
       type: object
       additionalProperties: false
       required:
@@ -2404,9 +2598,11 @@ components:
         - pagination
       properties:
         requestId:
+          description: Identifier of the request, also sent in the X-Request-Id header.
           type: string
           format: uuid
         timestamp:
+          description: When the response was created, in UTC.
           type: string
           format: date-time
         pagination:
@@ -2453,9 +2649,11 @@ components:
           pattern: ^[A-Z_]+$
           description: Stable code from the error catalog.
         requestId:
+          description: Identifier of the request, for support.
           type: string
           format: uuid
         timestamp:
+          description: When the response was created, in UTC.
           type: string
           format: date-time
         errors:
@@ -2465,6 +2663,7 @@ components:
           items:
             $ref: '#/components/schemas/FieldViolation'
     FieldViolation:
+      description: Reason why a field was rejected.
       type: object
       additionalProperties: false
       required:
@@ -2472,12 +2671,15 @@ components:
         - message
       properties:
         field:
+          description: Name of the rejected field.
           type: string
           maxLength: 80
         message:
+          description: Reason for the rejection.
           type: string
           maxLength: 500
     LoginRequest:
+      description: Credentials of an account.
       type: object
       additionalProperties: false
       required:
@@ -2485,28 +2687,33 @@ components:
         - password
       properties:
         username:
+          description: Sign-in name.
           type: string
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
         password:
+          description: Current password.
           type: string
           minLength: 8
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
     PasswordResetRequest:
+      description: Password reset data sent by the client.
       type: object
       additionalProperties: false
       required:
         - email
       properties:
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
           format: email
     PasswordResetConfirmation:
+      description: Password reset data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2514,17 +2721,20 @@ components:
         - password
       properties:
         token:
+          description: Single-use token taken from the link in the message.
           type: string
           minLength: 64
           maxLength: 64
           pattern: ^[0-9a-f]{64}$
         password:
+          description: From 8 to 30 characters with an uppercase letter and a digit.
           type: string
           minLength: 8
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
     CreateUserRequest:
+      description: Create user data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2534,11 +2744,13 @@ components:
         - password
       properties:
         username:
+          description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
@@ -2546,12 +2758,14 @@ components:
         role:
           $ref: '#/components/schemas/StaffRole'
         password:
+          description: From 8 to 30 characters with an uppercase letter and a digit.
           type: string
           minLength: 8
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
     UpdateUserRequest:
+      description: Update user data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2561,11 +2775,13 @@ components:
         - status
       properties:
         username:
+          description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
@@ -2575,6 +2791,7 @@ components:
         status:
           $ref: '#/components/schemas/StaffAccountStatus'
     CustomerRequest:
+      description: Customer data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2587,41 +2804,49 @@ components:
         - addressReference
       properties:
         firstName:
+          description: Given names as shown in the identity document.
           type: string
           minLength: 1
           maxLength: 80
           pattern: ^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$
         lastName:
+          description: Family names as shown in the identity document.
           type: string
           minLength: 1
           maxLength: 80
           pattern: ^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$
         identification:
+          description: National identity card or taxpayer number, 10 to 13 digits.
           type: string
           minLength: 10
           maxLength: 13
           pattern: ^[0-9]+$
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
           format: email
         phone:
+          description: Mobile number that starts with 09.
           type: string
           minLength: 10
           maxLength: 15
           pattern: ^09[0-9]{8,13}$
         address:
+          description: Address where the service is installed.
           type: string
           minLength: 20
           maxLength: 100
           pattern: ^\S.*$
         addressReference:
+          description: Landmark that helps to find the address.
           type: string
           minLength: 20
           maxLength: 100
           pattern: ^\S.*$
     RegistrationRequest:
+      description: Registration data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2636,73 +2861,87 @@ components:
         - password
       properties:
         firstName:
+          description: Given names as shown in the identity document.
           type: string
           minLength: 1
           maxLength: 80
           pattern: ^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$
         lastName:
+          description: Family names as shown in the identity document.
           type: string
           minLength: 1
           maxLength: 80
           pattern: ^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$
         identification:
+          description: National identity card or taxpayer number, 10 to 13 digits.
           type: string
           minLength: 10
           maxLength: 13
           pattern: ^[0-9]+$
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
           format: email
         phone:
+          description: Mobile number that starts with 09.
           type: string
           minLength: 10
           maxLength: 15
           pattern: ^09[0-9]{8,13}$
         address:
+          description: Address where the service is installed.
           type: string
           minLength: 20
           maxLength: 100
           pattern: ^\S.*$
         addressReference:
+          description: Landmark that helps to find the address.
           type: string
           minLength: 20
           maxLength: 100
           pattern: ^\S.*$
         username:
+          description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
         password:
+          description: From 8 to 30 characters with an uppercase letter and a digit.
           type: string
           minLength: 8
           maxLength: 30
           pattern: ^(?=.*[A-Z])(?=.*[0-9]).+$
           writeOnly: true
     CustomerLookupRequest:
+      description: Customer lookup data sent by the client.
       type: object
       additionalProperties: false
       required:
         - identification
       properties:
         identification:
+          description: National identity card or taxpayer number, 10 to 13 digits.
           type: string
           minLength: 10
           maxLength: 13
           pattern: ^[0-9]+$
     CashierAssignmentRequest:
+      description: Cashier assignment data sent by the client.
       type: object
       additionalProperties: false
       required:
         - cashierId
       properties:
         cashierId:
+          description: Cashier account.
           type: integer
           format: int64
           minimum: 1
     CreateTicketRequest:
+      description: Create ticket data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2710,12 +2949,14 @@ components:
         - type
       properties:
         customerId:
+          description: Customer record.
           type: integer
           format: int64
           minimum: 1
         type:
           $ref: '#/components/schemas/TicketType'
     TicketSelfServiceRequest:
+      description: Ticket self service data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2724,6 +2965,7 @@ components:
         type:
           $ref: '#/components/schemas/TicketType'
     TicketAssignmentRequest:
+      description: Ticket assignment data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2731,14 +2973,17 @@ components:
         - cashierId
       properties:
         registerId:
+          description: Cash register.
           type: integer
           format: int64
           minimum: 1
         cashierId:
+          description: Cashier account.
           type: integer
           format: int64
           minimum: 1
     CreateContractRequest:
+      description: Create contract data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2749,25 +2994,31 @@ components:
         - ticketId
       properties:
         customerId:
+          description: Customer record.
           type: integer
           format: int64
           minimum: 1
         serviceId:
+          description: Service plan.
           type: integer
           format: int64
           minimum: 1
         methodId:
+          description: Payment method.
           type: integer
           format: int64
           minimum: 1
         endDate:
+          description: Last day of the contract. New contracts need a later day than today.
           type: string
           format: date
         ticketId:
+          description: Ticket in service that authorizes the operation. The operation completes it.
           type: integer
           format: int64
           minimum: 1
     ChangePlanRequest:
+      description: Change plan data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2775,14 +3026,17 @@ components:
         - ticketId
       properties:
         serviceId:
+          description: Service plan.
           type: integer
           format: int64
           minimum: 1
         ticketId:
+          description: Ticket in service that authorizes the operation. The operation completes it.
           type: integer
           format: int64
           minimum: 1
     ChangePaymentMethodRequest:
+      description: Change payment method data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2790,24 +3044,29 @@ components:
         - ticketId
       properties:
         methodId:
+          description: Payment method.
           type: integer
           format: int64
           minimum: 1
         ticketId:
+          description: Ticket in service that authorizes the operation. The operation completes it.
           type: integer
           format: int64
           minimum: 1
     CancelContractRequest:
+      description: Cancel contract data sent by the client.
       type: object
       additionalProperties: false
       required:
         - ticketId
       properties:
         ticketId:
+          description: Ticket in service that authorizes the operation. The operation completes it.
           type: integer
           format: int64
           minimum: 1
     CreatePaymentRequest:
+      description: Create payment data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -2816,10 +3075,12 @@ components:
         - amount
       properties:
         contractId:
+          description: Current contract of the customer being served.
           type: integer
           format: int64
           minimum: 1
         ticketId:
+          description: Ticket in service that authorizes the operation. The operation completes it.
           type: integer
           format: int64
           minimum: 1
@@ -2831,16 +3092,19 @@ components:
           description: Amount in USD.
           x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
     AccessToken:
+      description: Token of a new session.
       type: object
       additionalProperties: false
       required:
         - token
       properties:
         token:
+          description: Bearer token for the Authorization header.
           type: string
           minLength: 1
           maxLength: 4096
     Profile:
+      description: Signed-in account and its activity today.
       type: object
       additionalProperties: false
       required:
@@ -2855,15 +3119,18 @@ components:
         - completed
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         username:
+          description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
@@ -2871,36 +3138,44 @@ components:
         role:
           $ref: '#/components/schemas/Role'
         attended:
+          description: Completed tickets in the period.
           type: integer
           minimum: 0
           format: int64
         pending:
+          description: Staff accounts that wait for approval.
           type: integer
           minimum: 0
           format: int64
         waiting:
+          description: Own tickets that wait.
           type: integer
           minimum: 0
           format: int64
         inProgress:
+          description: Own tickets in service.
           type: integer
           minimum: 0
           format: int64
         completed:
+          description: Own completed tickets.
           type: integer
           minimum: 0
           format: int64
     MenuEntry:
+      description: Section that a role can open.
       type: object
       additionalProperties: false
       required:
         - path
       properties:
         path:
+          description: Section that the role can open.
           type: string
           minLength: 1
           maxLength: 40
     User:
+      description: Staff account.
       type: object
       additionalProperties: false
       required:
@@ -2911,15 +3186,18 @@ components:
         - status
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         username:
+          description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
@@ -2929,14 +3207,17 @@ components:
         status:
           $ref: '#/components/schemas/AccountStatus'
         approvedBy:
+          description: Administrator who approved the account.
           type: string
           nullable: true
           maxLength: 20
         approvedAt:
+          description: When the account was approved.
           type: string
           format: date-time
           nullable: true
     Customer:
+      description: Customer with contact details.
       type: object
       additionalProperties: false
       required:
@@ -2951,40 +3232,48 @@ components:
         - status
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         firstName:
+          description: Given names as shown in the identity document.
           type: string
           minLength: 1
           maxLength: 80
           pattern: ^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$
         lastName:
+          description: Family names as shown in the identity document.
           type: string
           minLength: 1
           maxLength: 80
           pattern: ^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$
         identification:
+          description: National identity card or taxpayer number, 10 to 13 digits.
           type: string
           minLength: 10
           maxLength: 13
           pattern: ^[0-9]+$
         email:
+          description: Contact address, unique among active records.
           type: string
           minLength: 5
           maxLength: 254
           format: email
         phone:
+          description: Mobile number that starts with 09.
           type: string
           minLength: 10
           maxLength: 15
           pattern: ^09[0-9]{8,13}$
         address:
+          description: Address where the service is installed.
           type: string
           minLength: 20
           maxLength: 100
           pattern: ^\S.*$
         addressReference:
+          description: Landmark that helps to find the address.
           type: string
           minLength: 20
           maxLength: 100
@@ -2992,6 +3281,7 @@ components:
         status:
           $ref: '#/components/schemas/CustomerStatus'
     CashRegister:
+      description: Counter register with its cashiers and session.
       type: object
       additionalProperties: false
       required:
@@ -3001,21 +3291,25 @@ components:
         - cashiers
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         name:
+          description: Display name.
           type: string
           minLength: 1
           maxLength: 80
         session:
           $ref: '#/components/schemas/RegisterOccupancy'
         cashiers:
+          description: Assigned cashiers, two at most.
           type: array
           maxItems: 2
           items:
             $ref: '#/components/schemas/Cashier'
     ServicePlanRequest:
+      description: Service plan data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -3026,21 +3320,25 @@ components:
         - price
       properties:
         name:
+          description: Display name.
           type: string
           minLength: 1
           pattern: ^\S.*$
           maxLength: 80
         description:
+          description: What the plan offers.
           type: string
           minLength: 1
           pattern: ^\S.*$
           maxLength: 256
         equipment:
+          description: Equipment included in the plan.
           type: string
           minLength: 1
           pattern: ^\S.*$
           maxLength: 256
         speedMbps:
+          description: Speed in megabits per second.
           type: integer
           format: int64
           minimum: 1
@@ -3053,28 +3351,33 @@ components:
           description: Amount in USD.
           x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
     PaymentMethodRequest:
+      description: Payment method data sent by the client.
       type: object
       additionalProperties: false
       required:
         - name
       properties:
         name:
+          description: Display name.
           type: string
           minLength: 1
           pattern: ^\S.*$
           maxLength: 80
     CashRegisterRequest:
+      description: Cash register data sent by the client.
       type: object
       additionalProperties: false
       required:
         - name
       properties:
         name:
+          description: Display name.
           type: string
           minLength: 1
           pattern: ^\S.*$
           maxLength: 80
     TicketActivity:
+      description: Completed tickets of a register, cashier or manager.
       type: object
       additionalProperties: false
       required:
@@ -3083,18 +3386,22 @@ components:
         - attended
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         name:
+          description: Display name.
           type: string
           minLength: 1
           maxLength: 80
         attended:
+          description: Completed tickets in the period.
           type: integer
           minimum: 0
           format: int64
     TicketActivityPageResponse:
+      description: Page of ticket activity records.
       type: object
       additionalProperties: false
       required:
@@ -3109,6 +3416,7 @@ components:
             $ref: '#/components/schemas/TicketActivity'
           maxItems: 100
     Ticket:
+      description: Place in the queue for one errand.
       type: object
       additionalProperties: false
       required:
@@ -3120,28 +3428,34 @@ components:
         - status
       properties:
         customerName:
+          description: Full name of the customer.
           type: string
           minLength: 1
           maxLength: 161
         registerName:
+          description: Name of the assigned register.
           type: string
           minLength: 1
           maxLength: 80
           nullable: true
         cashierName:
+          description: User name of the assigned cashier.
           type: string
           minLength: 1
           maxLength: 20
           nullable: true
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         customerId:
+          description: Customer record.
           type: integer
           format: int64
           minimum: 1
         code:
+          description: Two letters for the errand and a daily sequence of four digits.
           type: string
           minLength: 6
           maxLength: 6
@@ -3151,16 +3465,19 @@ components:
         status:
           $ref: '#/components/schemas/TicketStatus'
         registerId:
+          description: Cash register.
           type: integer
           format: int64
           minimum: 1
           nullable: true
         cashierId:
+          description: Cashier account.
           type: integer
           format: int64
           minimum: 1
           nullable: true
     Contract:
+      description: Internet subscription of a customer.
       type: object
       additionalProperties: false
       required:
@@ -3176,42 +3493,52 @@ components:
         - status
       properties:
         customerName:
+          description: Full name of the customer.
           type: string
           minLength: 1
           maxLength: 161
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         customerId:
+          description: Customer record.
           type: integer
           format: int64
           minimum: 1
         serviceId:
+          description: Service plan.
           type: integer
           format: int64
           minimum: 1
         methodId:
+          description: Payment method.
           type: integer
           format: int64
           minimum: 1
         serviceName:
+          description: Name of the plan.
           type: string
           minLength: 1
           maxLength: 80
         methodName:
+          description: Name of the payment method.
           type: string
           minLength: 1
           maxLength: 80
         startDate:
+          description: First day of the contract.
           type: string
           format: date
         endDate:
+          description: Last day of the contract. New contracts need a later day than today.
           type: string
           format: date
         status:
           $ref: '#/components/schemas/ContractStatus'
     Payment:
+      description: Payment of a contract.
       type: object
       additionalProperties: false
       required:
@@ -3221,13 +3548,16 @@ components:
         - paidAt
       properties:
         paidAt:
+          description: When the payment was recorded.
           type: string
           format: date-time
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         contractId:
+          description: Current contract of the customer being served.
           type: integer
           format: int64
           minimum: 1
@@ -3239,6 +3569,7 @@ components:
           description: Amount in USD.
           x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
     ServicePlan:
+      description: Internet plan of the catalog.
       type: object
       additionalProperties: false
       required:
@@ -3250,22 +3581,27 @@ components:
         - price
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         name:
+          description: Display name.
           type: string
           minLength: 1
           maxLength: 80
         description:
+          description: What the plan offers.
           type: string
           minLength: 1
           maxLength: 256
         equipment:
+          description: Equipment included in the plan.
           type: string
           minLength: 1
           maxLength: 256
         speedMbps:
+          description: Speed in megabits per second.
           type: integer
           format: int64
           minimum: 1
@@ -3278,6 +3614,7 @@ components:
           description: Amount in USD.
           x-field-extra-annotation: '@jakarta.validation.constraints.Digits(integer = 7, fraction = 2)'
     PaymentMethod:
+      description: Payment method of the catalog.
       type: object
       additionalProperties: false
       required:
@@ -3285,14 +3622,17 @@ components:
         - name
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         name:
+          description: Display name.
           type: string
           minLength: 1
           maxLength: 80
     DashboardMetrics:
+      description: Accounts now and activity within the period.
       type: object
       additionalProperties: false
       required:
@@ -3305,44 +3645,54 @@ components:
         - attended
       properties:
         active:
+          description: Accounts with an open session.
           type: integer
           minimum: 0
           format: int64
         inactive:
+          description: Accounts without an open session.
           type: integer
           minimum: 0
           format: int64
         blocked:
+          description: Blocked accounts.
           type: integer
           minimum: 0
           format: int64
         registers:
+          description: Registers with completed tickets in the period.
           type: integer
           minimum: 0
           format: int64
         cashiers:
+          description: Cashiers with completed tickets in the period.
           type: integer
           minimum: 0
           format: int64
         managers:
+          description: Managers who assigned completed tickets in the period.
           type: integer
           minimum: 0
           format: int64
         attended:
+          description: Completed tickets in the period.
           type: integer
           minimum: 0
           format: int64
     ResourceReference:
+      description: Identifier of the created record.
       type: object
       additionalProperties: false
       required:
         - id
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
     AccessTokenResponse:
+      description: Access token with the trace of the response.
       type: object
       additionalProperties: false
       required:
@@ -3354,6 +3704,7 @@ components:
         data:
           $ref: '#/components/schemas/AccessToken'
     ProfileResponse:
+      description: Profile with the trace of the response.
       type: object
       additionalProperties: false
       required:
@@ -3365,6 +3716,7 @@ components:
         data:
           $ref: '#/components/schemas/Profile'
     MenuEntryPageResponse:
+      description: Page of menu entry records.
       type: object
       additionalProperties: false
       required:
@@ -3379,6 +3731,7 @@ components:
             $ref: '#/components/schemas/MenuEntry'
           maxItems: 100
     UserPageResponse:
+      description: Page of user records.
       type: object
       additionalProperties: false
       required:
@@ -3393,6 +3746,7 @@ components:
             $ref: '#/components/schemas/User'
           maxItems: 100
     ResourceReferenceResponse:
+      description: Resource reference with the trace of the response.
       type: object
       additionalProperties: false
       required:
@@ -3404,6 +3758,7 @@ components:
         data:
           $ref: '#/components/schemas/ResourceReference'
     CustomerPageResponse:
+      description: Page of customer records.
       type: object
       additionalProperties: false
       required:
@@ -3418,6 +3773,7 @@ components:
             $ref: '#/components/schemas/Customer'
           maxItems: 100
     CustomerResponse:
+      description: Customer with the trace of the response.
       type: object
       additionalProperties: false
       required:
@@ -3429,6 +3785,7 @@ components:
         data:
           $ref: '#/components/schemas/Customer'
     CashRegisterPageResponse:
+      description: Page of cash register records.
       type: object
       additionalProperties: false
       required:
@@ -3443,6 +3800,7 @@ components:
             $ref: '#/components/schemas/CashRegister'
           maxItems: 100
     TicketPageResponse:
+      description: Page of ticket records.
       type: object
       additionalProperties: false
       required:
@@ -3457,6 +3815,7 @@ components:
             $ref: '#/components/schemas/Ticket'
           maxItems: 100
     ServicePlanPageResponse:
+      description: Page of service plan records.
       type: object
       additionalProperties: false
       required:
@@ -3471,6 +3830,7 @@ components:
             $ref: '#/components/schemas/ServicePlan'
           maxItems: 100
     PaymentMethodPageResponse:
+      description: Page of payment method records.
       type: object
       additionalProperties: false
       required:
@@ -3485,6 +3845,7 @@ components:
             $ref: '#/components/schemas/PaymentMethod'
           maxItems: 100
     ContractPageResponse:
+      description: Page of contract records.
       type: object
       additionalProperties: false
       required:
@@ -3499,6 +3860,7 @@ components:
             $ref: '#/components/schemas/Contract'
           maxItems: 100
     PaymentPageResponse:
+      description: Page of payment records.
       type: object
       additionalProperties: false
       required:
@@ -3513,6 +3875,7 @@ components:
             $ref: '#/components/schemas/Payment'
           maxItems: 100
     DashboardMetricsResponse:
+      description: Dashboard metrics with the trace of the response.
       type: object
       additionalProperties: false
       required:
@@ -3524,6 +3887,7 @@ components:
         data:
           $ref: '#/components/schemas/DashboardMetrics'
     CustomerStatusRequest:
+      description: Customer status data sent by the client.
       type: object
       additionalProperties: false
       required:
@@ -3532,6 +3896,7 @@ components:
         status:
           $ref: '#/components/schemas/CustomerStatus'
     Cashier:
+      description: Active cashier without contact details.
       type: object
       additionalProperties: false
       required:
@@ -3539,15 +3904,18 @@ components:
         - username
       properties:
         id:
+          description: Record identifier.
           type: integer
           format: int64
           minimum: 1
         username:
+          description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
           minLength: 8
           maxLength: 20
           pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
     CashierPageResponse:
+      description: Page of cashier records.
       type: object
       additionalProperties: false
       required:
