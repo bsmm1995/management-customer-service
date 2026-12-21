@@ -1,29 +1,24 @@
 package com.managementcustomerservice.shared.domain;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
+@Getter
+@Accessors(fluent = true)
 public final class Problem extends RuntimeException {
     private static final long serialVersionUID = 1L;
-    private final String code;
-    private final int status;
+    private final ErrorCode error;
 
-    public Problem(int status, String code) {
-        super(code);
-        this.code = code;
-        this.status = status;
+    public Problem(ErrorCode error) {
+        super(error.name());
+        this.error = error;
     }
 
-    public String code() {
-        return code;
-    }
-
-    public int status() {
-        return status;
-    }
-
-    public static void require(boolean condition, String code) {
-        if (!condition) throw new Problem(409, code);
+    public static void require(boolean condition, ErrorCode error) {
+        if (!condition) throw new Problem(error);
     }
 
     public static Problem missing() {
-        return new Problem(404, "RESOURCE_NOT_FOUND");
+        return new Problem(CommonError.RESOURCE_NOT_FOUND);
     }
 }
