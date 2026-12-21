@@ -1,4 +1,4 @@
-package com.managementcustomerservice.billing.application;
+package com.managementcustomerservice.billing.application.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;

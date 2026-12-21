@@ -1,4 +1,4 @@
-package com.managementcustomerservice.billing.domain;
+package com.managementcustomerservice.billing.domain.model;
 
 public enum ContractStatus {
     ACTIVE, RENEWED, REPLACED, CANCELLED;
