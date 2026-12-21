@@ -27,6 +27,34 @@ export const theme = definePreset(Aura, {
         },
         text: { mutedColor: '{surface.600}' },
       },
+      dark: {
+        primary: {
+          color: '{primary.400}',
+          contrastColor: '{surface.950}',
+          hoverColor: '{primary.300}',
+          activeColor: '{primary.200}',
+        },
+        text: { mutedColor: '{surface.400}' },
+      },
+    },
+  },
+  components: {
+    button: {
+      colorScheme: {
+        light: {
+          root: {
+            danger: {
+              background: '{red.700}',
+              hoverBackground: '{red.800}',
+              activeBackground: '{red.900}',
+              borderColor: '{red.700}',
+              hoverBorderColor: '{red.800}',
+              activeBorderColor: '{red.900}',
+            },
+          },
+          text: { danger: { color: '{red.700}' } },
+        },
+      },
     },
   },
 });
