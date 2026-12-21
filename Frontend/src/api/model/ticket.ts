@@ -10,6 +10,9 @@
 
 
 export interface Ticket { 
+    customerName: string;
+    registerName?: string | null;
+    cashierName?: string | null;
     id: number;
     customerId: number;
     code: string;

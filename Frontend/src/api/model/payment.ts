@@ -10,6 +10,7 @@
 
 
 export interface Payment { 
+    paidAt: string;
     id: number;
     contractId: number;
     amount: number;

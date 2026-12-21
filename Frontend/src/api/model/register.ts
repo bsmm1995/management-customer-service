@@ -7,11 +7,26 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Cashier } from './cashier';
 
 
 export interface Register { 
     id: number;
     name: string;
-    occupied: boolean;
+    /**
+     * Session state relative to the caller. PREVIOUS belongs to an earlier login of the same cashier.
+     */
+    session: Register.SessionEnum;
+    cashiers: Array<Cashier>;
 }
+export namespace Register {
+    export const SessionEnum = {
+        Available: 'AVAILABLE',
+        Current: 'CURRENT',
+        Previous: 'PREVIOUS',
+        Occupied: 'OCCUPIED',
+    } as const;
+    export type SessionEnum = typeof SessionEnum[keyof typeof SessionEnum];
+}
+
 

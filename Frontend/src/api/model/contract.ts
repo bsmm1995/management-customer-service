@@ -10,10 +10,14 @@
 
 
 export interface Contract { 
+    customerName: string;
     id: number;
     customerId: number;
     serviceId: number;
     methodId: number;
+    serviceName: string;
+    methodName: string;
+    startDate: string;
     endDate: string;
     status: string;
 }

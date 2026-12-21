@@ -279,7 +279,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Dashboard
+     * Show account and activity totals.
      * Show account state and staffing activity within an inclusive date range. Administrator only.
      * @endpoint get /api/v1/dashboard
      * @param from Inclusive local date in Ecuador.
@@ -559,7 +559,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Login
+     * Sign in.
      * Validate credentials and issue a short-lived bearer token.
      * @endpoint post /api/v1/auth/login
      * @param login 

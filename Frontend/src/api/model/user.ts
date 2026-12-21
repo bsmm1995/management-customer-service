@@ -15,6 +15,8 @@ export interface User {
     email: string;
     role: User.RoleEnum;
     status: string;
+    approvedBy?: string | null;
+    approvedAt?: string | null;
 }
 export namespace User {
     export const RoleEnum = {
