@@ -71,6 +71,8 @@ tasks.register<Test>("integrationTest") {
 }
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
+    mustRunAfter("integrationTest")
+    executionData.setFrom(layout.buildDirectory.asFileTree.matching { include("jacoco/*.exec") })
     classDirectories.setFrom(sourceSets.main.get().output.asFileTree.matching { exclude("contract/**") })
     reports { xml.required.set(true) }
 }
