@@ -8,7 +8,7 @@ The exercise requires consistent responses, Swagger documentation and a Postman 
 
 ## Decision
 
-Define paths, operations, schemas and security in [OpenAPI](../openapi.yaml) first. [Gradle tasks](../../Backend/build.gradle.kts) generate Spring interfaces and models and the Angular client. Controllers implement the generated interfaces. Update the [Postman collection](../../postman/customer-service.postman_collection.json) when operations change.
+Define paths, operations, schemas, limits and security in [OpenAPI](../openapi.yaml) first. [Gradle tasks](../../Backend/build.gradle.kts) generate Spring interfaces and models and the Angular client. Controllers implement the generated interfaces, which carry the Bean Validation rules of the contract. Unknown request properties are rejected. Each operation names the roles that can run it. Update the [Postman collection](../../postman/customer-service.postman_collection.json) when operations change.
 
 Deriving the contract from Java annotations would make frontend developers wait for controller changes before obtaining new signatures.
 

@@ -8,10 +8,10 @@ Two operators can request the same ticket type simultaneously or try to start se
 
 ## Decision
 
-Version the schema with Flyway. Use JPA for records with a lifecycle: customers, staff, registers, plans, payment methods, contracts and payments. Use JDBC where the statement itself carries the rule: ticket numbering, register locking, sessions and aggregated reports. Both participate in the application transaction against the same database.
+Version the schema with [Liquibase changesets](../../Backend/src/main/resources/db/changelog). Hibernate only validates it. Use JPA for aggregates, with row locks when a rule depends on current state. Use SQL for joined lists, aggregated reports and ticket numbering. Both participate in the same transaction.
 
-- [V002](../../Backend/src/main/resources/db/migration/V002__functions_and_triggers.sql) defines `next_ticket`. It inserts or increments a counter by prefix and business date and returns the code in one statement. The business day follows `America/Guayaquil`.
-- [V003](../../Backend/src/main/resources/db/migration/V003__indexes.sql) uses partial unique indexes to limit each register and cashier to one ticket in progress. Soft-deleted tickets are excluded.
+- [Functions and triggers](../../Backend/src/main/resources/db/changelog/002-functions-and-triggers.sql) define `next_ticket`. It inserts or increments a counter by prefix and business date and returns the code in one statement. The business day follows `America/Guayaquil`.
+- [Indexes](../../Backend/src/main/resources/db/changelog/003-indexes.sql) use partial unique indexes to limit each register and cashier to one ticket in progress. Soft-deleted tickets are excluded.
 
 ## Consequences and verification
 

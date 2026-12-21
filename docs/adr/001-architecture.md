@@ -1,4 +1,4 @@
-# ADR 001 · Modular backend with Spring MVC
+# ADR 001 · Modular hexagonal backend with Spring MVC
 
 **Status** Accepted
 
@@ -8,18 +8,33 @@ Public registration creates an account, a customer and a subscription ticket. Fa
 
 ## Decision
 
-Package Angular and the Spring Boot API separately. Organize the backend around identity, customers, queue management and billing within one process. Controllers adapt HTTP requests and application services define transaction boundaries. Share infrastructure for the authenticated actor, pagination and error handling.
+Package Angular and the Spring Boot API separately. Run the backend as one process divided into modules: `identity`, `customer`, `queue`, `billing` and `reporting`. `shared` holds what every module needs.
 
-JPA and JDBC make blocking calls. Spring MVC accommodates them directly. WebFlux would require isolating these calls from event loop threads. Running each capability as a microservice would also require coordinating failures across processes.
+Every module has the same three layers.
 
-Every module follows the same layout. `domain` holds business rules and error catalogs and depends only on Java. `application` holds the use cases, called directly by controllers, and `application/port` the outbound interfaces they need. `adapter/inbound/http` maps generated requests with MapStruct. `adapter/outbound` implements the ports with JDBC, JPA, SMTP or Spring Security. `shared` contains cross-module pieces and `configuration` composes them. Spring's `@Service` and `@Transactional` are accepted in the application layer. Inbound interfaces are omitted because each would have a single implementation.
+| Package | Holds | May depend on |
+| --- | --- | --- |
+| `domain/model`, `domain/exception` | Aggregates, value objects, rules and error catalogs | Java and Lombok |
+| `application/port/in` | One interface for each group of use cases | Domain |
+| `application/port/out` | Interfaces that the use cases need from the outside | Domain |
+| `application/service`, `application/dto` | Package-private use cases, commands and views | Domain and ports |
+| `infrastructure/adapter/in/rest` | Controllers that implement the generated OpenAPI interfaces, and their MapStruct mappers | Input ports |
+| `infrastructure/adapter/out` | JPA, SQL, mail and security implementations of the output ports | Output ports |
+| `infrastructure/integration` | Adapters that serve an output port of another module | Both modules |
+| `infrastructure/config` | Spring configuration and typed properties | Any layer of the module |
 
-Each error is an enum constant that binds its code, HTTP status and public message. Common errors live in [CommonError](../../Backend/src/main/java/com/managementcustomerservice/shared/domain/CommonError.java), and business errors in the domain package of their module. `Problem` only accepts a catalog entry.
+Domain aggregates and JPA entities are separate classes. An entity never leaves its persistence package. Spring's `@Service` and `@Transactional` are accepted in the application layer because a use case is the transaction boundary.
+
+Modules call each other through input ports. When a call would close a cycle, the caller declares an output port and the other module implements it in `infrastructure/integration`. [ContractStatusAdapter](../../Backend/src/main/java/com/managementcustomerservice/billing/infrastructure/integration/ContractStatusAdapter.java) is one example.
+
+Domain errors carry a [kind](../../Backend/src/main/java/com/managementcustomerservice/shared/domain/exception/ErrorKind.java), such as conflict or not found, and no HTTP status. The [exception handler](../../Backend/src/main/java/com/managementcustomerservice/shared/infrastructure/adapter/in/rest/GlobalExceptionHandler.java) translates the kind into Problem Details.
+
+## Alternatives
+
+JPA makes blocking calls, which Spring MVC accommodates directly with virtual threads. WebFlux would require isolating those calls from event loop threads. Running each module as a service would require coordinating failures across processes.
 
 ## Consequences and verification
 
-The backend scales and ships as one unit. A common database supports local transactions but makes cross-module dependencies easy to introduce. [Customers.register](../../Backend/src/main/java/com/managementcustomerservice/customer/application/Customers.java) calls identity and issues a subscription ticket through the queue port within the registration transaction.
+The backend scales and ships as one unit. Separate entities and aggregates cost one mapper for each module, which MapStruct generates.
 
-Force a duplicate identification number during registration and verify that neither a new account nor an extra ticket remains.
-
-[ArchitectureTest](../../Backend/src/test/java/com/managementcustomerservice/ArchitectureTest.java) enforces the layers and keeps adapters private to their module. [ErrorCatalogTest](../../Backend/src/test/java/com/managementcustomerservice/shared/adapter/inbound/http/ErrorCatalogTest.java) compares the catalog with the contract.
+[ArchitectureTest](../../Backend/src/test/java/com/managementcustomerservice/ArchitectureTest.java) enforces the layers, the package-private services and the absence of cycles. [ErrorCatalogTest](../../Backend/src/test/java/com/managementcustomerservice/shared/domain/exception/ErrorCatalogTest.java) checks the error codes. Force a duplicate identification during registration and verify that neither a new account nor an extra ticket remains.
