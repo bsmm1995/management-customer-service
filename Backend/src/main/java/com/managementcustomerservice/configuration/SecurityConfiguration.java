@@ -1,7 +1,12 @@
 package com.managementcustomerservice.configuration;
 
-import com.managementcustomerservice.adapter.inbound.http.GlobalErrorHandler;
-import com.managementcustomerservice.shared.adapter.Database;
+import com.managementcustomerservice.identity.application.port.AccountRepository;
+import com.managementcustomerservice.identity.application.port.PasswordHasher;
+import com.managementcustomerservice.identity.application.port.SessionRepository;
+import com.managementcustomerservice.shared.adapter.inbound.http.GlobalErrorHandler;
+import com.managementcustomerservice.shared.adapter.outbound.security.TokenClaims;
+import com.managementcustomerservice.shared.domain.CommonError;
+import com.managementcustomerservice.shared.domain.Role;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
@@ -9,8 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -27,6 +30,8 @@ import java.util.UUID;
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
+    private static final String ADMINISTRATOR = "operator1";
+
     @Bean
     SecretKey key(@Value("${app.jwt-key}") String encoded) {
         byte[] secret = Base64.getDecoder().decode(encoded);
@@ -40,35 +45,25 @@ class SecurityConfiguration {
     }
 
     @Bean
-    JwtDecoder decoder(SecretKey key, Database db) {
+    JwtDecoder decoder(SecretKey key, SessionRepository sessions) {
         var decoder = NimbusJwtDecoder.withSecretKey(key).build();
         decoder.setJwtValidator(new org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator<>(
-            JwtValidators.createDefaultWithIssuer("customer-service"),
-            jwt -> db.exists("""
-                select exists(select 1 from sessions s join staff u on u.id=s.user_id
-                where s.id=? and s.expires_at>now() and u.id=? and u.role=? and u.status='ACTIVE'
-                and u.deleted_at is null)
-                """, UUID.fromString(jwt.getId()), Long.valueOf(jwt.getSubject()), jwt.getClaimAsString("role"))
+            JwtValidators.createDefaultWithIssuer(TokenClaims.ISSUER),
+            jwt -> sessions.isActive(UUID.fromString(jwt.getId()), Long.parseLong(jwt.getSubject()),
+                Role.valueOf(jwt.getClaimAsString(TokenClaims.ROLE)))
                 ? OAuth2TokenValidatorResult.success()
                 : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"))));
         return decoder;
     }
 
     @Bean
-    PasswordEncoder passwords() {
-        return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
-    }
-
-    @Bean
-    ApplicationRunner bootstrap(Database db, PasswordEncoder passwords, @Value("${app.admin-password}") String password,
+    ApplicationRunner bootstrap(AccountRepository accounts, PasswordHasher passwords,
+                                @Value("${app.admin-password}") String password,
                                 @Value("${app.admin-email}") String email) {
         return args -> {
             if (!password.matches("^(?=.*[A-Z])(?=.*[0-9]).{12,30}$"))
                 throw new IllegalArgumentException("Invalid bootstrap password");
-            db.update("""
-                insert into staff(username,email,password_hash,role,status)
-                values('operator1',?,?,'ADMIN','ACTIVE') on conflict do nothing
-                """, email, passwords.encode(password));
+            accounts.insertAdministratorIfAbsent(ADMINISTRATOR, email, passwords.hash(password));
         };
     }
 
@@ -83,9 +78,9 @@ class SecurityConfiguration {
                 .requestMatchers("/api/v1/**").authenticated().anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(jwt -> {
                 })
-                .authenticationEntryPoint((req, res, ex) -> errors.reject(res, 401)))
-            .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> errors.reject(res, 401))
-                .accessDeniedHandler((req, res, ex) -> errors.reject(res, 403)))
+                .authenticationEntryPoint((req, res, ex) -> errors.reject(res, CommonError.UNAUTHORIZED)))
+            .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> errors.reject(res, CommonError.UNAUTHORIZED))
+                .accessDeniedHandler((req, res, ex) -> errors.reject(res, CommonError.ACCESS_DENIED)))
             .build();
     }
 }
