@@ -10,7 +10,8 @@ import static org.assertj.core.api.Assertions.*;
 class TicketRulesTest {
     @Test
     void firstTicketIsSubscription() {
-        assertThat(TicketType.SUBSCRIPTION.prefix(false)).isEqualTo("PS");
+        assertThat(TicketType.SUBSCRIPTION.prefix(false)).isEqualTo("CS");
+        assertThat(TicketType.PAYMENT.prefix(true)).isEqualTo("PS");
     }
 
     @ParameterizedTest
