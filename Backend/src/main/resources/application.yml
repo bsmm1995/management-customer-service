@@ -12,7 +12,6 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: true
-      fail-on-numbers-for-enums: true
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}

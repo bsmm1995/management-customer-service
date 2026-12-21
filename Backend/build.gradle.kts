@@ -43,8 +43,13 @@ tasks.register<org.openapitools.generator.gradle.plugin.tasks.GenerateTask>("ang
     outputDir.set(rootProject.file("Frontend/src/api").path)
     configOptions.set(mapOf("ngVersion" to "22.3.4", "providedIn" to "root"))
 }
-sourceSets.main { java.srcDir(layout.buildDirectory.dir("api/src/main/java")) }
-tasks.compileJava { dependsOn(tasks.openApiGenerate) }
+val apiSources = tasks.register<Sync>("apiSources") {
+    dependsOn(tasks.openApiGenerate)
+    from(layout.buildDirectory.dir("api/src/main/java"))
+    into(layout.buildDirectory.dir("generated/contracts"))
+    filter { it.replace("org.springframework.lang.Nullable", "org.jspecify.annotations.Nullable") }
+}
+sourceSets.main { java.srcDir(apiSources) }
 tasks.processResources { from(spec) { into("static") } }
 tasks.test { useJUnitPlatform { excludeTags("postgres") } }
 tasks.register<Test>("integrationTest") {
@@ -62,3 +67,4 @@ tasks.register<JavaExec>("pitest") {
         "--reportDir", layout.buildDirectory.dir("reports/pit").get().asFile.path,
         "--sourceDirs", file("src/main/java").path)
 }
+
