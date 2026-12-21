@@ -1,0 +1,77 @@
+<p-dialog
+  [visible]="true"
+  (visibleChange)="dismissed.emit()"
+  [header]="action().label"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving()"
+  closeAriaLabel="Cerrar"
+  [styleClass]="wide() ? 'w-11 md:w-8 lg:w-6 xl:w-5' : 'w-11 md:w-28rem'"
+>
+  <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-column gap-4" novalidate>
+    @if (subject()) {
+      <p class="m-0 surface-ground border-round-lg px-3 py-2 font-semibold">{{ subject() }}</p>
+    }
+    @if (reviewing()) {
+      <p class="m-0">Comprueba los datos. Esta operación cierra el turno en atención.</p>
+      <dl class="m-0 border-1 surface-border border-round-lg px-3">
+        @for (field of fields(); track field.key; let last = $last) {
+          <div
+            class="flex justify-content-between gap-4 py-3 surface-border"
+            [class.border-bottom-1]="!last"
+          >
+            <dt class="text-color-secondary">{{ field.label }}</dt>
+            <dd class="m-0 font-semibold text-right tabular">{{ summary(field) }}</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      @if (action().description) {
+        <p class="m-0">{{ action().description }}</p>
+      }
+      @for (group of action().groups; track $index) {
+        <fieldset class="border-none m-0 p-0 min-w-0">
+          @if (group.title) {
+            <legend class="p-0 mb-3 font-semibold text-lg">{{ group.title }}</legend>
+          }
+          <div class="grid row-gap-2">
+            @for (field of group.fields; track field.key) {
+              <app-field-control
+                class="col-12"
+                [class.md:col-6]="field.half"
+                [field]="field"
+                [control]="form.controls[field.key]"
+                [options]="choices()[field.key]"
+                (searched)="find(field, $event)"
+              />
+            }
+          </div>
+        </fieldset>
+      }
+    }
+    @if (error()) {
+      <p-message severity="error">{{ error() }}</p-message>
+    }
+    <div class="flex flex-column-reverse sm:flex-row justify-content-end gap-2">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [text]="true"
+        [disabled]="saving()"
+        (click)="back()"
+      >
+        {{ reviewing() ? 'Corregir' : 'Volver' }}
+      </button>
+      <button
+        pButton
+        type="submit"
+        [severity]="action().danger ? 'danger' : undefined"
+        [disabled]="saving()"
+      >
+        {{ submitLabel }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

@@ -1,0 +1,126 @@
+<div class="flex align-items-baseline justify-content-between gap-2">
+  <label [for]="field().key" class="font-semibold">{{ field().label }}</label>
+  @if (field().maxLength; as limit) {
+    <span class="text-sm text-color-secondary tabular" aria-hidden="true">
+      {{ length }}/{{ limit }}
+    </span>
+  }
+</div>
+@switch (field().kind) {
+  @case ('choice') {
+    <p-select
+      [inputId]="field().key"
+      [formControl]="control()"
+      [invalid]="invalid"
+      [options]="field().options"
+      optionLabel="label"
+      optionValue="value"
+      appendTo="body"
+      class="w-full"
+    />
+  }
+  @case ('lookup') {
+    <p-select
+      [inputId]="field().key"
+      [formControl]="control()"
+      [invalid]="invalid"
+      [options]="options()"
+      optionLabel="label"
+      optionValue="value"
+      [filter]="true"
+      (onFilter)="searched.emit($event.filter)"
+      [loading]="!options()"
+      placeholder="Selecciona una opción"
+      emptyMessage="No hay opciones disponibles"
+      appendTo="body"
+      class="w-full"
+    />
+  }
+  @case ('money') {
+    <p-inputnumber
+      [inputId]="field().key"
+      [formControl]="control()"
+      [invalid]="invalid"
+      mode="currency"
+      currency="USD"
+      locale="es-EC"
+      class="w-full"
+      inputStyleClass="w-full text-right tabular"
+    />
+  }
+  @case ('number') {
+    <p-inputnumber
+      [inputId]="field().key"
+      [formControl]="control()"
+      [invalid]="invalid"
+      locale="es-EC"
+      class="w-full"
+      inputStyleClass="w-full text-right tabular"
+    />
+  }
+  @case ('date') {
+    <p-datepicker
+      [inputId]="field().key"
+      [formControl]="control()"
+      [invalid]="invalid"
+      dataType="string"
+      dateFormat="yy-mm-dd"
+      [minDate]="tomorrow"
+      [showIcon]="true"
+      appendTo="body"
+      class="w-full"
+      inputStyleClass="w-full"
+    />
+  }
+  @case ('password') {
+    <p-password
+      [inputId]="field().key"
+      [formControl]="control()"
+      [invalid]="invalid"
+      [feedback]="false"
+      [toggleMask]="true"
+      [autocomplete]="field().autocomplete"
+      class="w-full"
+      inputStyleClass="w-full"
+    />
+  }
+  @default {
+    <input
+      pInputText
+      class="w-full"
+      [id]="field().key"
+      [formControl]="control()"
+      [invalid]="invalid"
+      [attr.autocomplete]="field().autocomplete"
+      [attr.inputmode]="field().inputmode"
+      [attr.maxlength]="field().maxLength"
+      [attr.aria-invalid]="invalid"
+      [attr.aria-describedby]="help ? helpId() : null"
+    />
+  }
+}
+@if (choosesPassword()) {
+  <ul class="list-none m-0 p-0 flex flex-wrap column-gap-3 row-gap-1 text-sm" [id]="helpId()">
+    @for (rule of rules; track rule.label) {
+      <li
+        class="flex align-items-center gap-1"
+        [class.text-color-secondary]="!rule.met"
+        [class.text-primary]="rule.met"
+      >
+        <i [class]="rule.met ? 'pi pi-check-circle' : 'pi pi-circle'" aria-hidden="true"></i>
+        {{ rule.label }}
+        <span class="sr-only">{{ rule.met ? 'cumplido' : 'pendiente' }}</span>
+      </li>
+    }
+  </ul>
+} @else if (help) {
+  <small
+    class="text-sm"
+    [id]="helpId()"
+    [class.field-error]="invalid"
+    [class.text-color-secondary]="!invalid"
+    [attr.role]="invalid ? 'alert' : null"
+  >
+    {{ help }}
+  </small>
+}

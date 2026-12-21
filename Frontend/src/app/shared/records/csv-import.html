@@ -1,0 +1,31 @@
+<section
+  class="surface-card border-1 border-dashed surface-border border-round-xl p-4 mb-3 flex flex-column gap-3"
+>
+  <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-3">
+    <div class="min-w-0">
+      <h2 class="m-0 mb-1 text-lg">Importar desde CSV</h2>
+      <p class="m-0 text-color-secondary">Hasta 500 filas, con este encabezado:</p>
+    </div>
+    <input #file type="file" accept=".csv" hidden (change)="upload(file)" />
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      class="flex-shrink-0"
+      [disabled]="saving()"
+      (click)="file.click()"
+    >
+      <i class="pi pi-upload" pButtonIcon aria-hidden="true"></i>
+      <span pButtonLabel>{{ saving() ? 'Procesando…' : 'Seleccionar archivo' }}</span>
+    </button>
+  </div>
+  <code class="surface-ground border-round p-2 text-sm overflow-auto">{{ header() }}</code>
+  @for (field of choices(); track field.key) {
+    <p class="m-0 text-sm">
+      Valores para <code>{{ field.key }}</code>: {{ valuesOf(field.options) }}
+    </p>
+  }
+  @if (report(); as result) {
+    <p-message [severity]="result.severity">{{ result.text }}</p-message>
+  }
+</section>

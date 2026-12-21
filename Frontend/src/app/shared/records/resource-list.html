@@ -1,0 +1,211 @@
+<div class="flex flex-column md:flex-row md:align-items-center gap-2 mb-3">
+  <p-iconfield class="w-full md:w-20rem">
+    <p-inputicon class="pi pi-search" />
+    <input
+      #filter
+      pInputText
+      type="search"
+      maxlength="100"
+      class="w-full"
+      [attr.aria-label]="resource().searchLabel"
+      [placeholder]="resource().searchLabel"
+      (input)="search.next(filter.value)"
+    />
+  </p-iconfield>
+  @if (resource().stages; as stages) {
+    <p-select
+      [options]="stages"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todos los estados"
+      ariaLabel="Estado"
+      [showClear]="true"
+      [(ngModel)]="stage"
+      (onChange)="go(0)"
+      class="w-full md:w-14rem"
+    />
+  }
+  <span class="flex-1"></span>
+  @if (resource().create; as action) {
+    @if (resource().importable) {
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [outlined]="true"
+        [attr.aria-expanded]="importing()"
+        (click)="importing.set(!importing())"
+      >
+        <i class="pi pi-upload" pButtonIcon aria-hidden="true"></i>
+        <span pButtonLabel>Importar CSV</span>
+      </button>
+    }
+    <button pButton type="button" (click)="show(action)">
+      <i [class]="action.icon" pButtonIcon aria-hidden="true"></i>
+      <span pButtonLabel>{{ action.label }}</span>
+    </button>
+  }
+</div>
+
+@if (importing() && resource().create; as action) {
+  <app-csv-import [action]="action" (imported)="go(0)" />
+}
+
+<div aria-live="polite">
+  @if (error()) {
+    <p-message severity="error" class="mb-3 block">
+      <span class="flex flex-wrap align-items-center gap-2">
+        {{ error() }}
+        <button
+          pButton
+          type="button"
+          size="small"
+          severity="danger"
+          [text]="true"
+          (click)="go(first())"
+        >
+          Reintentar
+        </button>
+      </span>
+    </p-message>
+  }
+  @if (notice()) {
+    <p-message severity="success" class="mb-3 block">{{ notice() }}</p-message>
+  }
+</div>
+
+@if (!loaded() && loading()) {
+  <div
+    class="surface-card border-1 surface-border border-round-xl p-4 flex flex-column gap-4"
+    aria-busy="true"
+  >
+    <span class="sr-only">Cargando registros</span>
+    @for (line of placeholders; track line) {
+      <p-skeleton height="1.5rem" />
+    }
+  </div>
+} @else if (loaded() && !rows().length) {
+  <div class="surface-card border-1 surface-border border-round-xl px-4 py-6 text-center">
+    <i class="pi pi-inbox text-4xl text-color-secondary" aria-hidden="true"></i>
+    <h2 class="text-lg mt-3 mb-1">{{ resource().empty.title }}</h2>
+    <p class="m-0 text-color-secondary">{{ resource().empty.hint }}</p>
+  </div>
+} @else if (rows().length) {
+  <div
+    class="surface-card border-1 surface-border border-round-xl overflow-hidden"
+    [attr.aria-busy]="loading()"
+  >
+    @if (wide()) {
+      <p-table [value]="items()" [rowHover]="true">
+        <ng-template #header>
+          <tr>
+            @for (column of resource().columns; track column.header) {
+              <th scope="col" class="white-space-nowrap" [class.text-right]="column.numeric">
+                {{ column.header }}
+              </th>
+            }
+            @if (operable()) {
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            }
+          </tr>
+        </ng-template>
+        <ng-template #body let-item>
+          <tr>
+            @for (column of resource().columns; track column.header; let main = $first) {
+              <td [class.text-right]="column.numeric" [class.font-semibold]="main">
+                @if (column.status) {
+                  <app-status-tag [status]="column.status(item.row)" />
+                } @else {
+                  {{ column.value(item.row) }}
+                }
+              </td>
+            }
+            @if (operable()) {
+              <td class="white-space-nowrap text-right py-2">
+                @for (action of item.actions; track action.label) {
+                  <button
+                    pButton
+                    type="button"
+                    size="small"
+                    [text]="true"
+                    [severity]="action.danger ? 'danger' : undefined"
+                    (click)="show(action, item.row)"
+                  >
+                    <i [class]="action.icon" pButtonIcon aria-hidden="true"></i>
+                    <span pButtonLabel>{{ action.label }}</span>
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        </ng-template>
+      </p-table>
+    } @else {
+      <ul class="list-none m-0 p-0">
+        @for (item of items(); track item.row.id; let last = $last) {
+          <li class="p-3 surface-border" [class.border-bottom-1]="!last">
+            <dl class="m-0 flex flex-column gap-2">
+              @for (column of resource().columns; track column.header; let main = $first) {
+                <div class="flex justify-content-between align-items-baseline gap-3">
+                  <dt class="text-sm text-color-secondary flex-shrink-0" [class.sr-only]="main">
+                    {{ column.header }}
+                  </dt>
+                  <dd
+                    class="m-0 min-w-0 overflow-wrap-anywhere"
+                    [class]="main ? 'font-semibold text-lg' : 'text-right'"
+                    [class.tabular]="column.numeric"
+                  >
+                    @if (column.status) {
+                      <app-status-tag [status]="column.status(item.row)" />
+                    } @else {
+                      {{ column.value(item.row) }}
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+            @if (item.actions.length) {
+              <div class="flex flex-wrap gap-2 mt-3">
+                @for (action of item.actions; track action.label) {
+                  <button
+                    pButton
+                    type="button"
+                    class="flex-auto white-space-nowrap"
+                    [outlined]="true"
+                    [severity]="action.danger ? 'danger' : 'secondary'"
+                    (click)="show(action, item.row)"
+                  >
+                    <i [class]="action.icon" pButtonIcon aria-hidden="true"></i>
+                    <span pButtonLabel>{{ action.label }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (total() > sizes[0]) {
+      <p-paginator
+        [first]="first()"
+        [rows]="size()"
+        [totalRecords]="total()"
+        [rowsPerPageOptions]="wide() ? sizes : undefined"
+        [showCurrentPageReport]="true"
+        [showPageLinks]="wide()"
+        currentPageReportTemplate="{first}–{last} de {totalRecords}"
+        (onPageChange)="go($event.first ?? 0, $event.rows ?? size())"
+        styleClass="border-top-1 surface-border border-noround"
+      />
+    }
+  </div>
+}
+
+@if (open(); as current) {
+  <app-record-form
+    [action]="current.action"
+    [subject]="current.subject"
+    (completed)="completed()"
+    (dismissed)="open.set(null)"
+  />
+}
