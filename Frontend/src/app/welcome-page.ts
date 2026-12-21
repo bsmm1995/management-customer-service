@@ -1,14 +1,19 @@
+import { Dashboard } from './workspace/dashboard';
 import { Desk } from './workspace/desk';
 import { labels } from './workspace/fields';
+import { MetricCard } from './workspace/metric-card';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { finalize } from 'rxjs';
 import { IdentityService } from '../api/api/identity.service';
+import { messages } from './messages';
 import { SessionStore } from './session';
 
 @Component({
   selector: 'app-welcome-page',
-  imports: [RouterLink, RouterLinkActive, Desk],
+  imports: [RouterLink, RouterLinkActive, ButtonModule, MessageModule, Dashboard, Desk, MetricCard],
   templateUrl: './welcome-page.html',
 })
 export class WelcomePage {
@@ -38,7 +43,7 @@ export class WelcomePage {
         next: () => this.finishLogout(),
         error: (err) => {
           if (err.status === 401) this.finishLogout();
-          else this.error = 'No fue posible cerrar sesión. Inténtalo nuevamente.';
+          else this.error = messages.logoutFailed;
         },
       });
   }
