@@ -5,11 +5,11 @@ import java.time.LocalDate;
 
 public record Agreement(long customer, long plan, long method, LocalDate endDate) {
     public Agreement replace(long replacement) {
-        Problem.require(replacement != plan, "SAME_SERVICE");
+        Problem.require(replacement != plan, BillingError.SAME_SERVICE);
         return new Agreement(customer, replacement, method, endDate);
     }
 
     public void validateStart(LocalDate today) {
-        if (!endDate.isAfter(today)) throw new Problem(422, "INVALID_END_DATE");
+        if (!endDate.isAfter(today)) throw new Problem(BillingError.INVALID_END_DATE);
     }
 }
