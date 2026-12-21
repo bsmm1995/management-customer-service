@@ -25,6 +25,7 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "styles": [
+              "primeicons/primeicons.css",
               "primeflex/primeflex.min.css",
               "src/styles.scss"
             ],
@@ -46,6 +47,11 @@
                   "maximumError": "8kB"
                 }
               ],
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              },
               "outputHashing": "all"
             },
             "development": {

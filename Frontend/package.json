@@ -18,10 +18,13 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@primeuix/themes": "3.1.1",
     "@types/papaparse": "^5.5.3",
     "papaparse": "^5.7.2",
     "primeflex": "^4.0.0",
+    "primeicons": "^8.1.0",
     "primeng": "22.1.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
