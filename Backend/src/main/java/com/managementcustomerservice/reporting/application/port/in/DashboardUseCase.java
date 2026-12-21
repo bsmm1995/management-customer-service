@@ -1,0 +1,14 @@
+package com.managementcustomerservice.reporting.application.port.in;
+
+import com.managementcustomerservice.reporting.application.dto.DashboardMetricsView;
+import com.managementcustomerservice.reporting.application.dto.TicketActivityView;
+import com.managementcustomerservice.reporting.domain.model.ActivityGroup;
+import com.managementcustomerservice.shared.application.dto.DateRange;
+import com.managementcustomerservice.shared.application.dto.PageQuery;
+import com.managementcustomerservice.shared.application.dto.PageResult;
+
+public interface DashboardUseCase {
+    DashboardMetricsView metrics(DateRange range);
+
+    PageResult<TicketActivityView> activity(ActivityGroup group, DateRange range, PageQuery query);
+}
