@@ -1,4 +1,6 @@
 export * from './assignment';
+export * from './cashier';
+export * from './cashierPage';
 export * from './changeMethod';
 export * from './changePlan';
 export * from './contract';
@@ -7,6 +9,7 @@ export * from './customer';
 export * from './customerInput';
 export * from './customerPage';
 export * from './customerResult';
+export * from './customerState';
 export * from './editUser';
 export * from './failure';
 export * from './failureError';

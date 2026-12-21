@@ -28,6 +28,14 @@
       "
       (input)="search.next(filter.value)"
     />
+    @if(section==='tickets'){
+      <label>Estado<select #stageFilter (change)="stage=stageFilter.value;go(0)">
+        <option value="">Todos</option>
+        <option value="WAITING">En espera</option>
+        <option value="IN_PROGRESS">En atención</option>
+        <option value="COMPLETED">Atendido</option>
+      </select></label>
+    }
     @if (create) {
       <button pButton (click)="show(create)">{{ create.title }}</button>
     }

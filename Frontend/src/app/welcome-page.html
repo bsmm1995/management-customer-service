@@ -23,6 +23,11 @@
       <h1>Bienvenido, {{ profile.username }}</h1>
       <p>{{ profile.email }}</p>
       @if (profile.role === 'CUSTOMER') {
+        <div class="metrics">
+          <article>En espera<strong>{{profile.waiting}}</strong></article>
+          <article>En atención<strong>{{profile.inProgress}}</strong></article>
+          <article>Atendidos<strong>{{profile.completed}}</strong></article>
+        </div>
         <h2>Mis turnos</h2>
         <app-desk section="tickets" />
       } @else {

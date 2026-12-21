@@ -73,7 +73,7 @@ public class CounterService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Map<String,Object>> tickets(Search query) {
-        return counters.tickets(query, actor.id(), actor.role());
+    public Page<Map<String,Object>> tickets(Search query, String status) {
+        return counters.tickets(query, actor.id(), actor.role(), status);
     }
 }

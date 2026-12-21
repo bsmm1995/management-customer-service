@@ -16,5 +16,8 @@ export interface Profile {
     role: string;
     attended: number;
     pending: number;
+    waiting: number;
+    inProgress: number;
+    completed: number;
 }
 

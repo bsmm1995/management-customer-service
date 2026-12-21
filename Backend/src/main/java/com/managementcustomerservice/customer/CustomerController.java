@@ -45,6 +45,12 @@ public class CustomerController implements CustomersApi {
     }
 
     @Override
+    public ResponseEntity<?> changeCustomerStatus(Long id, contract.model.CustomerState body) {
+        customers.changeStatus(id, body.getStatus().name());
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
     public ResponseEntity<?> deleteCustomer(Long id) {
         customers.delete(id);
         return ResponseEntity.noContent().build();

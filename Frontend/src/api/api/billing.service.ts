@@ -56,7 +56,7 @@ export class BillingService extends BaseService {
     }
 
     /**
-     * Archive a terminated agreement as administrator.
+     * Archive
      * Archive a terminated agreement as administrator.
      * @endpoint delete /api/v1/contracts/{id}
      * @param id Target resource identifier.
@@ -116,7 +116,7 @@ export class BillingService extends BaseService {
     }
 
     /**
-     * End the agreement today and preserve its history.
+     * Cancel
      * End the agreement today and preserve its history.
      * @endpoint post /api/v1/contracts/{id}/cancellation
      * @param id Target resource identifier.
@@ -190,7 +190,7 @@ export class BillingService extends BaseService {
     }
 
     /**
-     * Update the payment method on a current contract.
+     * Change method
      * Update the payment method on a current contract.
      * @endpoint patch /api/v1/contracts/{id}/method
      * @param id Target resource identifier.
@@ -264,7 +264,7 @@ export class BillingService extends BaseService {
     }
 
     /**
-     * Replace a contract while retaining its end date.
+     * Change plan
      * Replace a contract while retaining its end date.
      * @endpoint patch /api/v1/contracts/{id}/plan
      * @param id Target resource identifier.
@@ -516,7 +516,7 @@ export class BillingService extends BaseService {
     }
 
     /**
-     * Record a payment against a current agreement in USD.
+     * Pay
      * Record a payment against a current agreement in USD.
      * @endpoint post /api/v1/payments
      * @param newPayment 
@@ -764,7 +764,7 @@ export class BillingService extends BaseService {
     }
 
     /**
-     * Create a subscription and complete its ticket.
+     * Subscribe
      * Create a subscription and complete its ticket.
      * @endpoint post /api/v1/contracts
      * @param newContract 

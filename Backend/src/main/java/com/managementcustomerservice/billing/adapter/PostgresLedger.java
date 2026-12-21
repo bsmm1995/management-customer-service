@@ -30,13 +30,22 @@ class PostgresLedger implements Ledger {
             case CONTRACTS -> db.page(query, """
                     select id,customer_id "customerId",service_id "serviceId",method_id "methodId",
                     end_date::text "endDate",status from contracts
-                    where deleted_at is null and (?='' or id::text=?)
-                    """, query.text(), query.text());
+                    where deleted_at is null and (? or id=?)
+                    """, query.text().isEmpty(), identifier(query.text()));
             case PAYMENTS -> db.page(query, """
                     select id,contract_id "contractId",amount from payments
-                    where deleted_at is null and (?='' or contract_id::text=?)
-                    """, query.text(), query.text());
+                    where deleted_at is null and (? or contract_id=?)
+                    """, query.text().isEmpty(), identifier(query.text()));
         };
+    }
+
+    private static long identifier(String text) {
+        if (text.isEmpty()) return 0;
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException invalid) {
+            return 0;
+        }
     }
 
     @Override

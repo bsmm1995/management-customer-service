@@ -114,7 +114,7 @@ describe('identity flow', () => {
       email: 'a@example.com',
       role: 'ADMIN',
       attended: 0,
-      pending: 0,
+      pending: 0, waiting:0, inProgress:0, completed:0,
     });
     const page = await harness.navigateByUrl('/welcome', WelcomePage);
     page.logout();

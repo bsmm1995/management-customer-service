@@ -56,6 +56,11 @@ public class IdentityController implements IdentityApi {
     }
 
     @Override
+    public ResponseEntity<?> cashiers(Integer page, Integer size, String search) {
+        return ok(service.cashiers(new Search(page, size, search)));
+    }
+
+    @Override
     public ResponseEntity<?> users(Integer page, Integer size, String search) {
         return ok(service.users(new Search(page, size, search)));
     }

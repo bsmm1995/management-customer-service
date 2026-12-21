@@ -95,7 +95,7 @@ class PostgresCounters implements CounterPort {
 
     @Override
     public long issue(long customer, TicketType type) {
-        db.one("select id from customers where id=? and deleted_at is null for update", customer);
+        db.one("select id from customers where id=? and deleted_at is null and status='ACTIVE' for update", customer);
         boolean active = db.exists("""
                 select exists(select from contracts where customer_id=? and status in ('ACTIVE','RENEWED')
                 and deleted_at is null and end_date>=(now() at time zone 'America/Guayaquil')::date)
@@ -117,12 +117,13 @@ class PostgresCounters implements CounterPort {
     }
 
     @Override
-    public Page<Map<String,Object>> tickets(Search query, long user, String role) {
+    public Page<Map<String,Object>> tickets(Search query, long user, String role, String status) {
         return db.page(query, """
-                select t.id,t.customer_id "customerId",t.code,t.type,t.status from tickets t
+                select t.id,t.customer_id "customerId",t.code,t.type,t.status,
+                t.register_id "registerId",t.cashier_id "cashierId" from tickets t
                 join customers c on c.id=t.customer_id where t.deleted_at is null and c.deleted_at is null
-                and t.code ilike ? escape '!' and (? in ('ADMIN','MANAGER')
+                and t.status=coalesce(?,t.status) and t.code ilike ? escape '!' and (? in ('ADMIN','MANAGER')
                 or (?='CASHIER' and t.cashier_id=?) or (?='CUSTOMER' and c.user_id=?))
-                """, query.pattern(), role, role, user, role, user);
+                """, status, query.pattern(), role, role, user, role, user);
     }
 }

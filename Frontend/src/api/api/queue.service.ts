@@ -50,7 +50,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Assign a cashier to an available slot as manager.
+     * Assign
      * Assign a cashier to an available slot as manager.
      * @endpoint put /api/v1/registers/{id}/assignments
      * @param id Target resource identifier.
@@ -124,7 +124,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Close your register session after finishing service.
+     * Close register
      * Close your register session after finishing service.
      * @endpoint delete /api/v1/registers/{id}/session
      * @param id Target resource identifier.
@@ -184,7 +184,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Issue a ticket at the counter for an existing customer.
+     * Create ticket
      * Issue a ticket at the counter for an existing customer.
      * @endpoint post /api/v1/tickets
      * @param newTicket 
@@ -254,7 +254,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Cancel a waiting ticket as manager.
+     * Delete ticket
      * Cancel a waiting ticket as manager.
      * @endpoint delete /api/v1/tickets/{id}
      * @param id Target resource identifier.
@@ -314,7 +314,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Open an exclusive session as an assigned cashier.
+     * Open register
      * Open an exclusive session as an assigned cashier.
      * @endpoint post /api/v1/registers/{id}/session
      * @param id Target resource identifier.
@@ -463,7 +463,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Request service for the authenticated customer.
+     * Request ticket
      * Request service for the authenticated customer.
      * @endpoint post /api/v1/tickets/mine
      * @param ticketRequest 
@@ -533,7 +533,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Assign a waiting ticket to a register and cashier as manager.
+     * Route ticket
      * Assign a waiting ticket to a register and cashier as manager.
      * @endpoint put /api/v1/tickets/{id}/assignment
      * @param id Target resource identifier.
@@ -607,7 +607,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Begin service at the assigned open register.
+     * Start ticket
      * Begin service at the assigned open register.
      * @endpoint patch /api/v1/tickets/{id}/start
      * @param id Target resource identifier.
@@ -673,14 +673,15 @@ export class QueueService extends BaseService {
      * @param page Zero-based page index.
      * @param size Maximum rows per page.
      * @param search Literal search text. Wildcards have no special meaning.
+     * @param status Restrict the current role’s queue to one stage.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public tickets(page?: number, size?: number, search?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<TicketPage>;
-    public tickets(page?: number, size?: number, search?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<TicketPage>>;
-    public tickets(page?: number, size?: number, search?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<TicketPage>>;
-    public tickets(page?: number, size?: number, search?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public tickets(page?: number, size?: number, search?: string, status?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<TicketPage>;
+    public tickets(page?: number, size?: number, search?: string, status?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<TicketPage>>;
+    public tickets(page?: number, size?: number, search?: string, status?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<TicketPage>>;
+    public tickets(page?: number, size?: number, search?: string, status?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -706,6 +707,15 @@ export class QueueService extends BaseService {
             localVarQueryParameters,
             'search',
             <any>search,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'status',
+            <any>status,
             QueryParamStyle.Form,
             true,
         );
@@ -756,7 +766,7 @@ export class QueueService extends BaseService {
     }
 
     /**
-     * Release a cashier slot after closing the session.
+     * Unassign
      * Release a cashier slot after closing the session.
      * @endpoint delete /api/v1/registers/{id}/assignments/{cashierId}
      * @param id Target resource identifier.

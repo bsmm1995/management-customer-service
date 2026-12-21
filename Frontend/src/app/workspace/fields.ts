@@ -53,7 +53,7 @@ export const labels: Record<string, string> = {
   CASHIER: 'Cajero',
   CUSTOMER: 'Cliente',
   PENDING: 'Pendiente',
-  ACTIVE: 'Activo',
+  ACTIVE: 'Activo', INACTIVE:'Inactivo',
   BLOCKED: 'Bloqueado',
   WAITING: 'En espera',
   IN_PROGRESS: 'En atención',

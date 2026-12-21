@@ -51,6 +51,7 @@ export class Desk implements OnInit {
   private readonly requests = new Subject<void>();
   page = 0;
   term = '';
+  stage = '';
   from = '';
   to = '';
   action?: Action;
@@ -82,7 +83,7 @@ export class Desk implements OnInit {
               catchError((err) => this.failed(err)),
             );
           return this.operations
-            .list(this.section, this.page, this.term)
+            .list(this.section, this.page, this.term, this.stage)
             .pipe(catchError((err) => this.failed(err)));
         }),
         takeUntilDestroyed(this.destroy),

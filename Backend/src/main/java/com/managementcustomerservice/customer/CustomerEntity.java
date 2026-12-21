@@ -24,6 +24,7 @@ public class CustomerEntity extends AuditableEntity {
     String phone;
     String address;
     String addressReference;
+    String status = "ACTIVE";
     @Version
     long version;
 
@@ -42,6 +43,6 @@ public class CustomerEntity extends AuditableEntity {
     }
 
     CustomerView view() {
-        return new CustomerView(id, firstName, lastName, identification, email, phone, address, addressReference);
+        return new CustomerView(id, firstName, lastName, identification, email, phone, address, addressReference, status);
     }
 }

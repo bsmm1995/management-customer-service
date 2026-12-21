@@ -12,7 +12,7 @@ paths:
       tags:
       - Identity
       operationId: login
-      summary: Validate credentials and issue a short-lived bearer token.
+      summary: Login
       description: Validate credentials and issue a short-lived bearer token.
       security: []
       parameters: []
@@ -38,6 +38,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   token: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -59,7 +65,7 @@ paths:
       tags:
       - Identity
       operationId: forgot
-      summary: Send a single-use link to a registered address without revealing membership.
+      summary: Forgot
       description: Send a single-use link to a registered address without revealing
         membership.
       security: []
@@ -75,6 +81,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -96,7 +108,7 @@ paths:
       tags:
       - Identity
       operationId: reset
-      summary: Consume a reset token and invalidate previous sessions.
+      summary: Reset
       description: Consume a reset token and invalidate previous sessions.
       security: []
       parameters: []
@@ -112,6 +124,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -133,12 +151,18 @@ paths:
       tags:
       - Identity
       operationId: logout
-      summary: Revoke the current session.
+      summary: Logout
       description: Revoke the current session.
       parameters: []
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -151,8 +175,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/profile:
@@ -160,7 +182,7 @@ paths:
       tags:
       - Identity
       operationId: profile
-      summary: Return the current account and today's activity in Ecuador.
+      summary: Profile
       description: Return the current account and today's activity in Ecuador.
       parameters: []
       responses:
@@ -181,6 +203,15 @@ paths:
                   role: 1
                   attended: 1
                   pending: 1
+                  waiting: 0
+                  inProgress: 0
+                  completed: 0
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -193,8 +224,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/menu:
@@ -242,6 +271,12 @@ paths:
                     hasPrevious: false
                 data:
                 - path: customers
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -254,8 +289,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users:
@@ -314,6 +347,12 @@ paths:
                   email: maria@example.org
                   role: MANAGER
                   status: ACTIVE
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -326,15 +365,13 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
       - Identity
       operationId: createUser
-      summary: Administrators create active staff. Manager requests require approval.
+      summary: Create user
       description: Administrators create active staff. Manager requests require approval.
       parameters: []
       requestBody:
@@ -361,6 +398,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -373,8 +416,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users/{id}:
@@ -382,7 +423,7 @@ paths:
       tags:
       - Identity
       operationId: editUser
-      summary: Update staff details and state after approval. Administrator only.
+      summary: Edit user
       description: Update staff details and state after approval. Administrator only.
       parameters:
       - in: path
@@ -408,6 +449,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -420,15 +467,13 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
       - Identity
       operationId: deleteUser
-      summary: Deactivate a staff account and revoke access. Administrator only.
+      summary: Delete user
       description: Deactivate a staff account and revoke access. Administrator only.
       parameters:
       - in: path
@@ -443,6 +488,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -455,8 +506,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/users/{id}/approval:
@@ -464,7 +513,7 @@ paths:
       tags:
       - Identity
       operationId: approve
-      summary: Approve a pending staff account as administrator.
+      summary: Approve
       description: Approve a pending staff account as administrator.
       parameters:
       - in: path
@@ -479,6 +528,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -491,8 +546,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registration:
@@ -500,7 +553,7 @@ paths:
       tags:
       - Customers
       operationId: register
-      summary: Create a customer login and the mandatory subscription ticket atomically.
+      summary: Register
       description: Create a customer login and the mandatory subscription ticket atomically.
       security: []
       parameters: []
@@ -533,6 +586,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -608,6 +667,13 @@ paths:
                   phone: 0991234567
                   address: Avenida Amazonas 123, Quito
                   addressReference: Across from the central park
+                  status: ACTIVE
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -620,15 +686,13 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
       - Customers
       operationId: createCustomer
-      summary: Register a new customer as cashier.
+      summary: Create customer
       description: Register a new customer as cashier.
       parameters: []
       requestBody:
@@ -658,6 +722,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -670,8 +740,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/lookup:
@@ -679,7 +747,7 @@ paths:
       tags:
       - Customers
       operationId: lookup
-      summary: Find a customer by exact identification without putting it in a URL.
+      summary: Lookup
       description: Find a customer by exact identification without putting it in a
         URL.
       parameters: []
@@ -711,6 +779,13 @@ paths:
                   phone: 0991234567
                   address: Avenida Amazonas 123, Quito
                   addressReference: Across from the central park
+                  status: ACTIVE
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -723,8 +798,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/customers/{id}:
@@ -732,7 +805,7 @@ paths:
       tags:
       - Customers
       operationId: editCustomer
-      summary: Update contact details as cashier.
+      summary: Edit customer
       description: Update contact details as cashier.
       parameters:
       - in: path
@@ -761,6 +834,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -773,15 +852,13 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
       - Customers
       operationId: deleteCustomer
-      summary: Retire a customer without an open contract.
+      summary: Delete customer
       description: Retire a customer without an open contract.
       parameters:
       - in: path
@@ -796,6 +873,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -808,8 +891,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers:
@@ -866,6 +947,12 @@ paths:
                 - id: 1
                   name: Home 100
                   occupied: false
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -878,8 +965,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/assignments:
@@ -887,7 +972,7 @@ paths:
       tags:
       - Queue
       operationId: assign
-      summary: Assign a cashier to an available slot as manager.
+      summary: Assign
       description: Assign a cashier to an available slot as manager.
       parameters:
       - in: path
@@ -910,6 +995,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -922,8 +1013,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/assignments/{cashierId}:
@@ -931,7 +1020,7 @@ paths:
       tags:
       - Queue
       operationId: unassign
-      summary: Release a cashier slot after closing the session.
+      summary: Unassign
       description: Release a cashier slot after closing the session.
       parameters:
       - in: path
@@ -955,6 +1044,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -967,8 +1062,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/registers/{id}/session:
@@ -976,7 +1069,7 @@ paths:
       tags:
       - Queue
       operationId: openRegister
-      summary: Open an exclusive session as an assigned cashier.
+      summary: Open register
       description: Open an exclusive session as an assigned cashier.
       parameters:
       - in: path
@@ -991,6 +1084,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1003,15 +1102,13 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     delete:
       tags:
       - Queue
       operationId: closeRegister
-      summary: Close your register session after finishing service.
+      summary: Close register
       description: Close your register session after finishing service.
       parameters:
       - in: path
@@ -1026,6 +1123,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1038,8 +1141,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets:
@@ -1075,6 +1176,13 @@ paths:
           minLength: 1
           maxLength: 100
         description: Literal search text. Wildcards have no special meaning.
+      - in: query
+        name: status
+        description: Restrict the current role’s queue to one stage.
+        schema:
+          type: string
+          pattern: ^(WAITING|IN_PROGRESS|COMPLETED)$
+          maxLength: 11
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
@@ -1098,7 +1206,15 @@ paths:
                   customerId: 1
                   code: PS0001
                   type: SUBSCRIPTION
-                  status: ACTIVE
+                  status: WAITING
+                  registerId: null
+                  cashierId: null
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1111,15 +1227,13 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
       - Queue
       operationId: createTicket
-      summary: Issue a ticket at the counter for an existing customer.
+      summary: Create ticket
       description: Issue a ticket at the counter for an existing customer.
       parameters: []
       requestBody:
@@ -1144,6 +1258,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1156,8 +1276,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/mine:
@@ -1165,7 +1283,7 @@ paths:
       tags:
       - Queue
       operationId: requestTicket
-      summary: Request service for the authenticated customer.
+      summary: Request ticket
       description: Request service for the authenticated customer.
       parameters: []
       requestBody:
@@ -1189,6 +1307,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1201,8 +1325,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}/assignment:
@@ -1210,7 +1332,7 @@ paths:
       tags:
       - Queue
       operationId: routeTicket
-      summary: Assign a waiting ticket to a register and cashier as manager.
+      summary: Route ticket
       description: Assign a waiting ticket to a register and cashier as manager.
       parameters:
       - in: path
@@ -1234,6 +1356,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1246,8 +1374,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}/start:
@@ -1255,7 +1381,7 @@ paths:
       tags:
       - Queue
       operationId: startTicket
-      summary: Begin service at the assigned open register.
+      summary: Start ticket
       description: Begin service at the assigned open register.
       parameters:
       - in: path
@@ -1270,6 +1396,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1282,8 +1414,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/tickets/{id}:
@@ -1291,7 +1421,7 @@ paths:
       tags:
       - Queue
       operationId: deleteTicket
-      summary: Cancel a waiting ticket as manager.
+      summary: Delete ticket
       description: Cancel a waiting ticket as manager.
       parameters:
       - in: path
@@ -1306,6 +1436,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1318,8 +1454,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/services:
@@ -1379,6 +1513,12 @@ paths:
                   equipment: Router
                   speedMbps: 1
                   price: 25.75
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1391,8 +1531,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/payment-methods:
@@ -1448,6 +1586,12 @@ paths:
                 data:
                 - id: 1
                   name: Home 100
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1460,8 +1604,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts:
@@ -1521,6 +1663,12 @@ paths:
                   methodId: 1
                   endDate: '2028-01-01'
                   status: ACTIVE
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1533,15 +1681,13 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     post:
       tags:
       - Billing
       operationId: subscribe
-      summary: Create a subscription and complete its ticket.
+      summary: Subscribe
       description: Create a subscription and complete its ticket.
       parameters: []
       requestBody:
@@ -1569,6 +1715,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1581,8 +1733,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/plan:
@@ -1590,7 +1740,7 @@ paths:
       tags:
       - Billing
       operationId: changePlan
-      summary: Replace a contract while retaining its end date.
+      summary: Change plan
       description: Replace a contract while retaining its end date.
       parameters:
       - in: path
@@ -1624,6 +1774,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1636,8 +1792,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/method:
@@ -1645,7 +1799,7 @@ paths:
       tags:
       - Billing
       operationId: changeMethod
-      summary: Update the payment method on a current contract.
+      summary: Change method
       description: Update the payment method on a current contract.
       parameters:
       - in: path
@@ -1669,6 +1823,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1681,8 +1841,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}/cancellation:
@@ -1690,7 +1848,7 @@ paths:
       tags:
       - Billing
       operationId: cancel
-      summary: End the agreement today and preserve its history.
+      summary: Cancel
       description: End the agreement today and preserve its history.
       parameters:
       - in: path
@@ -1713,6 +1871,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1725,8 +1889,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/contracts/{id}:
@@ -1734,7 +1896,7 @@ paths:
       tags:
       - Billing
       operationId: archive
-      summary: Archive a terminated agreement as administrator.
+      summary: Archive
       description: Archive a terminated agreement as administrator.
       parameters:
       - in: path
@@ -1749,6 +1911,12 @@ paths:
       responses:
         '204':
           description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1761,8 +1929,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/payments:
@@ -1770,7 +1936,7 @@ paths:
       tags:
       - Billing
       operationId: pay
-      summary: Record a payment against a current agreement in USD.
+      summary: Pay
       description: Record a payment against a current agreement in USD.
       parameters: []
       requestBody:
@@ -1796,6 +1962,12 @@ paths:
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
                   id: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1808,8 +1980,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     get:
@@ -1865,6 +2035,12 @@ paths:
                 - id: 1
                   contractId: 1
                   amount: 25.75
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1877,8 +2053,6 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
   /api/v1/dashboard:
@@ -1886,8 +2060,7 @@ paths:
       tags:
       - Identity
       operationId: dashboard
-      summary: Show account state and staffing activity within an inclusive date range.
-        Administrator only.
+      summary: Dashboard
       description: Show account state and staffing activity within an inclusive date
         range. Administrator only.
       parameters:
@@ -1922,6 +2095,12 @@ paths:
                   cashiers: 1
                   managers: 1
                   attended: 1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
         '400':
           $ref: '#/components/responses/VALIDATION_FAILED'
         '401':
@@ -1934,8 +2113,128 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '422':
           $ref: '#/components/responses/INVALID_TRANSITION'
-        '429':
-          $ref: '#/components/responses/TOO_MANY_REQUESTS'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+  /api/v1/customers/{id}/status:
+    patch:
+      tags:
+      - Customers
+      operationId: changeCustomerStatus
+      summary: Enable or suspend a customer.
+      description: Cashiers can suspend an account with no outstanding service. This
+        revokes linked sessions. Retirement is a separate operation.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Target resource identifier.
+        example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerState'
+            example:
+              status: INACTIVE
+      responses:
+        '204':
+          description: Completed without a response body.
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '422':
+          $ref: '#/components/responses/INVALID_TRANSITION'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
+  /api/v1/cashiers:
+    get:
+      tags:
+      - Identity
+      operationId: cashiers
+      summary: Find active cashiers by username.
+      description: Managers use numeric identifiers from this directory when assigning
+        registers and tickets. No contact details are returned.
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+        description: Zero-based page index.
+      - in: query
+        name: size
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+        description: Maximum rows per page.
+      - in: query
+        name: search
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description: Literal search text. Wildcards have no special meaning.
+      responses:
+        '200':
+          description: Result with correlation ID and UTC timestamp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashierPage'
+              example:
+                meta:
+                  requestId: 550e8400-e29b-41d4-a716-446655440000
+                  timestamp: '2026-12-21T19:30:00Z'
+                  pagination:
+                    page: 0
+                    size: 10
+                    totalElements: 1
+                    totalPages: 1
+                    hasNext: false
+                    hasPrevious: false
+                data:
+                - id: 3
+                  username: cashier1
+          headers:
+            X-Request-Id:
+              description: Correlation identifier for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/VALIDATION_FAILED'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED'
+        '403':
+          $ref: '#/components/responses/ACCESS_DENIED'
+        '404':
+          $ref: '#/components/responses/RESOURCE_NOT_FOUND'
+        '409':
+          $ref: '#/components/responses/CONFLICT'
+        '422':
+          $ref: '#/components/responses/INVALID_TRANSITION'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
 components:
@@ -2547,6 +2846,9 @@ components:
       - role
       - attended
       - pending
+      - waiting
+      - inProgress
+      - completed
       properties:
         id:
           type: integer
@@ -2570,6 +2872,15 @@ components:
           type: integer
           minimum: 0
         pending:
+          type: integer
+          minimum: 0
+        waiting:
+          type: integer
+          minimum: 0
+        inProgress:
+          type: integer
+          minimum: 0
+        completed:
           type: integer
           minimum: 0
     Menu:
@@ -2627,6 +2938,7 @@ components:
       - phone
       - address
       - addressReference
+      - status
       properties:
         id:
           type: integer
@@ -2667,6 +2979,11 @@ components:
           minLength: 20
           maxLength: 100
           pattern: ^\S.*$
+        status:
+          type: string
+          enum: &id001
+          - ACTIVE
+          - INACTIVE
     Register:
       type: object
       additionalProperties: false
@@ -2720,6 +3037,16 @@ components:
           type: string
           minLength: 1
           maxLength: 16
+        registerId:
+          type: integer
+          format: int64
+          minimum: 1
+          nullable: true
+        cashierId:
+          type: integer
+          format: int64
+          minimum: 1
+          nullable: true
     Contract:
       type: object
       additionalProperties: false
@@ -3050,3 +3377,42 @@ components:
           $ref: '#/components/schemas/Meta'
         data:
           $ref: '#/components/schemas/Metrics'
+    CustomerState:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum: *id001
+    Cashier:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - username
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+        username:
+          type: string
+          minLength: 8
+          maxLength: 20
+          pattern: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]+$
+    CashierPage:
+      type: object
+      additionalProperties: false
+      required:
+      - meta
+      - data
+      properties:
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cashier'
+          maxItems: 100

@@ -66,8 +66,8 @@ public class Customers {
     @Transactional(readOnly = true)
     public Page<CustomerView> search(int page, int size, String text) {
         actor.require("CASHIER");
-        Search search = new Search(page, size, null);
-        String pattern = pattern(text);
+        Search search = new Search(page, size, text);
+        String pattern = search.pattern();
         String filter = " from CustomerEntity c where (c.firstName || ' ' || c.lastName) ilike :pattern escape '!'";
         long total = em.createQuery("select count(c)" + filter, Long.class)
             .setParameter("pattern", pattern).getSingleResult();
@@ -98,14 +98,37 @@ public class Customers {
         CustomerEntity customer = activeLocked(id);
         boolean open = db.exists("""
             select exists(select 1 from contracts where customer_id=? and deleted_at is null
-            and status in ('ACTIVE','RENEWED'))
+            and status in ('ACTIVE','RENEWED') and end_date>=(now() at time zone 'America/Guayaquil')::date)
             """, id);
         Problem.require(!open, "CONFLICT");
         Problem.require(!db.exists("""
             select exists(select 1 from tickets where customer_id=? and deleted_at is null
             and status in ('WAITING','IN_PROGRESS'))
             """, id), "CONFLICT");
+        if (customer.userId != null) {
+            db.change("update staff set deleted_at=now() where id=? and role='CUSTOMER'", customer.userId);
+            db.update("delete from sessions where user_id=?", customer.userId);
+        }
         customer.deletedAt = Instant.now();
+        em.flush();
+    }
+
+    public void changeStatus(long id, String status) {
+        actor.require("CASHIER");
+        CustomerEntity customer = activeLocked(id);
+        if ("INACTIVE".equals(status)) {
+            Problem.require(!db.exists("""
+                select exists(select from tickets where customer_id=? and deleted_at is null
+                and status in ('WAITING','IN_PROGRESS'))
+                """, id), "OPEN_TICKETS");
+        }
+        customer.status = status;
+        if (customer.userId != null) {
+            boolean active = "ACTIVE".equals(status);
+            db.change("update staff set status=? where id=? and role='CUSTOMER' and deleted_at is null",
+                    active ? "ACTIVE" : "BLOCKED", customer.userId);
+            if (!active) db.update("delete from sessions where user_id=?", customer.userId);
+        }
         em.flush();
     }
 
@@ -113,10 +136,6 @@ public class Customers {
         CustomerEntity customer = em.find(CustomerEntity.class, id, LockModeType.PESSIMISTIC_WRITE);
         if (customer == null || customer.deletedAt != null) throw Problem.missing();
         return customer;
-    }
-
-    static String pattern(String text) {
-        return text == null ? "%" : "%" + text.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     }
 
     private static <T> T persist(Supplier<T> operation) {

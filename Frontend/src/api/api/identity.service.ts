@@ -17,6 +17,8 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
+import { CashierPage } from '../model/cashierPage';
+// @ts-ignore
 import { EditUser } from '../model/editUser';
 // @ts-ignore
 import { Failure } from '../model/failure';
@@ -58,7 +60,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Approve a pending staff account as administrator.
+     * Approve
      * Approve a pending staff account as administrator.
      * @endpoint patch /api/v1/users/{id}/approval
      * @param id Target resource identifier.
@@ -118,7 +120,96 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Administrators create active staff. Manager requests require approval.
+     * Find active cashiers by username.
+     * Managers use numeric identifiers from this directory when assigning registers and tickets. No contact details are returned.
+     * @endpoint get /api/v1/cashiers
+     * @param page Zero-based page index.
+     * @param size Maximum rows per page.
+     * @param search Literal search text. Wildcards have no special meaning.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public cashiers(page?: number, size?: number, search?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CashierPage>;
+    public cashiers(page?: number, size?: number, search?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CashierPage>>;
+    public cashiers(page?: number, size?: number, search?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CashierPage>>;
+    public cashiers(page?: number, size?: number, search?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'page',
+            <any>page,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'size',
+            <any>size,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'search',
+            <any>search,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/cashiers`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<CashierPage>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Create user
      * Administrators create active staff. Manager requests require approval.
      * @endpoint post /api/v1/users
      * @param newUser 
@@ -188,7 +279,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Show account state and staffing activity within an inclusive date range. Administrator only.
+     * Dashboard
      * Show account state and staffing activity within an inclusive date range. Administrator only.
      * @endpoint get /api/v1/dashboard
      * @param from Inclusive local date in Ecuador.
@@ -267,7 +358,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Deactivate a staff account and revoke access. Administrator only.
+     * Delete user
      * Deactivate a staff account and revoke access. Administrator only.
      * @endpoint delete /api/v1/users/{id}
      * @param id Target resource identifier.
@@ -327,7 +418,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Update staff details and state after approval. Administrator only.
+     * Edit user
      * Update staff details and state after approval. Administrator only.
      * @endpoint put /api/v1/users/{id}
      * @param id Target resource identifier.
@@ -401,7 +492,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Send a single-use link to a registered address without revealing membership.
+     * Forgot
      * Send a single-use link to a registered address without revealing membership.
      * @endpoint post /api/v1/auth/forgot
      * @param forgot 
@@ -468,7 +559,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Validate credentials and issue a short-lived bearer token.
+     * Login
      * Validate credentials and issue a short-lived bearer token.
      * @endpoint post /api/v1/auth/login
      * @param login 
@@ -535,7 +626,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Revoke the current session.
+     * Logout
      * Revoke the current session.
      * @endpoint post /api/v1/auth/logout
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -670,7 +761,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Return the current account and today\&#39;s activity in Ecuador.
+     * Profile
      * Return the current account and today\&#39;s activity in Ecuador.
      * @endpoint get /api/v1/profile
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -726,7 +817,7 @@ export class IdentityService extends BaseService {
     }
 
     /**
-     * Consume a reset token and invalidate previous sessions.
+     * Reset
      * Consume a reset token and invalidate previous sessions.
      * @endpoint post /api/v1/auth/reset
      * @param reset 

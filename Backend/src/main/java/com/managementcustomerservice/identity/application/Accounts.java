@@ -138,10 +138,20 @@ public class Accounts {
     public Page<Map<String, Object>> users(Search query) {
         actor.require(ADMIN, MANAGER);
         return db.page(query, """
-            select id,username,email,role,status from staff where role in ('CASHIER','MANAGER')
+            select id,username,email,role,
+            totals.waiting,totals."inProgress",totals.completed,status from staff where role in ('CASHIER','MANAGER')
             and deleted_at is null and username ilike ? escape '!'
             and (? or (status='PENDING' and created_by=?))
             """, query.pattern(), ADMIN.equals(actor.role()), actor.id());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Map<String, Object>> cashiers(Search query) {
+        actor.require(MANAGER);
+        return db.page(query, """
+            select id,username from staff where role='CASHIER' and status='ACTIVE'
+            and deleted_at is null and username ilike ? escape '!'
+            """, query.pattern());
     }
 
     @Transactional(readOnly = true)
@@ -153,11 +163,18 @@ public class Accounts {
     public Map<String, Object> profile() {
         return db.one("""
             select id,username,email,role,
+            totals.waiting,totals."inProgress",totals.completed,
             (select count(*) from tickets t where completed_at>=date_trunc('day',now(),'America/Guayaquil')
                 and (u.role='ADMIN' or t.manager_id=u.id or t.cashier_id=u.id)) attended,
             (select count(*) from staff where status='PENDING' and deleted_at is null
                 and (u.role='ADMIN' or created_by=u.id)) pending
-            from staff u where id=?
+            from staff u cross join lateral (
+                select count(*) filter(where status='WAITING') waiting,
+                    count(*) filter(where status='IN_PROGRESS') "inProgress",
+                    count(*) filter(where status='COMPLETED') completed
+                from tickets where customer_id=(select id from customers where user_id=u.id)
+                and deleted_at is null
+            ) totals where u.id=?
             """, actor.id());
     }
 

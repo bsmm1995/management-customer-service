@@ -23,6 +23,8 @@ import { CustomerPage } from '../model/customerPage';
 // @ts-ignore
 import { CustomerResult } from '../model/customerResult';
 // @ts-ignore
+import { CustomerState } from '../model/customerState';
+// @ts-ignore
 import { Failure } from '../model/failure';
 // @ts-ignore
 import { Lookup } from '../model/lookup';
@@ -48,7 +50,81 @@ export class CustomersService extends BaseService {
     }
 
     /**
-     * Register a new customer as cashier.
+     * Enable or suspend a customer.
+     * Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement is a separate operation.
+     * @endpoint patch /api/v1/customers/{id}/status
+     * @param id Target resource identifier.
+     * @param customerState 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public changeCustomerStatus(id: number, customerState: CustomerState, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
+    public changeCustomerStatus(id: number, customerState: CustomerState, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
+    public changeCustomerStatus(id: number, customerState: CustomerState, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public changeCustomerStatus(id: number, customerState: CustomerState, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling changeCustomerStatus.');
+        }
+        if (customerState === null || customerState === undefined) {
+            throw new Error('Required parameter customerState was null or undefined when calling changeCustomerStatus.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/customers/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}/status`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<any>('patch', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: customerState,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Create customer
      * Register a new customer as cashier.
      * @endpoint post /api/v1/customers
      * @param customerInput 
@@ -207,7 +283,7 @@ export class CustomersService extends BaseService {
     }
 
     /**
-     * Retire a customer without an open contract.
+     * Delete customer
      * Retire a customer without an open contract.
      * @endpoint delete /api/v1/customers/{id}
      * @param id Target resource identifier.
@@ -267,7 +343,7 @@ export class CustomersService extends BaseService {
     }
 
     /**
-     * Update contact details as cashier.
+     * Edit customer
      * Update contact details as cashier.
      * @endpoint put /api/v1/customers/{id}
      * @param id Target resource identifier.
@@ -341,7 +417,7 @@ export class CustomersService extends BaseService {
     }
 
     /**
-     * Find a customer by exact identification without putting it in a URL.
+     * Lookup
      * Find a customer by exact identification without putting it in a URL.
      * @endpoint post /api/v1/customers/lookup
      * @param lookup 
@@ -411,7 +487,7 @@ export class CustomersService extends BaseService {
     }
 
     /**
-     * Create a customer login and the mandatory subscription ticket atomically.
+     * Register
      * Create a customer login and the mandatory subscription ticket atomically.
      * @endpoint post /api/v1/registration
      * @param registration 

@@ -17,5 +17,5 @@ public interface CounterPort {
     long customer(long user);
     long issue(long customer, TicketType type);
     Page<Map<String,Object>> registers(Search query);
-    Page<Map<String,Object>> tickets(Search query, long user, String role);
+    Page<Map<String,Object>> tickets(Search query, long user, String role, String status);
 }

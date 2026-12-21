@@ -44,8 +44,8 @@ public class QueueController implements QueueApi {
     }
 
     @Override
-    public ResponseEntity<?> tickets(Integer page, Integer size, String search) {
-        return ok(service.tickets(new Search(page, size, search)));
+    public ResponseEntity<?> tickets(Integer page, Integer size, String search, String status) {
+        return ok(service.tickets(new Search(page, size, search), status));
     }
 
     @Override

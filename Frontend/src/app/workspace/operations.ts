@@ -27,7 +27,7 @@ export class Operations {
   private readonly queue = inject(QueueService);
   private readonly billing = inject(BillingService);
 
-  list(section: string, page: number, search?: string): Observable<ResultPage> {
+  list(section: string, page: number, search?: string, status?: string): Observable<ResultPage> {
     const args: [number, number, string?] = [page, 10, search || undefined];
     switch (section) {
       case 'customers':
@@ -35,7 +35,8 @@ export class Operations {
       case 'users':
         return this.users.users(...args);
       case 'tickets':
-        return this.queue.tickets(...args);
+        return this.queue.tickets(page,10,search || undefined,status || undefined);
+      case 'cashiers':return this.users.cashiers(...args);
       case 'registers':
         return this.queue.registers(...args);
       case 'contracts':
@@ -95,6 +96,10 @@ export class Operations {
             title: 'Editar',
             fields: customerFields,
             run: (v) => this.customers.editCustomer(id, v as unknown as CustomerInput),
+          },
+          {
+            title:row['status']==='ACTIVE'?'Suspender':'Reactivar',fields:[],
+            run:()=>this.customers.changeCustomerStatus(id,{status:row['status']==='ACTIVE'?'INACTIVE':'ACTIVE'}),
           },
           { title: 'Dar de baja', fields: [], run: () => this.customers.deleteCustomer(id) },
         ];

@@ -15,6 +15,8 @@ export interface Ticket {
     code: string;
     type: Ticket.TypeEnum;
     status: string;
+    registerId?: number | null;
+    cashierId?: number | null;
 }
 export namespace Ticket {
     export const TypeEnum = {

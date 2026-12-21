@@ -18,5 +18,14 @@ export interface Customer {
     phone: string;
     address: string;
     addressReference: string;
+    status: Customer.StatusEnum;
 }
+export namespace Customer {
+    export const StatusEnum = {
+        Active: 'ACTIVE',
+        Inactive: 'INACTIVE',
+    } as const;
+    export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
+}
+
 
