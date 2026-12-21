@@ -1,12 +1,10 @@
 package com.managementcustomerservice.persistence;
 
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.HashSet;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -15,16 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("postgres")
 class PostgresIntegrationTest {
-    private static final String URL = System.getenv("TEST_DB_URL");
-    private static final String USER = System.getenv("TEST_DB_USER");
-    private static final String PASSWORD = System.getenv("TEST_DB_PASSWORD");
-
     @BeforeAll
     static void migrateDedicatedDatabase() {
-        if (URL == null || !URL.matches("jdbc:postgresql://(localhost|127[.]0[.]0[.]1):[0-9]+/customer_service_test")) {
-            throw new IllegalStateException("Set TEST_DB_URL to a dedicated local customer_service_test database");
-        }
-        Flyway.configure().dataSource(URL, USER, PASSWORD).load().migrate();
+        PostgresTestDatabase.migrate();
     }
 
     @Test
@@ -38,7 +29,7 @@ class PostgresIntegrationTest {
     }
 
     private String requestNumber() throws SQLException {
-        try (var connection = DriverManager.getConnection(URL, USER, PASSWORD);
+        try (var connection = PostgresTestDatabase.connect();
              var statement = connection.prepareStatement("select next_ticket('QA',current_date)");
              var result = statement.executeQuery()) {
             result.next();
@@ -48,7 +39,7 @@ class PostgresIntegrationTest {
 
     @Test
     void auditTrailSurvivesLogicalDeletion() throws SQLException {
-        try (var connection = DriverManager.getConnection(URL, USER, PASSWORD)) {
+        try (var connection = PostgresTestDatabase.connect()) {
             connection.setAutoCommit(false);
             try (var statement = connection.createStatement()) {
                 statement.execute("set local app.actor='123'");

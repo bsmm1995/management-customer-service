@@ -1,0 +1,277 @@
+package com.managementcustomerservice.persistence;
+
+import com.managementcustomerservice.ManagementCustomerServiceApplication;
+import java.time.LocalDate;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpMethod;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+
+/** Exercises the running application by role and compares every response with the contract. */
+@Tag("postgres")
+@SpringBootTest(classes = ManagementCustomerServiceApplication.class)
+@AutoConfigureMockMvc
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class CustomerServiceFlowIntegrationTest {
+    private static final String PASSWORD = "Sample12345678";
+    private static final String SUFFIX = Long.toString(System.currentTimeMillis() % 1_000_000_000L);
+    private static final String END_DATE = LocalDate.now().plusYears(1).toString();
+    private final Map<String, String> tokens = new HashMap<>();
+    private final JsonMapper json = JsonMapper.builder().build();
+    private JsonNode contract;
+    @Autowired
+    private MockMvc mvc;
+    @MockitoBean
+    private JavaMailSender mail;
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) {
+        PostgresTestDatabase.migrate();
+        for (String property : PostgresTestDatabase.applicationProperties()) {
+            int separator = property.indexOf('=');
+            registry.add(property.substring(0, separator), () -> property.substring(separator + 1));
+        }
+        registry.add("app.jwt-key", () -> Base64.getEncoder().encodeToString(new byte[32]));
+        registry.add("app.admin-password", () -> PASSWORD);
+        registry.add("app.admin-email", () -> "admin@example.org");
+    }
+
+    @BeforeAll
+    void readContract() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/static/openapi.yaml")) {
+            contract = YAMLMapper.builder().build().readTree(stream);
+        }
+        login("operator1");
+    }
+
+    private void login(String username) throws Exception {
+        tokens.put(username, call(null, "POST", "/auth/login", 200,
+            Map.of("username", username, "password", PASSWORD)).get("token").asString());
+    }
+
+    private JsonNode call(String user, String method, String path, int status, Object body) throws Exception {
+        var builder = request(HttpMethod.valueOf(method), "/api/v1" + path);
+        if (user != null) builder.header("Authorization", "Bearer " + tokens.get(user));
+        if (body != null) builder.contentType("application/json").content(json.writeValueAsBytes(body));
+        var response = mvc.perform(builder).andReturn().getResponse();
+        String content = response.getContentAsString();
+        assertThat(response.getStatus()).as("%s %s %s", method, path, content).isEqualTo(status);
+        if (content.isEmpty()) return null;
+        var result = json.readTree(content);
+        if (status >= 400) return result.at("/error/code");
+        matchesContract(method, path, status, result.get("data"));
+        return result.get("data");
+    }
+
+    private void matchesContract(String method, String path, int status, JsonNode data) {
+        String route = path.replaceAll("[?].*", "");
+        var operation = contract.get("paths").properties().stream()
+            .filter(p -> ("/api/v1" + route).matches(p.getKey().replaceAll("[{][a-zA-Z]+}", "[0-9]+")))
+            .map(p -> p.getValue().path(method.toLowerCase(Locale.ROOT))).filter(o -> !o.isMissingNode()).findFirst().orElseThrow();
+        var schema = resolve(resolve(operation.at("/responses/" + status + "/content/application~1json/schema")).at("/properties/data"));
+        for (JsonNode row : data.isArray() ? data : json.createArrayNode().add(data)) {
+            var item = data.isArray() ? resolve(schema.get("items")) : schema;
+            var names = row.propertyStream().map(Map.Entry::getKey).collect(Collectors.toSet());
+            assertThat(item.get("properties").propertyNames()).as(path).containsAll(names);
+            assertThat(names).as(path).containsAll(item.get("required").valueStream().map(JsonNode::asString).toList());
+        }
+    }
+
+    private JsonNode resolve(JsonNode node) {
+        return node.has("$ref") ? contract.at(node.get("$ref").asString().substring(1)) : node;
+    }
+
+    private long create(String user, String path, Object body) throws Exception {
+        return call(user, "POST", path, 201, body).get("id").asLong();
+    }
+
+    private void change(String user, String method, String path, Object body) throws Exception {
+        call(user, method, path, 204, body);
+    }
+
+    private void rejected(String user, String method, String path, int status, String code, Object body) throws Exception {
+        assertThat(call(user, method, path, status, body).asString()).isEqualTo(code);
+    }
+
+    private String staff(String role, String prefix) throws Exception {
+        String username = prefix + SUFFIX;
+        create("operator1", "/users", Map.of("username", username, "email", username + "@example.org",
+            "role", role, "password", PASSWORD));
+        login(username);
+        return username;
+    }
+
+    private long id(String user) throws Exception {
+        return call(user, "GET", "/profile", 200, null).get("id").asLong();
+    }
+
+    private Map<String, Object> plan(String name) {
+        return Map.of("name", name, "description", "Residential", "equipment", "Router", "speedMbps", 100, "price", 19.99);
+    }
+
+    private long customer(String cashier, String prefix) throws Exception {
+        return create(cashier, "/customers", Map.of("firstName", "Ana", "lastName", "Mora", "identification",
+            (prefix + SUFFIX + "0000000000").substring(0, 10), "email", "ana" + SUFFIX + "@example.org", "phone", "0991234567",
+            "address", "Sample street and number 10", "addressReference", "Next to the sample park"));
+    }
+
+    @Test
+    void catalogsAndRegistersSupportTheirWholeLifecycle() throws Exception {
+        long plan = create("operator1", "/services", plan("Plan " + SUFFIX));
+        rejected("operator1", "POST", "/services", 409, "CONFLICT", plan("plan " + SUFFIX));
+        change("operator1", "PUT", "/services/" + plan, plan("Plan B " + SUFFIX));
+        assertThat(call("operator1", "GET", "/services?search=Plan B " + SUFFIX, 200, null)).hasSize(1);
+        change("operator1", "DELETE", "/services/" + plan, null);
+        rejected("operator1", "DELETE", "/services/" + plan, 404, "RESOURCE_NOT_FOUND", null);
+        create("operator1", "/services", plan("Plan B " + SUFFIX));
+        long method = create("operator1", "/payment-methods", Map.of("name", "Method " + SUFFIX));
+        change("operator1", "PUT", "/payment-methods/" + method, Map.of("name", "Method B " + SUFFIX));
+        change("operator1", "DELETE", "/payment-methods/" + method, null);
+        long register = create("operator1", "/registers", Map.of("name", "R" + SUFFIX));
+        change("operator1", "PUT", "/registers/" + register, Map.of("name", "RB" + SUFFIX));
+        change("operator1", "DELETE", "/registers/" + register, null);
+        String cashier = staff("CASHIER", "catalog");
+        rejected(cashier, "POST", "/services", 403, "ACCESS_DENIED", plan("Denied " + SUFFIX));
+        rejected("operator1", "POST", "/services", 400, "VALIDATION_FAILED", Map.of("name", " "));
+        rejected(null, "GET", "/services", 401, "UNAUTHORIZED", null);
+    }
+
+    @Test
+    void managerRequestKeepsItsApproval() throws Exception {
+        String manager = staff("MANAGER", "approver");
+        String username = "pending" + SUFFIX;
+        long pending = create(manager, "/users", Map.of("username", username, "email", username + "@example.org",
+            "role", "CASHIER", "password", PASSWORD));
+        assertThat(call(manager, "GET", "/users", 200, null)).hasSize(1);
+        rejected(null, "POST", "/auth/login", 401, "INVALID_CREDENTIALS", Map.of("username", username, "password", PASSWORD));
+        rejected(manager, "PATCH", "/users/" + pending + "/approval", 403, "ACCESS_DENIED", null);
+        change("operator1", "PATCH", "/users/" + pending + "/approval", null);
+        var approved = call("operator1", "GET", "/users?search=" + username, 200, null).get(0);
+        assertThat(approved.get("approvedBy").asString()).isEqualTo("operator1");
+        assertThat(approved.get("approvedAt").asString()).isNotBlank();
+        login(username);
+        change("operator1", "PUT", "/users/" + pending, Map.of("username", username, "email", username + "@example.org",
+            "role", "CASHIER", "status", "BLOCKED"));
+        rejected(username, "GET", "/profile", 401, "UNAUTHORIZED", null);
+        change("operator1", "DELETE", "/users/" + pending, null);
+    }
+
+    @Test
+    void fifthWrongPasswordLocksTheAccount() throws Exception {
+        String cashier = staff("CASHIER", "locked");
+        for (int i = 0; i < 5; i++)
+            rejected(null, "POST", "/auth/login", 401, "INVALID_CREDENTIALS", Map.of("username", cashier, "password", "Wrong1234"));
+        rejected(null, "POST", "/auth/login", 401, "INVALID_CREDENTIALS", Map.of("username", cashier, "password", PASSWORD));
+    }
+
+    @Test
+    void counterServesTheWholeContractLifecycle() throws Exception {
+        String manager = staff("MANAGER", "manager");
+        String cashier = staff("CASHIER", "cashier");
+        String other = staff("CASHIER", "another");
+        long cashierId = id(cashier);
+        long register = create("operator1", "/registers", Map.of("name", "C" + SUFFIX));
+        change(manager, "PUT", "/registers/" + register + "/assignments", Map.of("cashierId", cashierId));
+        change(manager, "PUT", "/registers/" + register + "/assignments", Map.of("cashierId", id(other)));
+        rejected(manager, "PUT", "/registers/" + register + "/assignments", 409, "CASH_REGISTER_CAPACITY_EXCEEDED",
+            Map.of("cashierId", id(staff("CASHIER", "thirdone"))));
+        change(cashier, "POST", "/registers/" + register + "/session", null);
+        rejected(other, "POST", "/registers/" + register + "/session", 409, "CASH_REGISTER_ALREADY_IN_USE", null);
+        rejected("operator1", "DELETE", "/registers/" + register, 409, "CASH_REGISTER_ALREADY_IN_USE", null);
+        long customer = customer(cashier, "1");
+        rejected(cashier, "POST", "/tickets", 409, "CONTRACT_REQUIRED", Map.of("customerId", customer, "type", "PAYMENT"));
+        long plan = create("operator1", "/services", plan("Flow " + SUFFIX));
+        long nextPlan = create("operator1", "/services", plan("Flow next " + SUFFIX));
+        long method = create("operator1", "/payment-methods", Map.of("name", "Flow " + SUFFIX));
+
+        long ticket = attend(manager, cashier, register, cashierId, customer, "SUBSCRIPTION");
+        assertThat(registerSession(cashier)).isEqualTo("CURRENT");
+        assertThat(registerSession(other)).isEqualTo("OCCUPIED");
+        login(cashier);
+        assertThat(registerSession(cashier)).isEqualTo("PREVIOUS");
+        change(cashier, "POST", "/registers/" + register + "/session", null);
+        rejected(cashier, "POST", "/contracts", 422, "INVALID_END_DATE", Map.of("ticketId", ticket, "customerId", customer,
+            "serviceId", plan, "methodId", method, "endDate", LocalDate.now().minusDays(2).toString()));
+        long first = create(cashier, "/contracts", Map.of("ticketId", ticket, "customerId", customer, "serviceId", plan,
+            "methodId", method, "endDate", END_DATE));
+        rejected("operator1", "DELETE", "/services/" + plan, 409, "CATALOG_IN_USE", null);
+
+        ticket = attend(manager, cashier, register, cashierId, customer, "PAYMENT");
+        rejected(cashier, "DELETE", "/registers/" + register + "/session", 409, "SERVICE_IN_PROGRESS", null);
+        long payment = create(cashier, "/payments", Map.of("contractId", first, "ticketId", ticket, "amount", 19.99));
+        rejected(cashier, "POST", "/payments", 409, "TICKET_MISMATCH", Map.of("contractId", first, "ticketId", ticket, "amount", 19.99));
+        assertThat(call(cashier, "GET", "/payments?search=" + first, 200, null)).hasSize(1);
+        rejected(cashier, "DELETE", "/payments/" + payment, 403, "ACCESS_DENIED", null);
+        change("operator1", "DELETE", "/payments/" + payment, null);
+
+        ticket = attend(manager, cashier, register, cashierId, customer, "CHANGE_PLAN");
+        long second = call(cashier, "PATCH", "/contracts/" + first + "/plan", 200,
+            Map.of("ticketId", ticket, "serviceId", nextPlan)).get("id").asLong();
+        assertThat(statuses(cashier, customer)).containsExactly("RENEWED", "REPLACED");
+        long card = create("operator1", "/payment-methods", Map.of("name", "Flow card " + SUFFIX));
+        ticket = attend(manager, cashier, register, cashierId, customer, "CHANGE_METHOD");
+        change(cashier, "PATCH", "/contracts/" + second + "/method", Map.of("ticketId", ticket, "methodId", card));
+        rejected(cashier, "DELETE", "/customers/" + customer, 409, "ACTIVE_CONTRACT", null);
+        rejected("operator1", "DELETE", "/contracts/" + second, 409, "ACTIVE_CONTRACT", null);
+        ticket = attend(manager, cashier, register, cashierId, customer, "CANCELLATION");
+        change(cashier, "POST", "/contracts/" + second + "/cancellation", Map.of("ticketId", ticket));
+        change("operator1", "DELETE", "/contracts/" + second, null);
+        assertThat(statuses(cashier, customer)).containsExactly("REPLACED");
+
+        for (String group : new String[] {"REGISTER", "CASHIER", "MANAGER"}) {
+            var busiest = call("operator1", "GET", "/dashboard/activity?size=100&group=" + group, 200, null);
+            assertThat(busiest.valueStream().filter(row -> row.get("name").asString().endsWith(SUFFIX))
+                .mapToLong(row -> row.get("attended").asLong()).max()).hasValue(5);
+        }
+        rejected("operator1", "GET", "/dashboard?from=2030-02-01&to=2030-01-01", 400, "INVALID_RANGE", null);
+        assertThat(call("operator1", "GET", "/dashboard", 200, null).get("attended").asLong()).isGreaterThanOrEqualTo(5);
+        change(cashier, "DELETE", "/registers/" + register + "/session", null);
+        change("operator1", "DELETE", "/registers/" + register, null);
+        change(cashier, "DELETE", "/customers/" + customer, null);
+    }
+
+    private long attend(String manager, String cashier, long register, long cashierId, long customer, String type) throws Exception {
+        long ticket = create(cashier, "/tickets", Map.of("customerId", customer, "type", type));
+        change(manager, "PUT", "/tickets/" + ticket + "/assignment", Map.of("registerId", register, "cashierId", cashierId));
+        change(cashier, "PATCH", "/tickets/" + ticket + "/start", null);
+        assertThat(call(cashier, "GET", "/tickets?status=IN_PROGRESS", 200, null)).hasSize(1);
+        return ticket;
+    }
+
+    private String registerSession(String user) throws Exception {
+        return call(user, "GET", "/registers?search=C" + SUFFIX, 200, null).get(0).get("session").asString();
+    }
+
+    private Iterable<String> statuses(String user, long customer) throws Exception {
+        return call(user, "GET", "/contracts?customerId=" + customer, 200, null).valueStream()
+            .map(row -> row.get("status").asString()).toList();
+    }
+
+    @Test
+    void menusFollowTheirConfiguredOrder() throws Exception {
+        assertThat(call("operator1", "GET", "/menu", 200, null).get(0).get("path").asString()).isEqualTo("dashboard");
+        String cashier = staff("CASHIER", "menuuser");
+        assertThat(call(cashier, "GET", "/menu", 200, null).valueStream().map(row -> row.get("path").asString()))
+            .startsWith("registers", "tickets", "customers");
+    }
+}
