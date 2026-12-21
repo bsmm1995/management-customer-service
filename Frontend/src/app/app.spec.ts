@@ -1,6 +1,6 @@
+import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { RouterOutlet } from '@angular/router';
-import { By } from '@angular/platform-browser';
 import { App } from './app';
 import { appConfig } from './app.config';
 

@@ -1,13 +1,13 @@
-import { sessionInterceptor } from './session-interceptor';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
+import { provideApi } from '@core/http/provide-api';
 import { providePrimeNG } from 'primeng/config';
-import { spanish } from './translation';
-import { theme } from './theme';
+import { PageTitleStrategy } from '@core/page-title.strategy';
+import { sessionInterceptor } from '@core/session/session.interceptor';
+import { theme } from '@core/theme/theme';
+import { spanish } from '@core/theme/translation';
 import { routes } from './app.routes';
-import { Configuration } from '../api/configuration';
-import { SessionStore } from './session';
 
 /** Set at build time. PrimeNG shows a notice while the key is missing. */
 declare const PRIMEUI_LICENSE: string;
@@ -16,16 +16,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([sessionInterceptor])),
-    {
-      provide: Configuration,
-      useFactory: (session: SessionStore) =>
-        new Configuration({
-          basePath: '',
-          credentials: { bearer: () => session.token || undefined },
-        }),
-      deps: [SessionStore],
-    },
-    provideRouter(routes),
+    provideApi(),
+    provideRouter(routes, withComponentInputBinding()),
+    { provide: TitleStrategy, useClass: PageTitleStrategy },
     providePrimeNG({
       license: PRIMEUI_LICENSE || undefined,
       theme: { preset: theme },

@@ -1,20 +1,17 @@
 import { Routes } from '@angular/router';
-
-import { authGuard, menuGuard } from './guards';
-
-const publicPage = () => import('./auth-page').then((m) => m.AuthPage);
-const workspace = () => import('./workspace/routes').then((m) => m.workspace);
+import { sessionGuard } from '@core/session/session.guards';
 
 export const routes: Routes = [
   {
-    path: 'register',
-    loadComponent: () => import('./registration').then((m) => m.RegistrationPage),
+    path: '',
+    loadComponent: () => import('@layout/access-layout').then((m) => m.AccessLayout),
+    loadChildren: () => import('@features/access/access.routes').then((m) => m.accessRoutes),
   },
-  { path: 'login', loadComponent: publicPage, data: { mode: 'login' } },
-  { path: 'forgot', loadComponent: publicPage, data: { mode: 'forgot' } },
-  { path: 'reset', loadComponent: publicPage, data: { mode: 'reset' } },
-  { path: 'welcome', loadChildren: workspace, canActivate: [authGuard] },
-  { path: 'section/:name', loadChildren: workspace, canActivate: [authGuard, menuGuard] },
-  { path: '', pathMatch: 'full', redirectTo: 'welcome' },
-  { path: '**', redirectTo: 'welcome' },
+  {
+    path: '',
+    loadComponent: () => import('@layout/workspace-layout').then((m) => m.WorkspaceLayout),
+    loadChildren: () => import('@features/workspace.routes').then((m) => m.workspaceRoutes),
+    canActivate: [sessionGuard],
+  },
+  { path: '**', redirectTo: 'home' },
 ];
