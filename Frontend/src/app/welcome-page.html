@@ -70,10 +70,10 @@
       </div>
       @if (profile.role === 'CUSTOMER') {
         <h2 class="text-lg">Mis turnos</h2>
-        <app-desk section="tickets" />
+        <app-desk section="tickets" (changed)="refresh()" />
       } @else if (profile.role === 'MANAGER') {
         <h2 class="text-lg">Solicitudes pendientes</h2>
-        <app-desk section="users" />
+        <app-desk section="users" (changed)="refresh()" />
       }
     }
     @if (error) {

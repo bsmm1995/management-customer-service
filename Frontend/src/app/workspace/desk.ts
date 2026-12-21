@@ -5,6 +5,7 @@ import {
   inject,
   input,
   OnInit,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -64,6 +65,7 @@ export class Desk implements OnInit {
   private readonly requests = new Subject<void>();
   private readonly profile = inject(SessionStore).profile();
   readonly section = input.required<string>();
+  readonly changed = output<void>();
   readonly labels = labels;
   readonly display = display;
   readonly isTag = isTag;
@@ -161,6 +163,7 @@ export class Desk implements OnInit {
   }
 
   completed() {
+    this.changed.emit();
     this.open.set(null);
     this.notice.set(messages.operationCompleted);
     this.go(this.first());

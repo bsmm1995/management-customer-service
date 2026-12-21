@@ -4,11 +4,12 @@ import { labels } from './workspace/fields';
 import { MetricCard } from './workspace/metric-card';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { finalize } from 'rxjs';
 import { IdentityService } from '../api/api/identity.service';
-import { messages } from './messages';
+import { ApiError, describeError, messages } from './messages';
 import { SessionStore } from './session';
 
 @Component({
@@ -22,10 +23,25 @@ export class WelcomePage {
   private readonly router = inject(Router);
   private readonly api = inject(IdentityService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroy = inject(DestroyRef);
   loading = false;
   error = '';
 
   readonly labels = labels;
+
+  constructor() {
+    if (!this.route.snapshot.paramMap.has('name')) this.refresh();
+  }
+
+  refresh() {
+    this.api
+      .profile()
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: ({ data }) => this.session.profile.set(data),
+        error: (failure: ApiError) => (this.error = describeError(failure)),
+      });
+  }
 
   logout() {
     if (this.loading) return;

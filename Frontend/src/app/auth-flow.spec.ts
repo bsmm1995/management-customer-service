@@ -61,6 +61,10 @@ describe('identity flow', () => {
     menu.flush({ data: [{ path: 'users' }] });
     await harness.navigateByUrl('/section/tickets');
     expect(TestBed.inject(Router).url).toBe('/welcome');
+    http
+      .expectOne('/api/v1/profile')
+      .flush({ data: { id: 1, username: 'operator1', role: 'ADMIN', attended: 5 } });
+    expect(session.profile()?.attended).toBe(5);
     await harness.navigateByUrl('/section/users');
     expect(TestBed.inject(Router).url).toBe('/section/users');
     http
@@ -123,6 +127,7 @@ describe('identity flow', () => {
       completed: 0,
     });
     const page = await harness.navigateByUrl('/welcome', WelcomePage);
+    http.expectOne('/api/v1/profile').flush({ data: session.profile() });
     page.logout();
     const request = http.expectOne('/api/v1/auth/logout');
     expect(request.request.headers.get('Authorization')).toBe('Bearer token');
