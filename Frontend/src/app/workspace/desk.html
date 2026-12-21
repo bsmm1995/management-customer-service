@@ -1,0 +1,138 @@
+@if (section === 'dashboard') {
+  <form class="toolbar" (submit)="$event.preventDefault(); go(0)">
+    <label>Desde<input type="date" #start (change)="from = start.value" /></label>
+    <label>Hasta<input type="date" #end (change)="to = end.value" /></label>
+    <button>Consultar</button>
+  </form>
+  <p>Las sesiones reflejan el estado actual. El intervalo corresponde a los turnos atendidos.</p>
+  <div class="metrics">
+    @for (key of columns(); track key) {
+      <article>
+        {{ labels[key] }}<strong>{{ metrics()[key] }}</strong>
+      </article>
+    }
+  </div>
+} @else {
+  <div class="toolbar">
+    <input
+      #filter
+      type="search"
+      maxlength="100"
+      aria-label="Buscar"
+      [placeholder]="
+        section === 'customers'
+          ? 'Nombre o identificación'
+          : section === 'payments'
+            ? 'Número de contrato'
+            : 'Buscar'
+      "
+      (input)="search.next(filter.value)"
+    />
+    @if (create) {
+      <button pButton (click)="show(create)">{{ create.title }}</button>
+    }
+  </div>
+  @if (create && ((section === 'users' && role === 'ADMIN') || section === 'customers')) {
+    <details>
+      <summary>Importar CSV</summary>
+      <p>Hasta 500 filas. Encabezado obligatorio</p>
+      <code>{{ create.fields.join(',') }}</code>
+      @if (section === 'users') {
+        <p>Roles admitidos en el archivo: CASHIER y MANAGER.</p>
+      }
+      <input
+        type="file"
+        #csv
+        accept=".csv"
+        [disabled]="saving()"
+        (change)="upload(csv)"
+        aria-label="Archivo CSV"
+      />
+    </details>
+  }
+  @if (action) {
+    <form [formGroup]="form" (ngSubmit)="save()" class="editor">
+      <h2>
+        {{ action.title }}
+        @if (selected) {
+          · N.º {{ selected['id'] }}
+        }
+      </h2>
+      @for (key of action.fields; track key) {
+        <label
+          >{{ labels[key] }}
+          @if (options[key]) {
+            <select [formControlName]="key">
+              @for (value of options[key]; track value) {
+                <option [value]="value">{{ labels[value] }}</option>
+              }
+            </select>
+          } @else {
+            <input
+              [formControlName]="key"
+              [type]="inputType(key)"
+              [attr.step]="key === 'amount' ? '0.01' : null"
+            />
+          }
+          @if (form.controls[key].touched && form.controls[key].invalid) {
+            <small>{{ hints[key] || 'Revisa este campo.' }}</small>
+          }
+        </label>
+      }
+      <div class="toolbar">
+        <button type="submit" [disabled]="saving()">Confirmar</button>
+        <button type="button" class="muted" [disabled]="saving()" (click)="action = undefined">Volver</button>
+      </div>
+    </form>
+  }
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (notice()) {
+  <p class="success" role="status">{{ notice() }}</p>
+}
+@if (loading() || saving()) {
+  <p role="status">Procesando…</p>
+}
+@if (section !== 'dashboard' && !loading()) {
+  @if (rows().length) {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            @for (key of columns(); track key) {
+              <th>{{ labels[key] }}</th>
+            }
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row['id']) {
+            <tr>
+              @for (key of columns(); track key) {
+                <td>{{ display(key, row[key]) }}</td>
+              }
+              <td>
+                @for (item of actions(row); track item.title) {
+                  <button class="row-action" [disabled]="saving()" (click)="show(item, row)">
+                    {{ item.title }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>No hay registros para mostrar.</p>
+  }
+  @if (pagination(); as p) {
+    <footer class="toolbar">
+      <span>{{ p.totalElements }} registros · Página {{ page + 1 }}</span>
+      <button class="muted" [disabled]="!p.hasPrevious" (click)="go(page - 1)">Anterior</button>
+      <button class="muted" [disabled]="!p.hasNext" (click)="go(page + 1)">Siguiente</button>
+    </footer>
+  }
+}

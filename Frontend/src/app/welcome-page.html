@@ -1,0 +1,49 @@
+<header>
+  <a routerLink="/welcome" class="brand">Atención al cliente</a>
+  <button type="button" class="secondary" (click)="logout()" [disabled]="loading">
+    {{ loading ? 'Cerrando…' : 'Cerrar sesión' }}
+  </button>
+</header>
+<main class="workspace">
+  <nav aria-label="Navegación">
+    <a routerLink="/welcome" routerLinkActive="active">Inicio</a>
+    @for (item of session.menu(); track item) {
+      <a [routerLink]="['/section', item]" routerLinkActive="active">{{ labels[item] }}</a>
+    }
+  </nav>
+  <section class="card">
+    @if (route.snapshot.paramMap.get('name'); as name) {
+      <p class="eyebrow">OPERACIONES</p>
+      <h1>{{ labels[name] }}</h1>
+      @for (key of [name]; track key) {
+        <app-desk [section]="key" />
+      }
+    } @else if (session.profile(); as profile) {
+      <p class="eyebrow">{{ labels[profile.role] }}</p>
+      <h1>Bienvenido, {{ profile.username }}</h1>
+      <p>{{ profile.email }}</p>
+      @if (profile.role === 'CUSTOMER') {
+        <h2>Mis turnos</h2>
+        <app-desk section="tickets" />
+      } @else {
+        <div class="metrics">
+          <article>
+            Turnos atendidos hoy<strong>{{ profile.attended }}</strong>
+          </article>
+          @if (profile.role !== 'CASHIER') {
+            <article>
+              Usuarios por aprobar<strong>{{ profile.pending }}</strong>
+            </article>
+          }
+        </div>
+        @if (profile.role === 'MANAGER') {
+          <h2>Solicitudes pendientes</h2>
+          <app-desk section="users" />
+        }
+      }
+    }
+    @if (error) {
+      <p role="alert" class="error">{{ error }}</p>
+    }
+  </section>
+</main>
