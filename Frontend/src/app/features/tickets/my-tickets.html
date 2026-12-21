@@ -1,0 +1,42 @@
+<div class="flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <h2 class="display text-2xl m-0">Turnos abiertos</h2>
+  <button pButton type="button" (click)="requesting.set(true)">
+    <i class="pi pi-plus" pButtonIcon aria-hidden="true"></i>
+    <span pButtonLabel>{{ request.label }}</span>
+  </button>
+</div>
+@if (error()) {
+  <p-message severity="error" class="block">
+    <span class="flex flex-wrap align-items-center gap-2">
+      {{ error() }}
+      <button pButton type="button" size="small" severity="danger" [text]="true" (click)="load()">
+        Reintentar
+      </button>
+    </span>
+  </p-message>
+} @else if (tickets(); as open) {
+  <div class="grid">
+    @for (ticket of open; track ticket.id) {
+      <app-ticket-stub
+        class="col-12 md:col-6 xl:col-4"
+        [code]="ticket.code"
+        [errand]="types[ticket.type]"
+        [place]="place(ticket)"
+        [status]="statuses[ticket.status]"
+      />
+    } @empty {
+      <p class="col-12 m-0 text-color-secondary">
+        No tienes turnos abiertos. Pide uno y te avisaremos aquí a qué caja acercarte.
+      </p>
+    }
+  </div>
+} @else {
+  <p-skeleton height="12rem" class="block md:w-6 xl:w-4" />
+}
+@if (requesting()) {
+  <app-record-form
+    [action]="request"
+    (completed)="requested()"
+    (dismissed)="requesting.set(false)"
+  />
+}

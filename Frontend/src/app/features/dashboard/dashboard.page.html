@@ -1,0 +1,112 @@
+<app-page-header
+  heading="Indicadores"
+  summary="Turnos atendidos en el periodo y estado actual de las cuentas."
+/>
+
+<div class="flex flex-column xl:flex-row xl:align-items-end justify-content-between gap-3 mb-4">
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Periodo">
+    @for (period of periods; track period.days) {
+      <button
+        pButton
+        type="button"
+        [severity]="isSelected(period.days) ? undefined : 'secondary'"
+        [outlined]="!isSelected(period.days)"
+        [attr.aria-pressed]="isSelected(period.days)"
+        (click)="selectPeriod(period.days)"
+      >
+        {{ period.label }}
+      </button>
+    }
+  </div>
+  <form class="flex flex-column md:flex-row md:align-items-end gap-3" (ngSubmit)="go(0)">
+    <div class="flex flex-column gap-2">
+      <label for="from" class="font-semibold">Desde</label>
+      <p-datepicker
+        inputId="from"
+        name="from"
+        dataType="string"
+        dateFormat="yy-mm-dd"
+        [showIcon]="true"
+        appendTo="body"
+        class="w-full"
+        inputStyleClass="w-full"
+        [(ngModel)]="from"
+      />
+    </div>
+    <div class="flex flex-column gap-2">
+      <label for="to" class="font-semibold">Hasta</label>
+      <p-datepicker
+        inputId="to"
+        name="to"
+        dataType="string"
+        dateFormat="yy-mm-dd"
+        [showIcon]="true"
+        appendTo="body"
+        class="w-full"
+        inputStyleClass="w-full"
+        [(ngModel)]="to"
+      />
+    </div>
+    <button pButton type="submit" severity="secondary" [outlined]="true" [disabled]="loading()">
+      Consultar
+    </button>
+  </form>
+</div>
+
+@if (error()) {
+  <p-message severity="error" class="mb-3 block">{{ error() }}</p-message>
+}
+
+<app-metric-strip class="block mb-5" [metrics]="work()" />
+
+<div class="grid row-gap-4">
+  <section class="col-12 xl:col-8">
+    <div class="flex align-items-center justify-content-between gap-3 mb-3">
+      <h2 class="display text-2xl m-0">Turnos atendidos</h2>
+      <p-select
+        [options]="groups"
+        optionLabel="label"
+        optionValue="value"
+        ariaLabel="Agrupar"
+        [(ngModel)]="group"
+        (onChange)="go(0)"
+        class="w-10rem"
+      />
+    </div>
+    <div
+      class="surface-card border-1 surface-border border-round-xl overflow-hidden"
+      [attr.aria-busy]="loading()"
+    >
+      <ul class="list-none m-0 p-4 flex flex-column gap-4">
+        @for (row of activity(); track row.id) {
+          <li>
+            <div class="flex justify-content-between gap-3 mb-2">
+              <span class="font-semibold">{{ row.name }}</span>
+              <span class="tabular">{{ format(row.attended) }}</span>
+            </div>
+            <div class="bar" aria-hidden="true">
+              <div class="bar-fill" [style.width.%]="share(row)"></div>
+            </div>
+          </li>
+        } @empty {
+          <li class="text-center text-color-secondary py-4">
+            No hubo atención en este periodo. Prueba con un intervalo más amplio.
+          </li>
+        }
+      </ul>
+      @if (total() > size) {
+        <p-paginator
+          [first]="first()"
+          [rows]="size"
+          [totalRecords]="total()"
+          (onPageChange)="go($event.first ?? 0)"
+          styleClass="border-top-1 surface-border border-noround"
+        />
+      }
+    </div>
+  </section>
+  <section class="col-12 xl:col-4">
+    <h2 class="display text-2xl mt-0 mb-3">Cuentas ahora</h2>
+    <app-metric-strip [metrics]="accounts()" />
+  </section>
+</div>

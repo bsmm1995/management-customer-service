@@ -1,0 +1,42 @@
+<div class="grid align-items-center row-gap-5">
+  <section class="col-12 lg:col-6 lg:pr-6 flex flex-column">
+    <h1 class="display text-4xl md:text-6xl m-0">Tu turno, sin hacer fila</h1>
+    <p class="text-lg line-height-3 text-color-secondary mt-3 mb-0 max-w-30rem">
+      Pide tu turno desde casa y llega a la caja cuando te toque. Contrata internet, paga o cambia
+      de plan en una sola visita.
+    </p>
+    <app-ticket-stub
+      class="hidden lg:block mt-5 w-20rem"
+      code="PS0042"
+      errand="Pago"
+      place="Caja A01"
+      aria-hidden="true"
+    />
+  </section>
+  <section class="col-12 lg:col-5 lg:col-offset-1">
+    <div class="surface-card border-1 surface-border border-round-xl p-4 md:p-5">
+      <h2 class="display text-2xl m-0 mb-4">Iniciar sesión</h2>
+      @if (expired() && !error()) {
+        <p-message severity="info" class="mb-3 block">{{ messages.sessionExpired }}</p-message>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-column gap-3" novalidate>
+        @for (field of fields; track field.key) {
+          <app-field-control [field]="field" [control]="form.controls[field.key]" />
+        }
+        <a [routerLink]="paths.forgotPassword" class="align-self-start py-2">
+          ¿Olvidaste tu contraseña?
+        </a>
+        @if (error()) {
+          <p-message severity="error" role="alert">{{ error() }}</p-message>
+        }
+        <button pButton type="submit" size="large" class="w-full" [disabled]="busy()">
+          {{ busy() ? 'Ingresando…' : 'Iniciar sesión' }}
+        </button>
+      </form>
+      <p class="mt-4 mb-0 pt-4 border-top-1 surface-border">
+        ¿Aún no eres cliente?
+        <a [routerLink]="paths.register" class="font-semibold">Crea tu cuenta</a>
+      </p>
+    </div>
+  </section>
+</div>

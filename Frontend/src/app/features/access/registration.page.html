@@ -1,0 +1,93 @@
+<div class="grid row-gap-4">
+  <aside class="col-12 lg:col-4 lg:pr-5">
+    <h1 class="display text-4xl md:text-5xl m-0">Crea tu cuenta</h1>
+    <p class="mt-3 mb-0 text-color-secondary line-height-3">
+      Al terminar tendrás un turno para contratar internet en nuestra oficina.
+    </p>
+    <app-ticket-stub
+      class="mt-4 hidden lg:block"
+      code="CS••••"
+      [errand]="errand"
+      [place]="holder()"
+      [status]="done() ? waiting : undefined"
+    />
+  </aside>
+
+  <section class="col-12 lg:col-8">
+    <div class="surface-card border-1 surface-border border-round-xl p-4 md:p-5">
+      @if (done()) {
+        <div role="status">
+          <i class="pi pi-check-circle text-4xl text-primary" aria-hidden="true"></i>
+          <h2 class="display text-3xl mt-3 mb-2">Tu turno está en espera</h2>
+          <p class="mt-0 mb-4 line-height-3">
+            Creamos tu cuenta y pedimos el turno de contratación. Inicia sesión para ver el código y
+            saber a qué caja acercarte.
+          </p>
+        </div>
+        <a pButton [routerLink]="login" class="no-underline">Iniciar sesión</a>
+      } @else {
+        <ol class="steps list-none m-0 mb-5 p-0 flex gap-2" aria-label="Pasos del registro">
+          @for (item of steps; track item.title; let index = $index) {
+            <li
+              class="flex-1 min-w-0 pt-2"
+              [class.step-reached]="index <= step()"
+              [attr.aria-current]="index === step() ? 'step' : null"
+            >
+              <button
+                type="button"
+                class="step-button text-left w-full"
+                [disabled]="index >= step() || busy()"
+                (click)="go(index)"
+              >
+                <span class="block text-sm text-color-secondary">Paso {{ index + 1 }}</span>
+                <span class="hidden md:block font-semibold">{{ item.title }}</span>
+              </button>
+            </li>
+          }
+        </ol>
+
+        <h2 #heading tabindex="-1" class="display text-2xl m-0">{{ current().title }}</h2>
+        <p class="mt-1 mb-4 text-color-secondary">{{ current().description }}</p>
+
+        <form [formGroup]="form" (ngSubmit)="next()" novalidate>
+          <div class="grid row-gap-3">
+            @for (field of current().fields; track field.key) {
+              <app-field-control
+                class="col-12"
+                [class.md:col-6]="field.half"
+                [field]="field"
+                [control]="form.controls[field.key]"
+              />
+            }
+          </div>
+          @if (error()) {
+            <p-message severity="error" role="alert" class="mt-4 block">{{ error() }}</p-message>
+          }
+          <div class="flex justify-content-between gap-3 mt-5">
+            @if (step() > 0) {
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [disabled]="busy()"
+                (click)="go(step() - 1)"
+              >
+                Atrás
+              </button>
+            } @else {
+              <a [routerLink]="login" class="align-self-center py-2">Ya tengo cuenta</a>
+            }
+            <button pButton type="submit" [disabled]="busy()">
+              @if (last()) {
+                {{ busy() ? 'Creando…' : 'Crear cuenta' }}
+              } @else {
+                Continuar
+              }
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </section>
+</div>
