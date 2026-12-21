@@ -57,13 +57,17 @@ tasks.register<Test>("integrationTest") {
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform { includeTags("postgres") }
 }
-tasks.jacocoTestReport { dependsOn(tasks.test); reports { xml.required.set(true) } }
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(sourceSets.main.get().output.asFileTree.matching { exclude("contract/**") })
+    reports { xml.required.set(true) }
+}
 tasks.register<JavaExec>("pitest") {
     dependsOn(tasks.testClasses)
     classpath = pit + sourceSets.test.get().runtimeClasspath
     mainClass.set("org.pitest.mutationtest.commandline.MutationCoverageReport")
     args("--targetClasses", "com.managementcustomerservice.*.domain.*",
-        "--targetTests", "com.managementcustomerservice.*RulesTest",
+        "--excludedClasses", "*Test", "--targetTests", "com.managementcustomerservice.*RulesTest",
         "--reportDir", layout.buildDirectory.dir("reports/pit").get().asFile.path,
         "--sourceDirs", file("src/main/java").path)
 }

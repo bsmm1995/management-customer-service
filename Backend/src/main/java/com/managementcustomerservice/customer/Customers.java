@@ -6,6 +6,8 @@ import com.managementcustomerservice.shared.adapter.Database;
 import com.managementcustomerservice.shared.application.Page;
 import com.managementcustomerservice.shared.application.Search;
 import com.managementcustomerservice.shared.domain.Problem;
+import com.managementcustomerservice.queue.application.CounterPort;
+import com.managementcustomerservice.queue.domain.TicketType;
 import contract.model.CustomerInput;
 import contract.model.Registration;
 import jakarta.persistence.EntityManager;
@@ -25,8 +27,10 @@ public class Customers {
     private final Actor actor;
     private final Accounts accounts;
     private final Database db;
+    private final CounterPort counters;
 
-    public Customers(EntityManager em, Actor actor, Accounts accounts, Database db) {
+    public Customers(EntityManager em, Actor actor, Accounts accounts, Database db, CounterPort counters) {
+        this.counters = counters;
         this.em = em;
         this.actor = actor;
         this.accounts = accounts;
@@ -55,11 +59,7 @@ public class Customers {
             em.flush();
             return customer.id;
         });
-        db.update("""
-            insert into tickets(business_day,code,customer_id,type)
-            select d, next_ticket('PS',d), ?, 'SUBSCRIPTION'
-            from (select (now() at time zone 'America/Guayaquil')::date d) day
-            """, customer.id);
+        counters.issue(customer.id, TicketType.SUBSCRIPTION);
         return customer.id;
     }
 

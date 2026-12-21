@@ -19,7 +19,8 @@ class CustomersTest {
     private final EntityManager em = mock(EntityManager.class);
     private final Actor actor = mock(Actor.class);
     private final Database db = mock(Database.class);
-    private final Customers customers = new Customers(em, actor, mock(Accounts.class), db);
+    private final Customers customers = new Customers(em, actor, mock(Accounts.class), db,
+            mock(com.managementcustomerservice.queue.application.CounterPort.class));
 
     @Test
     void retirementLocksAndSoftDeletesActiveCustomer() {

@@ -14,6 +14,6 @@ JPA and JDBC make blocking calls. Spring MVC accommodates them directly. WebFlux
 
 ## Consequences and verification
 
-The backend scales and ships as one unit. A common database supports local transactions but makes cross-module dependencies easy to introduce. [Customers.register](../../Backend/src/main/java/com/managementcustomerservice/customer/Customers.java) calls identity and writes directly to the tickets table. Before extracting queue management, encapsulate ticket issuance and define how to compensate for partial registration.
+The backend scales and ships as one unit. A common database supports local transactions but makes cross-module dependencies easy to introduce. [Customers.register](../../Backend/src/main/java/com/managementcustomerservice/customer/Customers.java) calls identity and issues a subscription ticket through the queue port within the registration transaction.
 
 Force a duplicate identification number during registration and verify that neither a new account nor an extra ticket remains.

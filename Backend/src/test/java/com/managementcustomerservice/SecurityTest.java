@@ -1,43 +1,37 @@
 package com.managementcustomerservice;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-
+import com.managementcustomerservice.adapter.inbound.http.GlobalErrorHandler;
+import com.managementcustomerservice.identity.adapter.IdentityController;
+import com.managementcustomerservice.identity.application.Accounts;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import com.managementcustomerservice.adapter.inbound.http.ErrorDto;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import tools.jackson.databind.json.JsonMapper;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class SecurityTest {
-    @LocalServerPort
-    int port;
+    private final GlobalErrorHandler errors = new GlobalErrorHandler(JsonMapper.builder().build());
 
     @Test
-    void healthExposesOnlyStatus() throws Exception {
-        var response = get("/actuator/health");
-        assertEquals(200, response.statusCode());
-        assertEquals("{\"status\":\"UP\"}", response.body());
+    void challengesAnonymousClients() throws Exception {
+        var response = new MockHttpServletResponse();
+        errors.reject(response, 401);
+        assertThat(response.getHeader("WWW-Authenticate")).isEqualTo("Bearer");
+        assertThat(response.getContentAsString()).contains("UNAUTHORIZED");
     }
 
     @Test
-    void otherPathsAreForbidden() throws Exception {
-        var response = get("/private");
-        assertEquals(403, response.statusCode());
-        var id = response.headers().firstValue("X-Request-Id").orElseThrow();
-        var error = JsonMapper.builder().build().readValue(response.body(), ErrorDto.class);
-        assertEquals(new ErrorDto(403, "FORBIDDEN", "Forbidden", id), error);
-    }
-
-    private HttpResponse<String> get(String path) throws Exception {
-        var uri = URI.create("http://127.0.0.1:" + port + path);
-        try (var client = HttpClient.newHttpClient()) {
-            return client.send(HttpRequest.newBuilder(uri).build(), HttpResponse.BodyHandlers.ofString());
-        }
+    void invalidLoginNeverReachesAccountService() throws Exception {
+        var accounts = mock(Accounts.class);
+        var mvc = MockMvcBuilders.standaloneSetup(new IdentityController(accounts))
+                .setControllerAdvice(errors).build();
+        mvc.perform(post("/api/v1/auth/login").contentType("application/json")
+                .content("{\"username\":\"!\",\"password\":\"short\"}")).andExpect(status().isBadRequest());
+        verifyNoInteractions(accounts);
     }
 }

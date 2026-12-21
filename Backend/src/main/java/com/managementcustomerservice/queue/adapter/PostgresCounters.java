@@ -22,8 +22,8 @@ class PostgresCounters implements CounterPort {
 
     @Override
     public void assign(long register, long cashier) {
+        db.one("select id from staff where id=? and role='CASHIER' and status='ACTIVE' and deleted_at is null for no key update", cashier);
         lock(register);
-        db.one("select id from staff where id=? and role='CASHIER' and status='ACTIVE' and deleted_at is null", cashier);
         int added = db.update("""
                 insert into assignments(register_id,slot,cashier_id)
                 select ?,s,? from generate_series(1,2) s where not exists
@@ -65,6 +65,7 @@ class PostgresCounters implements CounterPort {
 
     @Override
     public void route(long ticket, long register, long cashier, long manager) {
+        db.one("select id from staff where id=? and status='ACTIVE' and deleted_at is null for no key update", cashier);
         lock(register);
         db.one("select slot from assignments where register_id=? and cashier_id=?", register, cashier);
         db.change("""
