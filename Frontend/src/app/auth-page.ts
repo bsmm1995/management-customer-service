@@ -1,13 +1,27 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { PasswordModule } from 'primeng/password';
 import { finalize, forkJoin, switchMap, tap } from 'rxjs';
 import { IdentityService } from '../api/api/identity.service';
+import { messages } from './messages';
 import { SessionStore } from './session';
 
 @Component({
   selector: 'app-auth-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonModule,
+    CardModule,
+    InputTextModule,
+    MessageModule,
+    PasswordModule,
+  ],
   templateUrl: './auth-page.html',
 })
 export class AuthPage {
@@ -20,11 +34,17 @@ export class AuthPage {
   readonly mode = this.route.snapshot.data['mode'] as 'login' | 'forgot' | 'reset';
   readonly token = this.mode === 'reset' ? window.location.hash.slice(1) : '';
   readonly login = this.fb.group({
-    username: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8,20}$/)]],
+    username: [
+      '',
+      [Validators.required, Validators.pattern(/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8,20}$/)],
+    ],
     password: ['', Validators.required],
   });
   readonly forgot = this.fb.group({
-    email: ['', [Validators.required, Validators.email, Validators.minLength(5), Validators.maxLength(254)]],
+    email: [
+      '',
+      [Validators.required, Validators.email, Validators.minLength(5), Validators.maxLength(254)],
+    ],
   });
   readonly reset = this.fb.group({
     password: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9]).{8,30}$/)]],
@@ -74,10 +94,7 @@ export class AuthPage {
           },
           error: (err) => {
             this.session.clear();
-            this.error =
-              err.status === 401
-                ? 'Usuario o contraseña incorrectos, o cuenta no disponible.'
-                : 'No fue posible iniciar sesión. Inténtalo nuevamente.';
+            this.error = err.status === 401 ? messages.loginRejected : messages.loginFailed;
           },
         });
     } else if (this.mode === 'forgot') {
@@ -96,21 +113,20 @@ export class AuthPage {
         )
         .subscribe({
           next: () => {
-            this.success =
-              'Si existe una cuenta activa con ese correo, recibirás instrucciones de recuperación.';
+            this.success = messages.recoveryRequested;
           },
           error: () => {
-            this.error = 'No fue posible procesar la solicitud. Inténtalo nuevamente.';
+            this.error = messages.requestFailed;
           },
         });
     } else {
       if (!/^[0-9a-f]{64}$/.test(this.token)) {
-        this.error = 'El enlace de recuperación no es válido. Solicita uno nuevo.';
+        this.error = messages.resetLinkMalformed;
         return;
       }
       if (this.reset.invalid || this.reset.value.password !== this.reset.value.confirm) {
         this.reset.markAllAsTouched();
-        this.error = 'Verifica la contraseña y su confirmación.';
+        this.error = messages.passwordMismatch;
         return;
       }
       this.loading = true;
@@ -124,14 +140,11 @@ export class AuthPage {
         )
         .subscribe({
           next: () => {
-            this.success = 'Contraseña actualizada. Ya puedes iniciar sesión.';
+            this.success = messages.passwordUpdated;
             this.reset.reset();
           },
           error: (err) => {
-            this.error =
-              err.status === 400
-                ? 'El enlace no es válido o ha caducado.'
-                : 'No fue posible actualizar la contraseña. Inténtalo nuevamente.';
+            this.error = err.status === 400 ? messages.resetLinkExpired : messages.resetFailed;
           },
         });
     }
