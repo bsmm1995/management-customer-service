@@ -10,9 +10,10 @@ import com.managementcustomerservice.shared.adapter.outbound.persistence.Filter;
 import com.managementcustomerservice.shared.application.Page;
 import com.managementcustomerservice.shared.application.Search;
 import jakarta.persistence.LockModeType;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor

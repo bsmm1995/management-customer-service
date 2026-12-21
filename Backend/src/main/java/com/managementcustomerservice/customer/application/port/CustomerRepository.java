@@ -5,10 +5,13 @@ import com.managementcustomerservice.customer.application.CustomerView;
 import com.managementcustomerservice.customer.domain.CustomerStatus;
 import com.managementcustomerservice.shared.application.Page;
 import com.managementcustomerservice.shared.application.Search;
+
 import java.util.Optional;
 
 public interface CustomerRepository {
-    /** The account is null for customers created at the counter. */
+    /**
+     * The account is null for customers created at the counter.
+     */
     record LockedCustomer(long id, Long accountId) {
     }
 

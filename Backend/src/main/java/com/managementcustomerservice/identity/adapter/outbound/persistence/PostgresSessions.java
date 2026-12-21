@@ -3,11 +3,12 @@ package com.managementcustomerservice.identity.adapter.outbound.persistence;
 import com.managementcustomerservice.identity.application.port.SessionRepository;
 import com.managementcustomerservice.shared.adapter.outbound.persistence.Database;
 import com.managementcustomerservice.shared.domain.Role;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor

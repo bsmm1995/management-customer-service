@@ -6,6 +6,7 @@ import com.managementcustomerservice.identity.domain.AccountStatus;
 import com.managementcustomerservice.shared.application.Page;
 import com.managementcustomerservice.shared.application.Search;
 import com.managementcustomerservice.shared.domain.Role;
+
 import java.util.Optional;
 
 public interface AccountRepository {
@@ -18,7 +19,9 @@ public interface AccountRepository {
 
     void clearFailures(long id);
 
-    /** The approver is null for pending staff and self-registered customers. */
+    /**
+     * The approver is null for pending staff and self-registered customers.
+     */
     long insert(String username, String email, String passwordHash, Role role, AccountStatus status, Long approver);
 
     void insertAdministratorIfAbsent(String username, String email, String passwordHash);

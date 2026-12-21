@@ -1,6 +1,7 @@
 package com.managementcustomerservice.identity.application.port;
 
 import com.managementcustomerservice.shared.domain.Role;
+
 import java.time.Instant;
 import java.util.UUID;
 

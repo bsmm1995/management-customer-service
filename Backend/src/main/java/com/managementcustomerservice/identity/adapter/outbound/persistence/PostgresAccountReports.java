@@ -7,9 +7,10 @@ import com.managementcustomerservice.shared.application.DateRange;
 import com.managementcustomerservice.shared.application.Page;
 import com.managementcustomerservice.shared.application.Search;
 import com.managementcustomerservice.shared.domain.Role;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+
+import java.util.Map;
 
 @Repository
 @RequiredArgsConstructor

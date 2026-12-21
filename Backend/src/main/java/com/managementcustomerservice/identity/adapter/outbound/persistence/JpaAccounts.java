@@ -13,12 +13,13 @@ import com.managementcustomerservice.shared.application.Search;
 import com.managementcustomerservice.shared.domain.Problem;
 import com.managementcustomerservice.shared.domain.Role;
 import jakarta.persistence.LockModeType;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor

@@ -13,6 +13,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
@@ -49,10 +50,16 @@ class SecurityConfiguration {
         var decoder = NimbusJwtDecoder.withSecretKey(key).build();
         decoder.setJwtValidator(new org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator<>(
             JwtValidators.createDefaultWithIssuer(TokenClaims.ISSUER),
-            jwt -> sessions.isActive(UUID.fromString(jwt.getId()), Long.parseLong(jwt.getSubject()),
-                Role.valueOf(jwt.getClaimAsString(TokenClaims.ROLE)))
-                ? OAuth2TokenValidatorResult.success()
-                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"))));
+            jwt -> {
+                String subject = jwt.getSubject();
+                assert subject != null;
+                String id = jwt.getId();
+                assert id != null;
+                return sessions.isActive(UUID.fromString(id), Long.parseLong(subject),
+                    Role.valueOf(jwt.getClaimAsString(TokenClaims.ROLE)))
+                    ? OAuth2TokenValidatorResult.success()
+                    : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
+            }));
         return decoder;
     }
 
@@ -61,15 +68,15 @@ class SecurityConfiguration {
                                 @Value("${app.admin-password}") String password,
                                 @Value("${app.admin-email}") String email) {
         return args -> {
-            if (!password.matches("^(?=.*[A-Z])(?=.*[0-9]).{12,30}$"))
+            if (!password.matches("^(?=.*[A-Z])(?=.*\\d).{12,30}$"))
                 throw new IllegalArgumentException("Invalid bootstrap password");
             accounts.insertAdministratorIfAbsent(ADMINISTRATOR, email, passwords.hash(password));
         };
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, GlobalErrorHandler errors) throws Exception {
-        return http.csrf(csrf -> csrf.disable())
+    SecurityFilterChain security(HttpSecurity http, GlobalErrorHandler errors) {
+        return http.csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(routes -> routes
                 .requestMatchers("/openapi.yaml", "/docs.html", "/webjars/swagger-ui/**",

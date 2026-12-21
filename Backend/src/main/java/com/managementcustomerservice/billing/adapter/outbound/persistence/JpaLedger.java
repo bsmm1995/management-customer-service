@@ -13,9 +13,10 @@ import com.managementcustomerservice.shared.application.Page;
 import com.managementcustomerservice.shared.application.Search;
 import com.managementcustomerservice.shared.domain.BusinessDay;
 import com.managementcustomerservice.shared.domain.Problem;
-import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+
+import java.math.BigDecimal;
 
 @Repository
 @RequiredArgsConstructor
@@ -41,11 +42,13 @@ class JpaLedger implements Ledger {
         return Filter.active().and(condition, "id", identifier(search.text()));
     }
 
-    /** Generated identifiers start at one, so zero matches nothing. */
+    /**
+     * Generated identifiers start at one, so zero matches nothing.
+     */
     private static long identifier(String text) {
         try {
             return Long.parseLong(text);
-        } catch (NumberFormatException invalid) {
+        } catch (NumberFormatException _) {
             return 0;
         }
     }
@@ -53,7 +56,8 @@ class JpaLedger implements Ledger {
     @Override
     public Agreement current(long id) {
         var contract = locked(id);
-        if (!contract.getStatus().isCurrent() || contract.getEndDate().isBefore(BusinessDay.today())) throw Problem.missing();
+        if (!contract.getStatus().isCurrent() || contract.getEndDate().isBefore(BusinessDay.today()))
+            throw Problem.missing();
         return new Agreement(contract.getCustomerId(), contract.getService().getId(), contract.getMethod().getId(),
             contract.getEndDate());
     }

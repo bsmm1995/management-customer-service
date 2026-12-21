@@ -1,10 +1,11 @@
 package com.managementcustomerservice.identity.adapter.outbound.security;
 
 import com.managementcustomerservice.identity.application.port.PasswordHasher;
-import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.util.UUID;
 
 @Component
 class Pbkdf2PasswordHasher implements PasswordHasher {

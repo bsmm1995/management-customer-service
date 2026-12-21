@@ -6,7 +6,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** The active session is left out because the counter queries own it. */
+/**
+ * The active session is left out because the counter queries own it.
+ */
 @Getter
 @Setter
 @Entity

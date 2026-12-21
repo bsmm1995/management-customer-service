@@ -1,6 +1,7 @@
 package com.managementcustomerservice.billing.domain;
 
 import com.managementcustomerservice.shared.domain.Problem;
+
 import java.time.LocalDate;
 
 public record Agreement(long customer, long plan, long method, LocalDate endDate) {

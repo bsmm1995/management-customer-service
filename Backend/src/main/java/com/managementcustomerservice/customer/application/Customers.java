@@ -20,20 +20,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @RequiredArgsConstructor
 public class Customers {
-    private final CustomerRepository customers;
+    private final CustomerRepository customerRepository;
     private final CurrentActor actor;
     private final Accounts accounts;
     private final Counters counters;
 
     public long create(CustomerDetails details) {
         actor.require(Role.CASHIER);
-        return customers.insert(details, null);
+        return customerRepository.insert(details, null);
     }
 
     public long register(CustomerRegistration registration) {
         var details = registration.details();
         long account = accounts.registerCustomer(registration.username(), details.email(), registration.password());
-        long id = customers.insert(details, account);
+        long id = customerRepository.insert(details, account);
         counters.issue(id, TicketType.SUBSCRIPTION);
         return id;
     }
@@ -41,36 +41,36 @@ public class Customers {
     @Transactional(readOnly = true)
     public Page<CustomerView> search(Search query) {
         actor.require(Role.CASHIER);
-        return customers.search(query);
+        return customerRepository.search(query);
     }
 
     @Transactional(readOnly = true)
     public CustomerView lookup(String identification) {
         actor.require(Role.CASHIER);
-        return customers.findByIdentification(identification).orElseThrow(Problem::missing);
+        return customerRepository.findByIdentification(identification).orElseThrow(Problem::missing);
     }
 
     public void edit(long id, CustomerDetails details) {
         actor.require(Role.CASHIER);
-        customers.lock(id);
-        customers.update(id, details);
+        customerRepository.lock(id);
+        customerRepository.update(id, details);
     }
 
     public void delete(long id) {
         actor.require(Role.CASHIER);
-        var customer = customers.lock(id);
-        Problem.require(!customers.hasCurrentContract(id), BillingError.ACTIVE_CONTRACT);
-        Problem.require(!customers.hasOpenTickets(id), QueueError.OPEN_TICKETS);
+        var customer = customerRepository.lock(id);
+        Problem.require(!customerRepository.hasCurrentContract(id), BillingError.ACTIVE_CONTRACT);
+        Problem.require(!customerRepository.hasOpenTickets(id), QueueError.OPEN_TICKETS);
         if (customer.accountId() != null) accounts.retireCustomer(customer.accountId());
-        customers.retire(id);
+        customerRepository.retire(id);
     }
 
     public void changeStatus(long id, CustomerStatus status) {
         actor.require(Role.CASHIER);
-        var customer = customers.lock(id);
+        var customer = customerRepository.lock(id);
         boolean active = status == CustomerStatus.ACTIVE;
-        Problem.require(active || !customers.hasOpenTickets(id), QueueError.OPEN_TICKETS);
+        Problem.require(active || !customerRepository.hasOpenTickets(id), QueueError.OPEN_TICKETS);
         if (customer.accountId() != null) accounts.changeCustomerAccess(customer.accountId(), active);
-        customers.changeStatus(id, status);
+        customerRepository.changeStatus(id, status);
     }
 }

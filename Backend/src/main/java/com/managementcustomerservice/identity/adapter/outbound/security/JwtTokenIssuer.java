@@ -3,8 +3,6 @@ package com.managementcustomerservice.identity.adapter.outbound.security;
 import com.managementcustomerservice.identity.application.port.TokenIssuer;
 import com.managementcustomerservice.shared.adapter.outbound.security.TokenClaims;
 import com.managementcustomerservice.shared.domain.Role;
-import java.time.Instant;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -12,6 +10,9 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor

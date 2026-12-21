@@ -5,10 +5,11 @@ import com.managementcustomerservice.identity.application.port.ResetMailer;
 import com.managementcustomerservice.identity.application.port.ResetTokens;
 import com.managementcustomerservice.identity.domain.IdentityError;
 import com.managementcustomerservice.shared.domain.Problem;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @Transactional

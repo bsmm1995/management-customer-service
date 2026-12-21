@@ -7,7 +7,9 @@ public enum TicketType {
 
     private final String prefix;
 
-    TicketType(String prefix) { this.prefix = prefix; }
+    TicketType(String prefix) {
+        this.prefix = prefix;
+    }
 
     public String prefix(boolean hasContract) {
         Problem.require(this == SUBSCRIPTION || hasContract, QueueError.CONTRACT_REQUIRED);

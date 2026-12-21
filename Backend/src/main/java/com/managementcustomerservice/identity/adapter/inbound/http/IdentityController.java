@@ -12,13 +12,14 @@ import contract.model.Forgot;
 import contract.model.Login;
 import contract.model.NewUser;
 import contract.model.Reset;
-import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
-import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.ok;
+import java.time.LocalDate;
+
 import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.created;
+import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.ok;
 
 @RestController
 @RequiredArgsConstructor

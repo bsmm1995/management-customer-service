@@ -14,11 +14,11 @@ class SmtpResetMailer implements ResetMailer {
     private static final String SENDER = "support@example.org";
     private static final String SUBJECT = "Password reset";
     private static final String BODY = "This link expires in 15 minutes: %s/reset#%s";
-    private final JavaMailSender sender;
+    private final JavaMailSender mailSender;
     private final String baseUrl;
 
-    SmtpResetMailer(JavaMailSender sender, @Value("${app.public-url}") String baseUrl) {
-        this.sender = sender;
+    SmtpResetMailer(JavaMailSender mailSender, @Value("${app.public-url}") String baseUrl) {
+        this.mailSender = mailSender;
         this.baseUrl = baseUrl;
     }
 
@@ -30,9 +30,9 @@ class SmtpResetMailer implements ResetMailer {
         message.setSubject(SUBJECT);
         message.setText(BODY.formatted(baseUrl, token));
         try {
-            sender.send(message);
+            mailSender.send(message);
             return true;
-        } catch (MailException unavailable) {
+        } catch (MailException _) {
             log.warn("Password reset mail failed");
             return false;
         }

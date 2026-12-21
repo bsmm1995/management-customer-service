@@ -3,7 +3,9 @@ package com.managementcustomerservice.identity.domain;
 import java.time.Duration;
 import java.time.Instant;
 
-/** Five consecutive failures lock the account for ten minutes. */
+/**
+ * Five consecutive failures lock the account for ten minutes.
+ */
 public record LoginAttempts(int failures, Instant lockedUntil) {
     public static final LoginAttempts NONE = new LoginAttempts(0, null);
     private static final int LIMIT = 5;

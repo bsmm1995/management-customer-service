@@ -8,11 +8,18 @@ import com.managementcustomerservice.shared.application.Search;
 
 public interface Catalogs {
     Page<PlanView> plans(Search search);
+
     long insertPlan(PlanDetails details);
+
     void updatePlan(long id, PlanDetails details);
+
     void retirePlan(long id);
+
     Page<MethodView> methods(Search search);
+
     long insertMethod(String name);
+
     void renameMethod(long id, String name);
+
     void retireMethod(long id);
 }

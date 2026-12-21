@@ -39,11 +39,11 @@ public final class Responses {
     }
 
     public static ResponseEntity<?> ok(Object data) {
-        if (data instanceof Page<?> result) {
-            long pages = Math.ceilDiv(result.total(), result.size());
-            var pagination = new Pagination(result.page(), result.size(), result.total(), pages,
-                result.page() + 1 < pages, result.page() > 0);
-            return ResponseEntity.ok(new Success<>(meta(pagination), result.rows()));
+        if (data instanceof Page<?> (var rows, var page, var size, var total)) {
+            long pages = Math.ceilDiv(total, size);
+            var pagination = new Pagination(page, size, total, pages,
+                page + 1 < pages, page > 0);
+            return ResponseEntity.ok(new Success<>(meta(pagination), rows));
         }
         return ResponseEntity.ok(new Success<>(meta(null), data));
     }

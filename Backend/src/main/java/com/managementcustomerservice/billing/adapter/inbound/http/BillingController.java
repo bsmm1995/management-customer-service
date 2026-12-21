@@ -11,13 +11,14 @@ import contract.model.NewContract;
 import contract.model.NewPayment;
 import contract.model.ServiceInput;
 import contract.model.TicketLink;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
-import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.ok;
+import java.util.Map;
+
 import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.created;
+import static com.managementcustomerservice.shared.adapter.inbound.http.Responses.ok;
 
 @RestController
 @RequiredArgsConstructor
