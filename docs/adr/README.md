@@ -1,6 +1,6 @@
 # Architecture decisions
 
-**[Resume development: verified status, known gaps and next steps](HANDOFF.md)**
+**[Verification results, known limits and change map](HANDOFF.md)**
 
 Each record documents a design choice for the technical exercise. Acceptance records the design decision. Functional coverage is verified separately.
 

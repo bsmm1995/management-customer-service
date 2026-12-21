@@ -11,12 +11,12 @@ Keep default verification independent of running services. Use Gradle, JUnit, Mo
 | `./gradlew check jacocoTestReport bootJar` | Java compilation, unit tests, HTTP binding, architecture checks, executable JAR | No full application context or live database |
 | `./gradlew :Backend:pitest` | Mutation testing of domain classes with RulesTest tests | Not whole-application coverage |
 | `npm run check` | Client tests and compilation | No visual or network acceptance |
-| `./gradlew :Backend:integrationTest` | Flyway and independent JDBC connections against a dedicated local database | Explicit opt-in, never part of check |
+| `./gradlew :Backend:integrationTest` | Flyway, Hibernate validation, concurrent numbering and the role workflow over HTTP against a dedicated local database | Explicit opt-in, never part of check |
 
-On Windows use `.\gradlew.bat` and `npm.cmd`. The [contract example test](../../Backend/src/test/java/com/managementcustomerservice/adapter/inbound/http/ContractExamplesTest.java) reads the packaged OpenAPI file and submits each example to standalone MockMvc. Mocks isolate storage and selected services. It checks routing, success status, request IDs and page structure. It does not establish authorization, SQL correctness or complete JSON schema conformance.
+On Windows use `.\gradlew.bat` and `npm.cmd`. The [contract example test](../../Backend/src/test/java/com/managementcustomerservice/shared/adapter/inbound/http/ContractExamplesTest.java) reads the packaged OpenAPI file and submits each example to standalone MockMvc. Mocks isolate storage and selected services. It checks routing, success status, request IDs and page structure. It does not establish authorization, SQL correctness or complete JSON schema conformance.
 
 The [database suite](../../Backend/src/test/java/com/managementcustomerservice/persistence/PostgresIntegrationTest.java) refuses URLs outside the named local test database. It applies migrations and increments a test counter. Use separate credentials. Never point it at a shared database. Inspect [query plans](../database/plans.sql) against representative data before adding indexes. Compare actual rows, buffer reads and timings, including the count query.
 
 ## Consequences
 
-Keep deployment and runtime acceptance separate from compilation. Record actual results in the [handoff](HANDOFF.md). Never claim SMTP delivery, Postman execution, real concurrency or Docker connectivity from passing mock tests. The workflow in this checkout is manually dispatched.
+Keep deployment and runtime acceptance separate from compilation. Record actual results in the [verification summary](HANDOFF.md). Mock tests are not evidence of SMTP delivery, Postman execution, real concurrency or Docker connectivity. The workflow in this checkout is manually dispatched.
