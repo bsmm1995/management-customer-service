@@ -43,6 +43,7 @@ val spec = rootProject.file("docs/openapi.yaml")
 openApiGenerate {
     generatorName.set("spring")
     inputSpec.set(spec.absolutePath)
+    cleanupOutput.set(true)
     outputDir.set(layout.buildDirectory.dir("api").get().asFile.path)
     apiPackage.set("$group.generated.api")
     modelPackage.set("$group.generated.model")
@@ -87,9 +88,16 @@ tasks.jacocoTestReport {
 }
 tasks.register<JavaExec>("pitest") {
     dependsOn(tasks.testClasses)
-    classpath = pit + sourceSets.test.get().runtimeClasspath
+    val projectClasspath = sourceSets.test.get().runtimeClasspath
+    val classpathFile = layout.buildDirectory.file("tmp/pitest/classpath.txt").get().asFile
+    classpath = pit
+    // Windows limits the command length, so PIT reads the project classpath from a file.
+    doFirst {
+        classpathFile.parentFile.mkdirs()
+        classpathFile.writeText((pit + projectClasspath).joinToString("\n"))
+    }
     mainClass.set("org.pitest.mutationtest.commandline.MutationCoverageReport")
-    args("--targetClasses", "com.managementcustomerservice.*.domain.*",
+    args("--classPathFile", classpathFile.path, "--targetClasses", "com.managementcustomerservice.*.domain.*",
         "--excludedClasses", "*Test", "--targetTests", "com.managementcustomerservice.*RulesTest",
         "--reportDir", layout.buildDirectory.dir("reports/pit").get().asFile.path,
         "--sourceDirs", file("src/main/java").path)
