@@ -83,7 +83,10 @@ tasks.jacocoTestReport {
     dependsOn(tasks.test)
     mustRunAfter("integrationTest")
     executionData.setFrom(layout.buildDirectory.asFileTree.matching { include("jacoco/*.exec") })
-    classDirectories.setFrom(sourceSets.main.get().output.asFileTree.matching { exclude("**/generated/**") })
+    // OpenAPI and MapStruct write these classes, so their branches say nothing about the tests.
+    classDirectories.setFrom(sourceSets.main.get().output.asFileTree.matching {
+        exclude("**/generated/**", "**/*MapperImpl.class", "**/configuration/EnumConverterConfiguration*")
+    })
     reports { xml.required.set(true) }
 }
 tasks.register<JavaExec>("pitest") {
