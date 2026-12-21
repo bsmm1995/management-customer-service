@@ -1,46 +1,74 @@
 package com.managementcustomerservice;
 
-import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+import jakarta.persistence.Entity;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@AnalyzeClasses(packages = "com.managementcustomerservice", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
-    private static final String ROOT = "com.managementcustomerservice";
-    private static final JavaClasses TYPES = new ClassFileImporter()
-        .withImportOption(new ImportOption.DoNotIncludeTests()).importPackages(ROOT);
+    private static final String ROOT = "com.managementcustomerservice.";
+    private static final String DOMAIN = "..domain..";
+    private static final String APPLICATION = "..application..";
+    private static final String INFRASTRUCTURE = "..infrastructure..";
 
-    @Test
-    void domainIsIndependent() {
-        classes().that().resideInAPackage("..domain..").should().onlyDependOnClassesThat()
-            .resideInAnyPackage("java..", "lombok..", "..domain..").check(TYPES);
-    }
+    @ArchTest
+    static final ArchRule layersPointInwards = layeredArchitecture().consideringOnlyDependenciesInLayers()
+        .layer("Domain").definedBy(DOMAIN).layer("Application").definedBy(APPLICATION)
+        .layer("Infrastructure").definedBy(INFRASTRUCTURE)
+        .whereLayer("Infrastructure").mayNotBeAccessedByAnyLayer()
+        .whereLayer("Application").mayOnlyBeAccessedByLayers("Infrastructure");
 
-    @Test
-    void applicationDependsOnPortsInsteadOfInfrastructure() {
-        noClasses().that().resideInAPackage("..application..").should().dependOnClassesThat()
-            .resideInAnyPackage("..adapter..", "..configuration..", "contract..", "jakarta..",
-                "org.springframework.web..", "org.springframework.http..", "org.springframework.jdbc..",
-                "org.springframework.mail..", "org.springframework.security..").check(TYPES);
-    }
+    @ArchTest
+    static final ArchRule domainIsPlainJava = classes().that().resideInAPackage(DOMAIN).should().onlyDependOnClassesThat()
+        .resideInAnyPackage("java..", "lombok..", DOMAIN);
 
-    @Test
-    void portsAreInterfacesImplementedByOutboundAdapters() {
-        classes().that().resideInAPackage("..application.port..").and().areTopLevelClasses()
-            .should().beInterfaces().check(TYPES);
-        noClasses().that().resideInAPackage("..adapter.inbound..").should().dependOnClassesThat()
-            .resideInAnyPackage("..adapter.outbound..", "..application.port..").check(TYPES);
-    }
+    @ArchTest
+    static final ArchRule applicationIgnoresTechnology = classes().that().resideInAPackage(APPLICATION).should()
+        .onlyDependOnClassesThat().resideInAnyPackage("java..", "lombok..", DOMAIN, APPLICATION,
+            "org.springframework.stereotype..", "org.springframework.transaction.annotation..");
 
-    @ParameterizedTest
-    @ValueSource(strings = {"identity", "customer", "queue", "billing"})
-    void adaptersArePrivateToTheirModule(String module) {
-        noClasses().that().resideOutsideOfPackages(ROOT + "." + module + "..", ROOT + ".configuration..")
-            .should().dependOnClassesThat().resideInAPackage(ROOT + "." + module + ".adapter..").check(TYPES);
+    @ArchTest
+    static final ArchRule portsAreInterfaces = classes().that().resideInAPackage("..application.port..")
+        .should().beInterfaces();
+
+    @ArchTest
+    static final ArchRule servicesAreHiddenBehindPorts = classes().that().resideInAPackage("..application.service..")
+        .should().notBePublic();
+
+    @ArchTest
+    static final ArchRule controllersImplementTheContract = classes().that().areAnnotatedWith(RestController.class)
+        .should().resideInAPackage("..infrastructure.adapter.in.rest..")
+        .andShould().dependOnClassesThat().resideInAPackage("..generated.api..");
+
+    @ArchTest
+    static final ArchRule inboundAdaptersOnlyUseInboundPorts = noClasses().that()
+        .resideInAPackage("..infrastructure.adapter.in..").should().dependOnClassesThat()
+        .resideInAnyPackage("..infrastructure.adapter.out..", "..application.port.out..", "..application.service..");
+
+    @ArchTest
+    static final ArchRule entitiesStayInPersistence = classes().that().areAnnotatedWith(Entity.class)
+        .should().resideInAPackage("..adapter.out.persistence..").andShould().notBePublic();
+
+    @ArchTest
+    static final ArchRule modulesHaveNoCycles = slices().matching(ROOT + "(*)..").should().beFreeOfCycles();
+
+    @ArchTest
+    static void modulesKeepTheirInfrastructurePrivate(JavaClasses types) {
+        for (String module : List.of("identity", "customer", "queue", "billing", "reporting")) {
+            noClasses().that().resideOutsideOfPackage(ROOT + module + "..").should().dependOnClassesThat()
+                .resideInAnyPackage(ROOT + module + ".infrastructure..", ROOT + module + ".application.service..")
+                .check(types);
+        }
     }
 }

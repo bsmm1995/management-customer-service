@@ -1,20 +1,22 @@
-package com.managementcustomerservice.persistence;
+package com.managementcustomerservice.integration;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import liquibase.exception.LiquibaseException;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 import java.util.HashSet;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("postgres")
 class PostgresIntegrationTest {
     @BeforeAll
-    static void migrateDedicatedDatabase() {
+    static void migrateDedicatedDatabase() throws LiquibaseException {
         PostgresTestDatabase.migrate();
     }
 

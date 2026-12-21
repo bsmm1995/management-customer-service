@@ -1,21 +1,24 @@
-package com.managementcustomerservice.persistence;
+package com.managementcustomerservice.integration;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import com.managementcustomerservice.ManagementCustomerServiceApplication;
-import java.time.LocalDate;
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.stream.Collectors;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,8 +27,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import java.time.LocalDate;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Exercises the running application by role and compares every response with the contract. */
 @Tag("postgres")
@@ -46,14 +54,11 @@ class CustomerServiceFlowIntegrationTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        PostgresTestDatabase.migrate();
-        for (String property : PostgresTestDatabase.applicationProperties()) {
-            int separator = property.indexOf('=');
-            registry.add(property.substring(0, separator), () -> property.substring(separator + 1));
-        }
-        registry.add("app.jwt-key", () -> Base64.getEncoder().encodeToString(new byte[32]));
-        registry.add("app.admin-password", () -> PASSWORD);
-        registry.add("app.admin-email", () -> "admin@example.org");
+        PostgresTestDatabase.applicationProperties().forEach((name, value) -> registry.add(name, () -> value));
+        registry.add("app.identity.jwt-key", () -> Base64.getEncoder().encodeToString(new byte[32]));
+        registry.add("app.identity.administrator.password", () -> PASSWORD);
+        registry.add("app.identity.administrator.email", () -> "admin@example.org");
+        registry.add("app.request-limits.attempts", () -> 1000);
     }
 
     @BeforeAll
@@ -78,7 +83,7 @@ class CustomerServiceFlowIntegrationTest {
         assertThat(response.getStatus()).as("%s %s %s", method, path, content).isEqualTo(status);
         if (content.isEmpty()) return null;
         var result = json.readTree(content);
-        if (status >= 400) return result.at("/error/code");
+        if (status >= 400) return result.at("/code");
         matchesContract(method, path, status, result.get("data"));
         return result.get("data");
     }
@@ -273,5 +278,71 @@ class CustomerServiceFlowIntegrationTest {
         String cashier = staff("CASHIER", "menuuser");
         assertThat(call(cashier, "GET", "/menu", 200, null).valueStream().map(row -> row.get("path").asString()))
             .startsWith("registers", "tickets", "customers");
+    }
+
+    private Map<String, Object> registration(String username) {
+        return Map.of("firstName", "Eva", "lastName", "Paz", "identification", ("2" + SUFFIX + "0000000000").substring(0, 10),
+            "email", username + "@example.org", "phone", "0991234567", "address", "Sample street and number 10",
+            "addressReference", "Next to the sample park", "username", username, "password", PASSWORD);
+    }
+
+    @Test
+    void registrationSignsInAndSeesOnlyItsOwnTicket() throws Exception {
+        String username = "client" + SUFFIX;
+        create(null, "/registration", registration(username));
+        login(username);
+        var own = call(username, "GET", "/tickets", 200, null);
+        assertThat(own).hasSize(1);
+        assertThat(own.get(0).get("type").asString()).isEqualTo("SUBSCRIPTION");
+        assertThat(call(username, "GET", "/profile", 200, null).get("waiting").asLong()).isOne();
+        rejected(username, "GET", "/customers", 403, "ACCESS_DENIED", null);
+        rejected(null, "POST", "/registration", 409, "CONFLICT", registration(username));
+    }
+
+    @Test
+    void resetLinkWorksOnceAndEndsOpenSessions() throws Exception {
+        String cashier = staff("CASHIER", "forgot");
+        change(null, "POST", "/auth/forgot", Map.of("email", cashier + "@example.org"));
+        var message = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mail, timeout(5000)).send(message.capture());
+        var link = Pattern.compile("/reset#([0-9a-f]{64})").matcher(message.getValue().getText());
+        assertThat(link.find()).isTrue();
+        var body = Map.of("token", link.group(1), "password", "Changed1234");
+        change(null, "POST", "/auth/reset", body);
+        rejected(cashier, "GET", "/profile", 401, "UNAUTHORIZED", null);
+        rejected(null, "POST", "/auth/reset", 400, "INVALID_RESET_TOKEN", body);
+        call(null, "POST", "/auth/login", 200, Map.of("username", cashier, "password", "Changed1234"));
+    }
+
+    @Test
+    void operationalEndpointsAreForAdministrators() throws Exception {
+        String cashier = staff("CASHIER", "metrics");
+        assertThat(actuator(null, "health").getStatus()).isEqualTo(200);
+        assertThat(actuator(null, "health").getContentAsString()).doesNotContain("components");
+        assertThat(actuator(null, "metrics").getStatus()).isEqualTo(401);
+        assertThat(actuator(cashier, "metrics").getStatus()).isEqualTo(403);
+        assertThat(actuator("operator1", "metrics").getStatus()).isEqualTo(200);
+        assertThat(actuator("operator1", "liquibase").getContentAsString()).contains("001-schema");
+    }
+
+    private MockHttpServletResponse actuator(String user, String endpoint) throws Exception {
+        var builder = request(HttpMethod.GET, "/actuator/" + endpoint);
+        if (user != null) builder.header("Authorization", "Bearer " + tokens.get(user));
+        return mvc.perform(builder).andReturn().getResponse();
+    }
+
+    @Test
+    void auditTrailRecordsTheActorOfEachRequest() throws Exception {
+        String cashier = staff("CASHIER", "auditor");
+        long customer = customer(cashier, "3");
+        try (var connection = PostgresTestDatabase.connect();
+             var statement = connection.prepareStatement("select created_by,host(created_ip) from customers where id=?")) {
+            statement.setLong(1, customer);
+            try (var row = statement.executeQuery()) {
+                assertThat(row.next()).isTrue();
+                assertThat(row.getLong(1)).isEqualTo(id(cashier));
+                assertThat(row.getString(2)).isEqualTo("127.0.0.1");
+            }
+        }
     }
 }
