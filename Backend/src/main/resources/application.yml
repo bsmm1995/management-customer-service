@@ -1,10 +1,15 @@
 spring:
   application:
     name: management-customer-service
+  threads:
+    virtual:
+      enabled: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/customer_service}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
   jpa:
     open-in-view: false
     hibernate:
@@ -18,12 +23,53 @@ spring:
     properties:
       mail.smtp.connectiontimeout: 3000
       mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 server:
   address: ${BIND_ADDRESS:127.0.0.1}
+  shutdown: graceful
   error:
     include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,liquibase
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: ADMIN
+      probes:
+        enabled: true
+  health:
+    # Mail is optional for the service, so a mail outage must not take it out of rotation.
+    mail:
+      enabled: false
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0}
+    export:
+      enabled: ${OTEL_EXPORT_ENABLED:false}
+  otlp:
+    metrics:
+      export:
+        enabled: ${OTEL_EXPORT_ENABLED:false}
+        url: ${OTEL_ENDPOINT:http://localhost:4318}/v1/metrics
+        step: 15s
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_ENDPOINT:http://localhost:4318}/v1/traces
 app:
-  jwt-key: ${JWT_KEY}
-  admin-password: ${ADMIN_PASSWORD}
-  admin-email: ${ADMIN_EMAIL}
-  public-url: ${PUBLIC_URL:http://localhost:4200}
+  identity:
+    jwt-key: ${JWT_KEY}
+    public-url: ${PUBLIC_URL:http://localhost:4200}
+    administrator:
+      username: ${ADMIN_USERNAME:operator1}
+      password: ${ADMIN_PASSWORD}
+      email: ${ADMIN_EMAIL}
+  request-limits:
+    attempts: 20
+    period: 1m
+    max-body-size: 64KB

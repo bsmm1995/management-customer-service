@@ -1,4 +1,4 @@
-package com.managementcustomerservice.shared.adapter.inbound.http;
+package com.managementcustomerservice.shared.infrastructure.adapter.in.rest;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -17,23 +17,23 @@ import java.util.UUID;
 @Slf4j
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
-class RequestLogFilter extends OncePerRequestFilter {
-    static final String REQUEST_ID = "requestId";
-    private static final String REQUEST_ID_HEADER = "X-Request-Id";
+class RequestTraceFilter extends OncePerRequestFilter {
+    private static final long NANOS_PER_MILLI = 1_000_000;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws IOException, ServletException {
         long start = System.nanoTime();
         String id = UUID.randomUUID().toString();
-        MDC.put(REQUEST_ID, id);
-        response.setHeader(REQUEST_ID_HEADER, id);
+        MDC.put(RequestTrace.KEY, id);
+        response.setHeader(RequestTrace.HEADER, id);
         try {
             chain.doFilter(request, response);
         } finally {
-            log.info("requestId={} method={} status={} durationMs={}", id, request.getMethod(),
-                response.getStatus(), (System.nanoTime() - start) / 1_000_000);
-            MDC.remove(REQUEST_ID);
+            // The path is left out because it is chosen by the client and may carry personal data.
+            log.info("method={} status={} durationMs={}", request.getMethod(), response.getStatus(),
+                (System.nanoTime() - start) / NANOS_PER_MILLI);
+            MDC.remove(RequestTrace.KEY);
         }
     }
 }
