@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { SkeletonModule } from 'primeng/skeleton';
-import { formatNumber } from '@shared/format';
+import { formatNumber } from '@shared/formatting/format';
 
 export interface Metric {
   label: string;

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TagModule } from 'primeng/tag';
-import { Status } from '@shared/labels';
+import { Status } from '@shared/formatting/labels';
 
 /** State with text, icon and colour, so colour is never the only signal. */
 @Component({

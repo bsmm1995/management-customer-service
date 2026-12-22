@@ -3,9 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideApi } from '@core/http/provide-api';
 import { provideRouter } from '@angular/router';
-import { ForgotPasswordPage } from './forgot-password.page';
-import { RegistrationPage } from './registration.page';
-import { ResetPasswordPage } from './reset-password.page';
+import { ForgotPasswordPage } from './pages/forgot-password.page';
+import { RegistrationPage } from './pages/registration.page';
+import { ResetPasswordPage } from './pages/reset-password.page';
 
 const person = { firstName: 'María José', lastName: 'Díaz', identification: '0912345678' };
 const contact = {

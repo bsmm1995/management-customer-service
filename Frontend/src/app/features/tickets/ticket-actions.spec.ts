@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideApi } from '@core/http/provide-api';
 import { Ticket } from '@api/model/ticket';
-import { Option } from '@shared/labels';
-import { fieldsOf } from '@shared/records/record-action';
+import { Option } from '@shared/formatting/labels';
+import { fieldsOf } from '@shared/records/models/record-action';
 import { TicketActions } from './ticket-actions';
 
 const ticket: Ticket = {

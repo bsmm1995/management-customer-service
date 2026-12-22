@@ -16,8 +16,8 @@ import { TicketType } from '@api/model/ticketType';
 import { Field } from '@shared/forms/field';
 import { amountField } from '@shared/forms/fields';
 import { Lookups } from '@shared/forms/lookups';
-import { optionsOf, ticketTypeLabels } from '@shared/labels';
-import { RecordAction, recordAction } from '@shared/records/record-action';
+import { optionsOf, ticketTypeLabels } from '@shared/formatting/labels';
+import { RecordAction, recordAction } from '@shared/records/models/record-action';
 
 /** Values of the form, which leaves out the ticket and the customer already known. */
 type OnContract<T> = Omit<T, 'ticketId'> & { contractId: number };

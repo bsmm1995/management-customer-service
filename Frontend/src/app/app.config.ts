@@ -3,7 +3,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { provideApi } from '@core/http/provide-api';
 import { providePrimeNG } from 'primeng/config';
-import { PageTitleStrategy } from '@core/page-title.strategy';
+import { PageTitleStrategy } from '@core/navigation/page-title.strategy';
 import { sessionInterceptor } from '@core/session/session.interceptor';
 import { theme } from '@core/theme/theme';
 import { spanish } from '@core/theme/translation';

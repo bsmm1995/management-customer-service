@@ -1,6 +1,6 @@
 import { FormControl, FormRecord, ValidatorFn, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { Option } from '@shared/labels';
+import { Option } from '@shared/formatting/labels';
 
 export type FormValue = Record<string, string | number | null>;
 export type FieldKind = 'text' | 'choice' | 'lookup' | 'money' | 'number' | 'date' | 'password';

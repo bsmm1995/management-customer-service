@@ -6,10 +6,10 @@ import { DrawerModule } from 'primeng/drawer';
 import { MessageModule } from 'primeng/message';
 import { finalize } from 'rxjs';
 import { ApiFailure, describeFailure } from '@core/http/api-failure';
-import { homeSection, paths, sections } from '@core/navigation';
+import { homeSection, paths, sections } from '@core/navigation/navigation';
 import { SessionService } from '@core/session/session.service';
 import { SessionStore } from '@core/session/session.store';
-import { roleLabels } from '@shared/labels';
+import { roleLabels } from '@shared/formatting/labels';
 import { Brand } from '@shared/ui/brand';
 
 @Component({

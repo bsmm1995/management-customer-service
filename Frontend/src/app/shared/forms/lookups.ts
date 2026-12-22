@@ -6,8 +6,8 @@ import { PaymentMethodsService } from '@api/api/paymentMethods.service';
 import { ServicePlansService } from '@api/api/servicePlans.service';
 import { UsersService } from '@api/api/users.service';
 import { map, Observable, of } from 'rxjs';
-import { formatMoney } from '@shared/format';
-import { contractStatuses, Option } from '@shared/labels';
+import { formatMoney } from '@shared/formatting/format';
+import { contractStatuses, Option } from '@shared/formatting/labels';
 import { Field, FormValue } from './field';
 
 const LIMIT = 100;
