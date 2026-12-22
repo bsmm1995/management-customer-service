@@ -2,7 +2,6 @@
 
 A Spring MVC backend and Angular console for an Ecuadorian internet provider. A manager assigns staff and tickets to registers. A cashier opens an exclusive session, starts a ticket and completes it by recording the corresponding business operation. Customer registration issues the first subscription ticket in the same database transaction.
 
-- [Verification results and known limits](docs/adr/HANDOFF.md)
 - [Requirements and acceptance checklist](docs/requirements.md)
 - [Architecture decisions](docs/adr/README.md)
 - [OpenAPI contract](docs/openapi.yaml) and [Postman collection](postman/customer-service.postman_collection.json)
@@ -125,3 +124,10 @@ npm.cmd run check
 The default tests run without a database, listener or Docker. PIT targets domain rules. JaCoCo excludes the classes that OpenAPI and MapStruct generate. Regenerate the Angular client after changing the contract with `.\gradlew.bat :Backend:angularClient`. Java interfaces are generated during compilation.
 
 For the optional PostgreSQL suite, provide a separate local database in `TEST_DB_URL` (for example `jdbc:postgresql://127.0.0.1:5432/customer_service_test`), `TEST_DB_USER` and `TEST_DB_PASSWORD`. Run `.\gradlew.bat :Backend:integrationTest` against an already running test instance. This applies the changesets, increments the numbering sequence and leaves synthetic records in that database. Run `jacocoTestReport` afterwards to include it in the coverage report. It never starts PostgreSQL or containers.
+
+## Known limits
+
+- Rate limits count in the memory of one instance. Use a shared store before adding replicas.
+- Query plans have not been measured with representative volumes. Use the [plan probes](docs/database/plans.sql) before changing indexes.
+- CSV rows are committed one by one, so an import can succeed partially.
+- Usernames and email addresses stay reserved after an account is retired, to keep the audit trail unambiguous.

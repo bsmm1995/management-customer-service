@@ -1,7 +1,5 @@
 # Architecture decisions
 
-**[Verification results, known limits and change map](HANDOFF.md)**
-
 Each record documents a design choice for the technical exercise. Acceptance records the design decision. Functional coverage is verified separately.
 
 | ADR | Decision | Primary reason |

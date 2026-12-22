@@ -43,4 +43,4 @@ CSV files must keep these column names and order. Preserve leading zeros in phon
 - Staff: `username,email,role,password`
 - Customers: `firstName,lastName,identification,email,phone,address,addressReference`
 
-The [PostgreSQL tests](../Backend/src/test/java/com/managementcustomerservice/integration/PostgresIntegrationTest.java) exercise numbering and audit history. The [workflow tests](../Backend/src/test/java/com/managementcustomerservice/integration/CustomerServiceFlowIntegrationTest.java) run the complete journey by role over HTTP and compare every response with the contract. Results and limits are recorded in the [verification summary](adr/HANDOFF.md).
+The [PostgreSQL tests](../Backend/src/test/java/com/managementcustomerservice/integration/PostgresIntegrationTest.java) exercise numbering and audit history. The [workflow tests](../Backend/src/test/java/com/managementcustomerservice/integration/CustomerServiceFlowIntegrationTest.java) run the complete journey by role over HTTP and compare every response with the contract. The [README](../README.md) lists the known limits.

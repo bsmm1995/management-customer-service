@@ -19,4 +19,4 @@ The [database suite](../../Backend/src/test/java/com/managementcustomerservice/i
 
 ## Consequences
 
-Keep deployment and runtime acceptance separate from compilation. Record actual results in the [verification summary](HANDOFF.md). Mock tests are not evidence of SMTP delivery, Postman execution, real concurrency or Docker connectivity. The workflow in this checkout is manually dispatched.
+Keep deployment and runtime acceptance separate from compilation. Mock tests are not evidence of SMTP delivery, Postman execution, real concurrency or Docker connectivity. The workflow in this checkout is manually dispatched.
