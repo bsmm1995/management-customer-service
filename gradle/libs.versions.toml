@@ -1,0 +1,27 @@
+# Only the versions that the Spring Boot BOM does not manage.
+[versions]
+java = "25"
+angular = "22.3.4"
+archunit = "1.5.1"
+bucket4j = "8.23.0"
+lombok-mapstruct-binding = "0.2.0"
+mapstruct = "1.6.3"
+openapi-generator = "7.28.0"
+pitest = "1.31.1"
+pitest-junit5 = "1.2.3"
+spring-boot = "4.2.1"
+swagger-ui = "5.36.0"
+
+[libraries]
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+bucket4j-core = { module = "com.bucket4j:bucket4j_jdk17-core", version.ref = "bucket4j" }
+lombok-mapstruct-binding = { module = "org.projectlombok:lombok-mapstruct-binding", version.ref = "lombok-mapstruct-binding" }
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
+pitest-command-line = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
+pitest-junit5-plugin = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5" }
+swagger-ui = { module = "org.webjars:swagger-ui", version.ref = "swagger-ui" }
+
+[plugins]
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapi-generator" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

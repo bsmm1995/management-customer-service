@@ -1,12 +1,14 @@
 plugins {
   base
-  id("org.springframework.boot") version "4.2.1" apply false
+  alias(libs.plugins.spring.boot) apply false
 }
+
+val javaVersion = libs.versions.java.map(JavaLanguageVersion::of)
 
 subprojects {
   pluginManager.withPlugin("java") {
     extensions.configure<JavaPluginExtension> {
-      toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+      toolchain.languageVersion.set(javaVersion)
     }
     tasks.withType<Test>().configureEach { useJUnitPlatform() }
     tasks.withType<JavaCompile>().configureEach {
