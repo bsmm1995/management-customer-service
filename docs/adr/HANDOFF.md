@@ -6,9 +6,9 @@ Start with the [decision index](README.md), the [acceptance checklist](../requir
 
 | Check | Result | Evidence on a local rebuild |
 | --- | --- | --- |
-| Gradle check | 238 tests passed, including every OpenAPI example and the architecture rules | Backend/build/reports/tests/test/index.html |
+| Gradle check | 239 tests passed, including every OpenAPI example and the architecture rules | Backend/build/reports/tests/test/index.html |
 | PostgreSQL suite | 11 tests passed: changesets, concurrent numbering, audit and the journey by role compared with the contract | Backend/build/reports/tests/integrationTest/index.html |
-| JaCoCo, both suites, without generated classes | 991/1058 lines (93.7%), 228/257 branches (88.7%) | Backend/build/reports/jacoco/test/html/index.html |
+| JaCoCo, both suites, without generated classes | 993/1061 lines (93.6%), 229/257 branches (89.1%) | Backend/build/reports/jacoco/test/html/index.html |
 | PIT domain scope | 127/128 mutations killed | Backend/build/reports/pit/index.html |
 | Angular | 31 tests passed and the production build passed within budget | Frontend/dist/web/browser |
 | Compose | Images built, changesets applied to an empty database, every service available | `docker compose ps` |

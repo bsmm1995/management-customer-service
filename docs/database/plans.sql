@@ -10,9 +10,9 @@ WHERE deleted_at IS NULL AND (first_name || ' ' || last_name) ILIKE '%rivera%' E
 
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT id, code, status FROM tickets
-WHERE deleted_at IS NULL AND cashier_id = 42
+WHERE deleted_at IS NULL AND cashier_id = (SELECT id FROM staff WHERE role = 'CASHIER' ORDER BY id LIMIT 1)
 ORDER BY id DESC LIMIT 10;
 
 EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, amount FROM payments WHERE contract_id = 42 AND deleted_at IS NULL
+SELECT id, amount FROM payments WHERE contract_id = (SELECT id FROM contracts ORDER BY id LIMIT 1) AND deleted_at IS NULL
 ORDER BY id DESC LIMIT 10;
