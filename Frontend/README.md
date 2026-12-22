@@ -2,7 +2,7 @@
 
 Run npm commands from the repository root. [Setup and verification](../README.md) includes the API and SMTP configuration.
 
-The token lives in memory, so reloading the browser asks for a new login.
+The token lives in memory. After a reload, an `HttpOnly` cookie restores the session until it expires, 30 minutes after signing in. Tabs of the same browser share that cookie, so use a private window to sign in with a second account.
 PrimeNG 22 requires a PrimeUI license key. Set `PRIMEUI_LICENSE` when building the image. Without it the application works and PrimeNG displays a notice.
 The menu comes from the API according to the role.
 

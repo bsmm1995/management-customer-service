@@ -15,7 +15,7 @@ Cada área guarda sus pantallas con ruta en `pages` y las partes que usan en `co
 
 Los servicios y modelos vienen del cliente generado. Los componentes son independientes, usan signals y `OnPush`, y mantienen las solicitudes fuera de las plantillas. Los guards y los menús guían la navegación. La API decide los permisos.
 
-El código, las direcciones, los mensajes de la API y las guías de uso están en inglés. Las decisiones y el texto visible están en español. Los mensajes de error salen del `code` estable de cada problema. El token vive en memoria, así que recargar el navegador cierra la sesión.
+El código, las direcciones, los mensajes de la API y las guías de uso están en inglés. Las decisiones y el texto visible están en español. Los mensajes de error salen del `code` estable de cada problema. El token vive en memoria, y al recargar la página el guard lo recupera con la cookie que describe el [ADR 004](004-authentication.md#recargar-la-página-sin-perder-la-sesión).
 
 ## Formularios
 

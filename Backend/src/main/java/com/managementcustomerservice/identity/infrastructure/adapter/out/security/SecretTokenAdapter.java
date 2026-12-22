@@ -1,6 +1,6 @@
 package com.managementcustomerservice.identity.infrastructure.adapter.out.security;
 
-import com.managementcustomerservice.identity.application.port.out.ResetTokenPort;
+import com.managementcustomerservice.identity.application.port.out.SecretTokenPort;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -10,7 +10,7 @@ import java.security.SecureRandom;
 import java.util.HexFormat;
 
 @Component
-class SecureResetTokenAdapter implements ResetTokenPort {
+class SecretTokenAdapter implements SecretTokenPort {
     private static final int TOKEN_BYTES = 32;
     private static final String DIGEST = "SHA-256";
     private final SecureRandom random = new SecureRandom();

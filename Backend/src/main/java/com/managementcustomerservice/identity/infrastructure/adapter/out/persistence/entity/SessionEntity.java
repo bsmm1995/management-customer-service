@@ -20,5 +20,6 @@ public class SessionEntity {
     @Id
     private UUID id;
     private UUID userId;
+    private String secretDigest;
     private Instant expiresAt;
 }

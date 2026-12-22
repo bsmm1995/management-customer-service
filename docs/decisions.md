@@ -59,7 +59,7 @@ La tabla `device` pasó a ser el texto `equipment` de cada plan, porque el ejerc
 - **Inyección de scripts:** Angular escapa los textos, y la política de seguridad de contenido de nginx solo permite scripts del mismo origen.
 - **Permisos:** la API comprueba el rol en cada operación restringida. Un cliente solo ve sus propios turnos.
 - **Entradas y salidas:** el contrato valida los campos y rechaza los desconocidos. MapStruct hace fallar la compilación si un campo de destino queda sin asignar.
-- **Contraseñas y sesiones:** las contraseñas se guardan con PBKDF2, y las sesiones vencen a los 30 minutos y se pueden revocar.
+- **Contraseñas y sesiones:** las contraseñas se guardan con PBKDF2, y las sesiones vencen a los 30 minutos y se pueden revocar. El JWT vive en memoria y una cookie `HttpOnly` recupera la sesión al recargar la página. El [ADR 004](adr/004-authentication.md#recargar-la-página-sin-perder-la-sesión) explica por qué.
 
 ### OAuth 2.0
 
@@ -74,7 +74,7 @@ Son riesgos conocidos y aceptados dentro del [alcance](#alcance-de-la-entrega). 
 | Simplificación | Por qué se acepta aquí | Antes de un despliegue real |
 | --- | --- | --- |
 | La aplicación usa el usuario que crea la imagen de PostgreSQL, que es superusuario | La base solo contiene datos de ejemplo y Compose no publica su puerto. Un solo usuario mantiene simple el arranque. | Un rol para las migraciones y otro para la aplicación, sin privilegios de superusuario. |
-| No hay HTTPS | El tráfico no sale del computador, y un certificado local obligaría al revisor a aceptarlo. | TLS en el proxy de entrada y la cabecera HSTS. |
+| No hay HTTPS | El tráfico no sale del computador, y un certificado local obligaría al revisor a aceptarlo. | TLS en el proxy de entrada, la cabecera HSTS y `PUBLIC_URL` con `https`, que marca la cookie de sesión como `Secure`. |
 | El correo se envía sin autenticación ni TLS | Mailpit captura los mensajes y no los entrega a nadie. | Un servidor SMTP con credenciales y STARTTLS obligatorio. |
 | `.env.example` trae credenciales que funcionan | Permiten revisar la aplicación sin configurarla. El archivo advierte que son públicas. | Secretos propios de cada ambiente, guardados en un gestor de secretos. |
 | El backend y el frontend se ejecutan sin root, pero Compose no limita sus capacidades, su memoria ni la escritura en disco | No comparten el equipo con otras cargas de producción. | Sistema de archivos de solo lectura, sin capacidades y con límites de recursos. |

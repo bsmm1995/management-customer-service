@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import com.managementcustomerservice.ManagementCustomerServiceApplication;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -345,6 +346,26 @@ class CustomerServiceFlowIntegrationTest {
         rejected(cashier, "GET", "/profile", 401, "UNAUTHORIZED", null);
         rejected(null, "POST", "/auth/reset", 400, "INVALID_RESET_TOKEN", body);
         call(null, "POST", "/auth/login", 200, Map.of("username", cashier, "password", "Changed1234"));
+    }
+
+    @Test
+    void reloadingThePageKeepsTheSessionUntilItIsRevoked() throws Exception {
+        String cashier = staff("CASHIER", "reloads");
+        var credentials = json.writeValueAsBytes(Map.of("username", cashier, "password", PASSWORD));
+        var cookie = mvc.perform(request(HttpMethod.POST, "/api/v1/auth/login").contentType("application/json")
+            .content(credentials)).andReturn().getResponse().getCookie("session");
+        for (int reload = 0; reload < 2; reload++) {
+            var restored = restore(cookie);
+            assertThat(restored.getStatus()).isEqualTo(200);
+            tokens.put(cashier, json.readTree(restored.getContentAsByteArray()).at("/data/token").asString());
+            assertThat(call(cashier, "GET", "/profile", 200, null).get("username").asString()).isEqualTo(cashier);
+        }
+        change(cashier, "POST", "/auth/logout", null);
+        assertThat(restore(cookie).getStatus()).isEqualTo(401);
+    }
+
+    private MockHttpServletResponse restore(Cookie cookie) throws Exception {
+        return mvc.perform(request(HttpMethod.POST, "/api/v1/auth/refresh").cookie(cookie)).andReturn().getResponse();
     }
 
     @Test

@@ -83,7 +83,7 @@ Compose reads these variables from `.env`. [.env.example](.env.example) lists al
 | ADMIN_EMAIL | Yes | Administrator recovery address |
 | ADMIN_PASSWORD | Yes | 12–30 characters including an uppercase letter and a digit |
 | JWT_KEY | Yes | Base64 of at least 32 random bytes. Use a separate secret per installation. |
-| PUBLIC_URL | No | URL used in password reset emails. Defaults to the web proxy in Compose and to the Angular development server outside it. |
+| PUBLIC_URL | No | URL used in password reset emails. With `https`, the session cookie is sent only over encrypted connections. Defaults to the web proxy in Compose and to the Angular development server outside it. |
 | SMTP_HOST, SMTP_PORT | No | Mail server. Defaults to Mailpit in Compose and to `localhost` and `1025` outside it. |
 | MAIL_FROM | No | Sender of the password reset emails, `support@example.org` by default |
 | PRIMEUI_LICENSE | No | PrimeUI key, applied when the web image is built. PrimeNG 22 shows a license notice without one. |
@@ -125,11 +125,11 @@ To export metrics and traces through OpenTelemetry, set `OTEL_EXPORT_ENABLED=tru
 ## Walkthrough
 
 1. Sign in as `operator1`. Create one manager and one cashier. Review the plans, payment methods and registers. Staff proposed by a manager require administrator approval.
-2. Register a customer from the login page. The first ticket requests a subscription. Each account uses its own browser session.
+2. Register a customer from the login page. The first ticket requests a subscription. Use a private window or another browser profile for each account, because the tabs of one browser share the session.
 3. As manager, assign the cashier to a register. Assign the waiting ticket to that register and cashier.
 4. As cashier, open the register and start the ticket. Choose the plan, the payment method and a future end date, then confirm the summary to complete the subscription.
 5. Request another ticket for a payment, plan replacement, method change or cancellation. A replacement preserves the original end date. Finish work before closing the register.
-6. After reloading the browser, sign in again and use Retomar caja to recover the register left open by the earlier session.
+6. Reload the page: the session and the open register stay. If you sign in again from another browser, use Retomar caja to recover the register left open by the earlier session.
 
 Business dates use America/Guayaquil and API timestamps are UTC.
 

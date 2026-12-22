@@ -12,16 +12,20 @@ import static org.mockito.Mockito.when;
 
 import com.managementcustomerservice.identity.application.port.out.AccountRepositoryPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordHasherPort;
+import com.managementcustomerservice.identity.application.port.out.SecretTokenPort;
 import com.managementcustomerservice.identity.application.port.out.SessionRepositoryPort;
 import com.managementcustomerservice.identity.application.port.out.TokenIssuerPort;
 import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.identity.domain.model.AccountStatus;
+import com.managementcustomerservice.identity.domain.model.Session;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
+import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.model.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -44,12 +48,14 @@ class AuthenticationServiceTest {
     @Mock
     private TokenIssuerPort tokens;
     @Mock
+    private SecretTokenPort secrets;
+    @Mock
     private CurrentUserPort currentUser;
     private AuthenticationService service;
 
     @BeforeEach
     void createService() {
-        service = new AuthenticationService(accounts, sessions, passwords, tokens, currentUser, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new AuthenticationService(accounts, sessions, passwords, tokens, secrets, currentUser, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private static Account account(AccountStatus status) {
@@ -61,8 +67,50 @@ class AuthenticationServiceTest {
         when(accounts.findByUsernameForUpdate("cashier01")).thenReturn(Optional.of(account(AccountStatus.ACTIVE)));
         when(passwords.matches("secret", "hash")).thenReturn(true);
         when(tokens.issue(eq(ACCOUNT_ID), eq(Role.CASHIER), any(), eq(NOW), eq(NOW.plusSeconds(1800)))).thenReturn("token");
-        assertThat(service.login("cashier01", "secret").token()).isEqualTo("token");
-        verify(sessions).open(any(), eq(ACCOUNT_ID), eq(NOW.plusSeconds(1800)));
+        when(secrets.generate()).thenReturn("restore");
+        when(secrets.digest("restore")).thenReturn("digest");
+        var opened = service.login("cashier01", "secret");
+        assertThat(opened.token().token()).isEqualTo("token");
+        assertThat(opened.secret()).isEqualTo("restore");
+        assertThat(opened.toString()).doesNotContain("restore", "token");
+        var session = ArgumentCaptor.forClass(Session.class);
+        verify(sessions).open(session.capture());
+        assertThat(session.getValue()).extracting(Session::accountId, Session::secretDigest, Session::expiresAt)
+            .containsExactly(ACCOUNT_ID, "digest", NOW.plusSeconds(1800));
+    }
+
+    @Test
+    void restoringKeepsTheSessionAndItsExpiry() {
+        var session = storedSession(NOW.plusSeconds(60));
+        when(accounts.findForUpdate(ACCOUNT_ID)).thenReturn(Optional.of(account(AccountStatus.ACTIVE)));
+        when(tokens.issue(ACCOUNT_ID, Role.CASHIER, session.id(), NOW, NOW.plusSeconds(60))).thenReturn("token");
+        assertThat(service.restore("restore").token()).isEqualTo("token");
+        verify(sessions, never()).open(any());
+    }
+
+    @Test
+    void expiredAndUnknownSessionsAreNotRestored() {
+        storedSession(NOW);
+        when(secrets.digest("unknown")).thenReturn("other");
+        when(sessions.findBySecretDigest("other")).thenReturn(Optional.empty());
+        assertRejected(CommonError.UNAUTHORIZED, () -> service.restore("restore"));
+        assertRejected(CommonError.UNAUTHORIZED, () -> service.restore("unknown"));
+        verifyNoInteractions(accounts, tokens);
+    }
+
+    @Test
+    void blockedAccountsDoNotRestoreTheirSession() {
+        storedSession(NOW.plusSeconds(60));
+        when(accounts.findForUpdate(ACCOUNT_ID)).thenReturn(Optional.of(account(AccountStatus.BLOCKED)));
+        assertRejected(CommonError.UNAUTHORIZED, () -> service.restore("restore"));
+        verifyNoInteractions(tokens);
+    }
+
+    private Session storedSession(Instant expiresAt) {
+        var session = new Session(UUID.randomUUID(), ACCOUNT_ID, "digest", expiresAt);
+        when(secrets.digest("restore")).thenReturn("digest");
+        when(sessions.findBySecretDigest("digest")).thenReturn(Optional.of(session));
+        return session;
     }
 
     @Test

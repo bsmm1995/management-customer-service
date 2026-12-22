@@ -1,6 +1,6 @@
 package com.managementcustomerservice.identity.application.port.out;
 
-public interface ResetTokenPort {
+public interface SecretTokenPort {
     String generate();
 
     String digest(String token);

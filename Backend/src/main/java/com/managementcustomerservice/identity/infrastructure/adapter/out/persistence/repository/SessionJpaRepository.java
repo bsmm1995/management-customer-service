@@ -19,6 +19,8 @@ public interface SessionJpaRepository extends JpaRepository<SessionEntity, UUID>
         """)
     boolean isActive(UUID id, UUID accountId, Role role, AccountStatus status, Instant now);
 
+    Optional<SessionEntity> findBySecretDigest(String secretDigest);
+
     Optional<SessionEntity> findByIdAndExpiresAtAfter(UUID id, Instant now);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)

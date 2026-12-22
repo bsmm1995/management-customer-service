@@ -20,6 +20,7 @@ Cada módulo tiene las mismas tres capas.
 | `application/service` | Casos de uso privados del paquete | Dominio y puertos |
 | `application/dto/command`, `application/dto/query`, `application/dto/view` | Entrada de una operación, criterios de una lectura y modelos de lectura | Dominio |
 | `infrastructure/adapter/in/rest/controller` | Controladores que implementan las interfaces generadas de OpenAPI | Puertos de entrada |
+| `infrastructure/adapter/in/rest/cookie` | La cookie que recupera la sesión, solo en `identity` | Vistas |
 | `infrastructure/adapter/in/rest/mapper` | Mappers de MapStruct entre el contrato y la aplicación | Comandos, vistas y dominio |
 | `infrastructure/adapter/out/persistence/adapter` | Implementaciones en JPA y SQL de los puertos de salida | Puertos de salida |
 | `infrastructure/adapter/out/persistence/entity` | Entidades JPA | Valores del dominio |

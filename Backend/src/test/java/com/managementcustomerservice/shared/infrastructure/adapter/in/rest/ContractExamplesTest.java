@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import com.managementcustomerservice.billing.application.port.in.ContractUseCase;
@@ -15,6 +16,7 @@ import com.managementcustomerservice.customer.application.port.in.CustomerManage
 import com.managementcustomerservice.customer.application.port.in.CustomerRegistrationUseCase;
 import com.managementcustomerservice.customer.domain.model.CustomerStatus;
 import com.managementcustomerservice.identity.application.dto.view.IssuedToken;
+import com.managementcustomerservice.identity.application.dto.view.OpenedSession;
 import com.managementcustomerservice.identity.application.dto.view.ProfileView;
 import com.managementcustomerservice.identity.application.port.in.AuthenticationUseCase;
 import com.managementcustomerservice.identity.application.port.in.PasswordRecoveryUseCase;
@@ -27,7 +29,9 @@ import com.managementcustomerservice.reporting.application.port.in.DashboardUseC
 import com.managementcustomerservice.shared.application.dto.PageResult;
 import com.managementcustomerservice.shared.domain.model.Role;
 import com.managementcustomerservice.shared.infrastructure.config.PublicEndpoints;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -43,6 +47,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -87,7 +92,8 @@ class ContractExamplesTest {
 
     @BeforeEach
     void stubUseCases() {
-        when(authentication.login(any(), any())).thenReturn(new IssuedToken("token"));
+        when(authentication.login(any(), any())).thenReturn(new OpenedSession(new IssuedToken("token"), "secret", Duration.ofMinutes(30)));
+        when(authentication.restore("secret")).thenReturn(new IssuedToken("token"));
         when(staff.list(any())).thenReturn(empty());
         when(staff.listCashiers(any())).thenReturn(empty());
         when(profiles.current()).thenReturn(new ProfileView(ID, "operator1", "a@example.org", Role.ADMIN, 0, 0, 0, 0, 0));
@@ -139,15 +145,31 @@ class ContractExamplesTest {
     @MethodSource("operations")
     void onlyPublicOperationsAcceptAnonymousRequests(Example example) throws Exception {
         var response = mvc.perform(requestOf(example)).andReturn().getResponse();
-        if (PublicEndpoints.OPERATIONS.contains(example.path()) && "post".equals(example.method())) {
+        if ((PublicEndpoints.OPERATIONS.contains(example.path()) || PublicEndpoints.SESSION.equals(example.path())) && "post".equals(example.method())) {
             assertThat(response.getStatus()).isLessThan(300);
-            assertThat(example.operation().path("security").isArray()).as("documented as public").isTrue();
+            assertThat(example.operation().path("security").isArray()).as("documents its own security").isTrue();
         } else {
             assertThat(response.getStatus()).isEqualTo(401);
             assertThat(response.getHeader("WWW-Authenticate")).isEqualTo("Bearer");
             assertThat(response.getContentType()).startsWith("application/json");
             assertThat(json.readTree(response.getContentAsByteArray()).propertyNames()).containsExactlyInAnyOrder("meta", "error");
         }
+    }
+
+    @Test
+    void sessionSecretTravelsOnlyInAProtectedCookie() throws Exception {
+        var login = mvc.perform(post("/api/v1/auth/login").contentType("application/json")
+            .content("{\"username\":\"operator1\",\"password\":\"Sample123\"}")).andReturn().getResponse();
+        assertThat(login.getContentAsString()).doesNotContain("secret");
+        assertThat(login.getHeader("Set-Cookie")).contains("session=secret", "HttpOnly", "SameSite=Strict",
+            "Path=/api/v1/auth/refresh", "Max-Age=1800");
+        var logout = mvc.perform(post("/api/v1/auth/logout").with(jwt())).andReturn().getResponse();
+        assertThat(logout.getHeader("Set-Cookie")).contains("session=;", "Max-Age=0", "Path=/api/v1/auth/refresh");
+    }
+
+    @Test
+    void sessionIsNotRestoredWithoutItsCookie() throws Exception {
+        assertThat(mvc.perform(post("/api/v1/auth/refresh").with(jwt())).andReturn().getResponse().getStatus()).isEqualTo(401);
     }
 
     private MockHttpServletRequestBuilder requestOf(Example example) {
@@ -157,6 +179,7 @@ class ContractExamplesTest {
         operation.path("parameters").valueStream()
             .filter(parameter -> parameter.path("required").asBoolean(false) && "query".equals(parameter.path("in").asString("")))
             .forEach(parameter -> builder.queryParam(parameter.get("name").asString(), parameter.get("example").asString()));
+        if (operation.path("security").path(0).has("sessionCookie")) builder.cookie(new Cookie("session", "secret"));
         var body = operation.at("/requestBody/content/application~1json/example");
         return body.isMissingNode() ? builder : builder.contentType("application/json").content(json.writeValueAsBytes(body));
     }

@@ -52,13 +52,35 @@ describe('session', () => {
     session.profile.set(admin);
   }
 
+  /** The router reaches the guard after loading the layout, so the request is not immediate. */
+  const request = (address: string) => vi.waitFor(() => http.expectOne((r) => r.url === address));
+
   it.each(['/', '/payments', '/unknown'])(
     'sends people without a session from %s to the login page',
     async (address) => {
-      await harness.navigateByUrl(address);
+      const navigation = harness.navigateByUrl(address);
+      (await request('/api/v1/auth/refresh')).flush(
+        {},
+        { status: 401, statusText: 'Unauthorized' },
+      );
+      await navigation;
       expect(url()).toBe('/login');
+      expect(session.token()).toBe('');
     },
   );
+
+  it('stays on the same section after a reload', async () => {
+    const navigation = harness.navigateByUrl('/cashiers');
+    (await request('/api/v1/auth/refresh')).flush({ data: { token: TOKEN } });
+    http.expectOne('/api/v1/profile').flush({ data: admin });
+    http.expectOne((r) => r.url === '/api/v1/menu').flush({ data: [{ path: 'cashiers' }] });
+    await navigation;
+    expect(url()).toBe('/cashiers');
+    (await request('/api/v1/cashiers')).flush({
+      data: [],
+      meta: { pagination: { totalElements: 0 } },
+    });
+  });
 
   it('loads the profile and the menu with the new token', () => {
     TestBed.inject(SessionService)

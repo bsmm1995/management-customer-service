@@ -644,6 +644,26 @@
           ]
         },
         {
+          "name": "refresh",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh",
+            "header": [],
+            "description": "Issue another token for the session of the last sign-in. Postman sends the session cookie by itself.\n\n**Any signed-in role.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "forgot",
           "request": {
             "method": "POST",

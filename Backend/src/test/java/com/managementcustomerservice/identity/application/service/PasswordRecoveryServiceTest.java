@@ -10,7 +10,7 @@ import com.managementcustomerservice.identity.application.port.out.AccountReposi
 import com.managementcustomerservice.identity.application.port.out.PasswordHasherPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordResetNotifierPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordResetRepositoryPort;
-import com.managementcustomerservice.identity.application.port.out.ResetTokenPort;
+import com.managementcustomerservice.identity.application.port.out.SecretTokenPort;
 import com.managementcustomerservice.identity.application.port.out.SessionRepositoryPort;
 import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.identity.domain.model.Account;
@@ -41,7 +41,7 @@ class PasswordRecoveryServiceTest {
     @Mock
     private SessionRepositoryPort sessions;
     @Mock
-    private ResetTokenPort tokens;
+    private SecretTokenPort tokens;
     @Mock
     private PasswordHasherPort passwords;
     @Mock

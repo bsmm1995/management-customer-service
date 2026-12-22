@@ -45,6 +45,7 @@ class SecurityConfig {
             .authorizeHttpRequests(routes -> routes
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, PublicEndpoints.OPERATIONS.toArray(String[]::new)).permitAll()
+                .requestMatchers(HttpMethod.POST, PublicEndpoints.SESSION).permitAll()
                 .requestMatchers(HttpMethod.GET, PublicEndpoints.DOCUMENTATION.toArray(String[]::new)).permitAll()
                 .requestMatchers(API).authenticated()
                 .anyRequest().denyAll())

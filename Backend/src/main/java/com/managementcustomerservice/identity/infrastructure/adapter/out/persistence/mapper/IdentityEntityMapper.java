@@ -5,7 +5,9 @@ import com.managementcustomerservice.identity.application.dto.view.UserView;
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.identity.domain.model.LoginAttempts;
 import com.managementcustomerservice.identity.domain.model.PasswordReset;
+import com.managementcustomerservice.identity.domain.model.Session;
 import com.managementcustomerservice.identity.infrastructure.adapter.out.persistence.entity.PasswordResetEntity;
+import com.managementcustomerservice.identity.infrastructure.adapter.out.persistence.entity.SessionEntity;
 import com.managementcustomerservice.identity.infrastructure.adapter.out.persistence.entity.StaffEntity;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
@@ -38,4 +40,10 @@ public interface IdentityEntityMapper {
 
     @Mapping(target = "userId", source = "accountId")
     PasswordResetEntity toEntity(PasswordReset reset);
+
+    @Mapping(target = "accountId", source = "userId")
+    Session toDomain(SessionEntity entity);
+
+    @Mapping(target = "userId", source = "accountId")
+    SessionEntity toEntity(Session session);
 }

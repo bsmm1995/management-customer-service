@@ -5,7 +5,7 @@ import com.managementcustomerservice.identity.application.port.out.AccountReposi
 import com.managementcustomerservice.identity.application.port.out.PasswordHasherPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordResetNotifierPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordResetRepositoryPort;
-import com.managementcustomerservice.identity.application.port.out.ResetTokenPort;
+import com.managementcustomerservice.identity.application.port.out.SecretTokenPort;
 import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.identity.domain.model.PasswordReset;
@@ -24,7 +24,7 @@ class PasswordRecoveryService implements PasswordRecoveryUseCase {
     private final AccountRepositoryPort accounts;
     private final PasswordResetRepositoryPort resets;
     private final AccessRevoker access;
-    private final ResetTokenPort tokens;
+    private final SecretTokenPort tokens;
     private final PasswordHasherPort passwords;
     private final PasswordResetNotifierPort notifier;
     private final Clock clock;

@@ -1,7 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { Profile } from '@api/model/profile';
 
-/** The token stays in memory, so closing or reloading the page ends the session on this device. */
+/** The token stays in memory, out of the storage that scripts can read. SessionService recovers it after a reload. */
 @Injectable({ providedIn: 'root' })
 export class SessionStore {
   private readonly bearer = signal('');

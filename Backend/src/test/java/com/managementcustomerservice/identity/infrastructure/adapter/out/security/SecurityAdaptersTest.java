@@ -30,8 +30,8 @@ class SecurityAdaptersTest {
     }
 
     @Test
-    void resetTokensAreRandomAndOnlyTheirDigestIsStable() {
-        var tokens = new SecureResetTokenAdapter();
+    void secretTokensAreRandomAndOnlyTheirDigestIsStable() {
+        var tokens = new SecretTokenAdapter();
         String token = tokens.generate();
         assertThat(token).matches("[0-9a-f]{64}").isNotEqualTo(tokens.generate());
         assertThat(tokens.digest(token)).isEqualTo(tokens.digest(token)).isNotEqualTo(token);
