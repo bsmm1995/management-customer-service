@@ -31,7 +31,7 @@ The second command creates one account for each role and a sample day through th
 | http://localhost:8080/api/v1 | API through the web proxy |
 | http://localhost:8081 | API and Actuator without the proxy |
 | http://localhost:8081/actuator/health | Health with liveness and readiness probes |
-| http://localhost:3001 | Grafana with metrics and traces |
+| http://localhost:8081/actuator/metrics | Metrics, also in Prometheus format at `/actuator/prometheus` |
 | http://localhost:8025 | Mailpit, which receives the password reset messages |
 
 Every port is published on the loopback address only. Use synthetic data.
@@ -67,7 +67,7 @@ Read secrets from the process environment. Compose can also load an untracked ro
 | SMTP_HOST, SMTP_PORT | Local mail catcher, defaults to localhost and 1025 |
 | PRIMEUI_LICENSE | Optional PrimeUI key, applied when the web image is built. PrimeNG 22 shows a license notice without one. |
 | ADMIN_USERNAME | Initial administrator, `operator1` by default |
-| OTEL_EXPORT_ENABLED, OTEL_ENDPOINT | OTLP export of metrics and traces. Off by default, on in Compose. |
+| OTEL_EXPORT_ENABLED, OTEL_ENDPOINT | OTLP export of metrics and traces. Off by default. Point the endpoint at the corporate collector. |
 | TRACE_SAMPLING | Fraction of requests traced, 1.0 by default |
 | PUBLIC_URL | URL used in password reset emails. Defaults to the Angular development server locally and the web proxy in Compose. |
 
@@ -92,17 +92,15 @@ Open [the console](http://localhost:4200) or [Swagger UI](http://localhost:8081/
 
 ## Observability
 
-Actuator exposes `health`, `info`, `metrics`, `prometheus` and `liquibase`. Health is public. The others need the bearer token of an administrator:
+Actuator serves `health`, `info`, `metrics` and `prometheus` without a token. `liquibase` needs the token of an administrator. The web proxy publishes none of them.
+
+Every response has an `X-Request-Id` header, and bodies repeat it in `meta.requestId`. Use it to find the log lines of a request:
 
 ```powershell
-$login = @{ username = 'operator1'; password = $env:ADMIN_PASSWORD } | ConvertTo-Json; $token = (Invoke-RestMethod http://localhost:8081/api/v1/auth/login -Method Post -ContentType application/json -Body $login).data.token
+docker compose logs backend | Select-String "<requestId>"
 ```
 
-```powershell
-Invoke-RestMethod http://localhost:8081/actuator/metrics -Headers @{ Authorization = "Bearer $token" }
-```
-
-Compose sends metrics and traces to Grafana through OpenTelemetry. Open Explore and choose Prometheus or Tempo. [ADR 008](docs/adr/008-observability.md) records the decision.
+To export metrics and traces through OpenTelemetry, set `OTEL_EXPORT_ENABLED=true` and `OTEL_ENDPOINT` to the address of your collector. [ADR 008](docs/adr/008-observability.md) records the decision.
 
 ## Walkthrough
 

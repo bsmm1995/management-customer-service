@@ -27,7 +27,7 @@ Domain aggregates and JPA entities are separate classes. An entity never leaves 
 
 Modules call each other through input ports. When a call would close a cycle, the caller declares an output port and the other module implements it in `infrastructure/integration`. [ContractStatusAdapter](../../Backend/src/main/java/com/managementcustomerservice/billing/infrastructure/integration/ContractStatusAdapter.java) is one example.
 
-Domain errors carry a [kind](../../Backend/src/main/java/com/managementcustomerservice/shared/domain/exception/ErrorKind.java), such as conflict or not found, and no HTTP status. The [exception handler](../../Backend/src/main/java/com/managementcustomerservice/shared/infrastructure/adapter/in/rest/GlobalExceptionHandler.java) translates the kind into Problem Details.
+Domain errors carry a [kind](../../Backend/src/main/java/com/managementcustomerservice/shared/domain/exception/ErrorKind.java), such as conflict or not found, and no HTTP status. The [exception handler](../../Backend/src/main/java/com/managementcustomerservice/shared/infrastructure/adapter/in/rest/GlobalExceptionHandler.java) translates the kind into an HTTP status and the shared error envelope.
 
 ## Alternatives
 
