@@ -8,7 +8,7 @@ import { Field } from '@shared/forms/field';
 import { emailField, newPasswordField, usernameField } from '@shared/forms/fields';
 import { EMPTY, formatMoment } from '@shared/formatting/format';
 import { accountStatuses, roleLabels } from '@shared/formatting/labels';
-import { RecordAction, recordAction } from '@shared/records/models/record-action';
+import { editing, RecordAction, recordAction, removal } from '@shared/records/models/record-action';
 import { Resource } from '@shared/records/models/resource';
 import { ResourceList } from '@shared/records/components/resource-list';
 
@@ -41,7 +41,7 @@ const status: Field = {
 export class UserList {
   readonly changed = output<void>();
   private readonly api = inject(UsersService);
-  private readonly admin = inject(SessionStore).profile()?.role === 'ADMIN';
+  private readonly admin = inject(SessionStore).admin();
 
   protected readonly resource: Resource<User> = {
     searchLabel: 'Buscar por usuario',
@@ -84,16 +84,13 @@ export class UserList {
       ];
     return [
       recordAction<UpdateUserRequest>({
-        label: 'Editar',
-        icon: 'pi pi-pencil',
+        ...editing,
         groups: [{ fields: [usernameField, emailField, role, status] }],
         initial: user as Partial<UpdateUserRequest>,
         run: (changes) => this.api.updateUser(user.id, changes),
       }),
       {
-        label: 'Dar de baja',
-        icon: 'pi pi-trash',
-        danger: true,
+        ...removal,
         description: 'La cuenta dejará de tener acceso. Su historial se conserva.',
         run: () => this.api.deleteUser(user.id),
       },

@@ -7,9 +7,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/**
- * Ends every session and pending password reset of an account.
- */
 @Component
 @RequiredArgsConstructor
 class AccessRevoker {

@@ -6,12 +6,14 @@ import { PaymentMethodsService } from '@api/api/paymentMethods.service';
 import { ServicePlansService } from '@api/api/servicePlans.service';
 import { UsersService } from '@api/api/users.service';
 import { CashRegister } from '@api/model/cashRegister';
+import { ContractStatus } from '@api/model/contractStatus';
 import { map, of } from 'rxjs';
 import { formatMoney } from '@shared/formatting/format';
-import { contractStatuses, Option } from '@shared/formatting/labels';
+import { Option } from '@shared/formatting/labels';
 import { Field } from './field';
 
 const LIMIT = 100;
+const CURRENT: ContractStatus[] = ['ACTIVE', 'RENEWED'];
 
 /** Fields whose options are records of the API. */
 @Injectable({ providedIn: 'root' })
@@ -23,7 +25,7 @@ export class Lookups {
   private readonly registers = inject(CashRegistersService);
   private readonly users = inject(UsersService);
 
-  /** Cashiers of the registers already offered, whatever the page or search that found them. */
+  /** Cashiers of every register loaded so far, so choosing one needs no second request. */
   private readonly staff = new Map<string, Option[]>();
 
   readonly plan: Field = {
@@ -111,7 +113,7 @@ export class Lookups {
         this.contracts.listContracts(0, LIMIT, undefined, customerId).pipe(
           map(({ data }) =>
             data
-              .filter(({ status }) => contractStatuses[status].severity === 'success')
+              .filter(({ status }) => CURRENT.includes(status))
               .map((contract) => ({
                 value: contract.id,
                 label: `N.º ${contract.number} · ${contract.serviceName} · ${formatMoney(contract.monthlyPrice)}`,

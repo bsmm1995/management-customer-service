@@ -6,7 +6,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { MessageModule } from 'primeng/message';
 import { finalize } from 'rxjs';
 import { ApiFailure, describeFailure } from '@core/http/api-failure';
-import { homeSection, paths, sections } from '@core/navigation/navigation';
+import { APP_NAME, homeSection, paths, sections } from '@core/navigation/navigation';
 import { SessionService } from '@core/session/session.service';
 import { SessionStore } from '@core/session/session.store';
 import { roleLabels } from '@shared/formatting/labels';
@@ -33,6 +33,8 @@ export class WorkspaceLayout {
   protected readonly profile = inject(SessionStore).profile;
   private readonly menu = inject(SessionStore).menu;
   protected readonly roles = roleLabels;
+  protected readonly home = paths.home;
+  protected readonly homeLabel = `${APP_NAME}, inicio`;
   protected readonly open = signal(false);
   protected readonly leaving = signal(false);
   protected readonly error = signal('');
@@ -52,7 +54,10 @@ export class WorkspaceLayout {
       .pipe(finalize(() => this.leaving.set(false)))
       .subscribe({
         next: () => void this.router.navigateByUrl(paths.login),
-        error: (failure: ApiFailure) => this.error.set(describeFailure(failure)),
+        error: (failure: ApiFailure) => {
+          this.open.set(false);
+          this.error.set(describeFailure(failure));
+        },
       });
   }
 }

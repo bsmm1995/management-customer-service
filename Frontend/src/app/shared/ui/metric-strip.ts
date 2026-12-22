@@ -7,7 +7,6 @@ export interface Metric {
   value: number | undefined;
 }
 
-/** Related figures in one surface, so they read as a group instead of loose cards. */
 @Component({
   selector: 'app-metric-strip',
   imports: [SkeletonModule],

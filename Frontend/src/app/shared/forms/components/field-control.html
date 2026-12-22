@@ -1,5 +1,5 @@
 <div class="flex align-items-baseline justify-content-between gap-2">
-  <label [for]="field().key" class="font-semibold">{{ field().label }}</label>
+  <label [id]="labelId()" [for]="field().key" class="font-semibold">{{ field().label }}</label>
   @if (field().maxLength; as limit) {
     <span class="text-sm text-color-secondary tabular" aria-hidden="true">
       {{ length }}/{{ limit }}
@@ -10,6 +10,7 @@
   @case ('choice') {
     <p-select
       [inputId]="field().key"
+      [ariaLabelledBy]="labelId()"
       [formControl]="control()"
       [invalid]="invalid"
       [options]="field().options"
@@ -22,6 +23,7 @@
   @case ('lookup') {
     <p-select
       [inputId]="field().key"
+      [ariaLabelledBy]="labelId()"
       [formControl]="control()"
       [invalid]="invalid"
       [options]="options()"
@@ -39,6 +41,7 @@
   @case ('money') {
     <p-inputnumber
       [inputId]="field().key"
+      [ariaDescribedBy]="help ? helpId() : undefined"
       [formControl]="control()"
       [invalid]="invalid"
       mode="currency"
@@ -51,6 +54,7 @@
   @case ('number') {
     <p-inputnumber
       [inputId]="field().key"
+      [ariaDescribedBy]="help ? helpId() : undefined"
       [formControl]="control()"
       [invalid]="invalid"
       locale="es-EC"

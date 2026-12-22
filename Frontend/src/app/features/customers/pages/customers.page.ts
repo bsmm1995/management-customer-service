@@ -7,7 +7,7 @@ import { ApiFailure } from '@core/http/api-failure';
 import { contactGroup, personGroup } from '@shared/forms/fields';
 import { maskIdentifier } from '@shared/formatting/format';
 import { customerStatuses } from '@shared/formatting/labels';
-import { RecordAction, recordAction } from '@shared/records/models/record-action';
+import { editing, RecordAction, recordAction, removal } from '@shared/records/models/record-action';
 import { PageRequest, Resource, ResourcePage } from '@shared/records/models/resource';
 import { ResourceList } from '@shared/records/components/resource-list';
 import { PageHeader } from '@shared/ui/page-header';
@@ -73,8 +73,7 @@ export class CustomersPage {
     const active = customer.status === 'ACTIVE';
     return [
       recordAction<CustomerRequest>({
-        label: 'Editar',
-        icon: 'pi pi-pencil',
+        ...editing,
         groups,
         initial: customer,
         run: (changes) => this.api.updateCustomer(customer.id, changes),
@@ -89,9 +88,7 @@ export class CustomersPage {
           this.api.changeCustomerStatus(customer.id, { status: active ? 'INACTIVE' : 'ACTIVE' }),
       },
       {
-        label: 'Dar de baja',
-        icon: 'pi pi-trash',
-        danger: true,
+        ...removal,
         description: 'Solo es posible sin turnos abiertos ni contratos vigentes.',
         run: () => this.api.deleteCustomer(customer.id),
       },

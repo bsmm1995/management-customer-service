@@ -6,7 +6,6 @@ import com.managementcustomerservice.identity.application.port.out.PasswordHashe
 import com.managementcustomerservice.identity.application.port.out.PasswordResetNotifierPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordResetRepositoryPort;
 import com.managementcustomerservice.identity.application.port.out.ResetTokenPort;
-import com.managementcustomerservice.identity.application.port.out.SessionRepositoryPort;
 import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.identity.domain.model.PasswordReset;
@@ -24,7 +23,7 @@ import java.time.Instant;
 class PasswordRecoveryService implements PasswordRecoveryUseCase {
     private final AccountRepositoryPort accounts;
     private final PasswordResetRepositoryPort resets;
-    private final SessionRepositoryPort sessions;
+    private final AccessRevoker access;
     private final ResetTokenPort tokens;
     private final PasswordHasherPort passwords;
     private final PasswordResetNotifierPort notifier;
@@ -51,7 +50,6 @@ class PasswordRecoveryService implements PasswordRecoveryUseCase {
             .orElseThrow(() -> new BusinessException(IdentityError.INVALID_RESET_TOKEN));
         account.changePassword(passwords.hash(newPassword));
         accounts.save(account);
-        resets.deleteByAccount(account.getId());
-        sessions.closeAll(account.getId());
+        access.revoke(account.getId());
     }
 }

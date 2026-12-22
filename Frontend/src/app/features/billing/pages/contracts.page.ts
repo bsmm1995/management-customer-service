@@ -15,13 +15,13 @@ import { PageHeader } from '@shared/ui/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-page-header
       heading="Contratos"
-      summary="Se crean, cambian y cancelan al atender un turno, para conservar quién hizo cada cambio."
+      summary="Se crean, cambian o cancelan al atender un turno. Así queda registrado quién hizo cada cambio."
     />
     <app-resource-list [resource]="resource" />`,
 })
 export class ContractsPage {
   private readonly api = inject(ContractsService);
-  private readonly admin = inject(SessionStore).profile()?.role === 'ADMIN';
+  private readonly admin = inject(SessionStore).admin();
 
   protected readonly resource: Resource<Contract> = {
     searchLabel: 'Número de contrato',

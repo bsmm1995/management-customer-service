@@ -80,11 +80,6 @@ for (const [account, role] of [
   });
 const users = await listOf(adminToken, "/users");
 const cashierId = users.find((user) => user.username === cashier.username).id;
-const waiting = users
-  .filter((user) => user.status === "PENDING")
-  .map((user) => user.id);
-if (waiting.includes(cashierId))
-  await call(adminToken, "PATCH", `/users/${cashierId}/approval`);
 
 await call("", "POST", "/registration", {
   ...customer(

@@ -1,3 +1,5 @@
+export const APP_NAME = 'Atención al cliente';
+
 export const paths = {
   home: '/home',
   login: '/login',

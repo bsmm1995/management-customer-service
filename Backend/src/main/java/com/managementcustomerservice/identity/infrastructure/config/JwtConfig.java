@@ -32,8 +32,9 @@ class JwtConfig {
     @Bean
     SecretKey jwtKey(IdentityProperties properties) {
         byte[] secret = Base64.getDecoder().decode(properties.jwtKey());
-        if (secret.length < MIN_KEY_BYTES)
-            throw new IllegalStateException("The JWT key must contain at least 32 bytes");
+        if (secret.length < MIN_KEY_BYTES) {
+            throw new IllegalStateException("The JWT key must contain at least " + MIN_KEY_BYTES + " bytes");
+        }
         return new SecretKeySpec(secret, ALGORITHM);
     }
 

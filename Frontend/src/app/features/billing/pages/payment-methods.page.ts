@@ -4,7 +4,7 @@ import { PaymentMethod } from '@api/model/paymentMethod';
 import { PaymentMethodRequest } from '@api/model/paymentMethodRequest';
 import { SessionStore } from '@core/session/session.store';
 import { nameField } from '@shared/forms/fields';
-import { recordAction } from '@shared/records/models/record-action';
+import { editing, recordAction, removal } from '@shared/records/models/record-action';
 import { Resource } from '@shared/records/models/resource';
 import { ResourceList } from '@shared/records/components/resource-list';
 import { PageHeader } from '@shared/ui/page-header';
@@ -23,11 +23,11 @@ const groups = [{ fields: [nameField] }];
 })
 export class PaymentMethodsPage {
   private readonly api = inject(PaymentMethodsService);
-  private readonly admin = inject(SessionStore).profile()?.role === 'ADMIN';
+  private readonly admin = inject(SessionStore).admin();
 
   protected readonly resource: Resource<PaymentMethod> = {
     searchLabel: 'Buscar por nombre',
-    empty: { title: 'No hay formas de pago', hint: 'Cambia la búsqueda o crea una.' },
+    empty: { title: 'No hay formas de pago', hint: 'Prueba con otra búsqueda.' },
     columns: [{ header: 'Nombre', value: (method) => method.name }],
     load: ({ page, size, search }) => this.api.listPaymentMethods(page, size, search),
     create: this.admin
@@ -42,16 +42,13 @@ export class PaymentMethodsPage {
       this.admin
         ? [
             recordAction<PaymentMethodRequest>({
-              label: 'Editar',
-              icon: 'pi pi-pencil',
+              ...editing,
               groups,
               initial: method,
               run: (changes) => this.api.updatePaymentMethod(method.id, changes),
             }),
             {
-              label: 'Dar de baja',
-              icon: 'pi pi-trash',
-              danger: true,
+              ...removal,
               description: 'Ya no se podrá elegir. No es posible si un contrato vigente la usa.',
               run: () => this.api.deletePaymentMethod(method.id),
             },

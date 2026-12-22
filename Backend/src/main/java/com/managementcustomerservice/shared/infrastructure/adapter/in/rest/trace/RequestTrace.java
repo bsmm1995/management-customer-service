@@ -13,7 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RequestTrace {
     public static final String HEADER = "X-Request-Id";
-    public static final String ID_KEY = "requestId";
+    private static final String ID_KEY = "requestId";
     private static final String ERROR_KEY = "errorCode";
     private static final String NO_ERROR = "-";
 

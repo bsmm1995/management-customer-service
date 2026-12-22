@@ -5,7 +5,7 @@ import { ServicePlanRequest } from '@api/model/servicePlanRequest';
 import { SessionStore } from '@core/session/session.store';
 import { planGroup } from '@shared/forms/fields';
 import { formatMoney, formatNumber } from '@shared/formatting/format';
-import { recordAction } from '@shared/records/models/record-action';
+import { editing, recordAction, removal } from '@shared/records/models/record-action';
 import { Resource } from '@shared/records/models/resource';
 import { ResourceList } from '@shared/records/components/resource-list';
 import { PageHeader } from '@shared/ui/page-header';
@@ -22,11 +22,11 @@ import { PageHeader } from '@shared/ui/page-header';
 })
 export class PlansPage {
   private readonly api = inject(ServicePlansService);
-  private readonly admin = inject(SessionStore).profile()?.role === 'ADMIN';
+  private readonly admin = inject(SessionStore).admin();
 
   protected readonly resource: Resource<ServicePlan> = {
     searchLabel: 'Buscar por nombre',
-    empty: { title: 'No hay planes', hint: 'Cambia la búsqueda o crea un plan.' },
+    empty: { title: 'No hay planes', hint: 'Prueba con otra búsqueda.' },
     columns: [
       { header: 'Plan', value: (plan) => plan.name },
       { header: 'Descripción', value: (plan) => plan.description },
@@ -47,16 +47,13 @@ export class PlansPage {
       this.admin
         ? [
             recordAction<ServicePlanRequest>({
-              label: 'Editar',
-              icon: 'pi pi-pencil',
+              ...editing,
               groups: [planGroup],
               initial: plan,
               run: (changes) => this.api.updateServicePlan(plan.id, changes),
             }),
             {
-              label: 'Dar de baja',
-              icon: 'pi pi-trash',
-              danger: true,
+              ...removal,
               description: 'Ya no se podrá contratar. No es posible si un contrato vigente lo usa.',
               run: () => this.api.deleteServicePlan(plan.id),
             },

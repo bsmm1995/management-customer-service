@@ -39,9 +39,9 @@ class PasswordResetMailListener {
         message.setText(BODY.formatted(properties.publicUrl(), request.token()));
         try {
             mailSender.send(message);
-        } catch (MailException _) {
-            // The address is personal data, so only the failure is recorded.
-            log.warn("Password reset mail could not be delivered");
+        } catch (MailException exception) {
+            // The message of the exception may contain the address, so only its type is logged.
+            log.warn("Password reset mail could not be delivered: {}", exception.getClass().getSimpleName());
         }
     }
 }

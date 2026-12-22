@@ -23,7 +23,7 @@ public interface IdentityEntityMapper {
     @Mapping(target = "attempts", source = "entity")
     Account toDomain(StaffEntity entity);
 
-    // MapStruct reads this domain operation as a fluent setter.
+    // LoginAttempts.fail returns its own type, so MapStruct mistakes it for a setter.
     @Mapping(target = "fail", ignore = true)
     LoginAttempts toAttempts(StaffEntity entity);
 

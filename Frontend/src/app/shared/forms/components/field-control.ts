@@ -6,11 +6,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { SelectModule } from 'primeng/select';
 import { messages } from '@core/http/api-failure';
+import { DAY_MS } from '@shared/formatting/format';
 import { Option } from '@shared/formatting/labels';
 import { Field } from '@shared/forms/field';
 import { passwordRules } from '@shared/forms/fields';
-
-const TOMORROW_MS = 86_400_000;
 
 /** One labelled input with its help, counter and error, for every form of the application. */
 @Component({
@@ -34,7 +33,8 @@ export class FieldControl {
   /** Undefined while the options of a lookup are loading. */
   readonly options = input<Option[]>();
   readonly searched = output<string>();
-  protected readonly tomorrow = new Date(Date.now() + TOMORROW_MS);
+  protected readonly tomorrow = new Date(Date.now() + DAY_MS);
+  protected readonly labelId = computed(() => `${this.field().key}-label`);
   protected readonly helpId = computed(() => `${this.field().key}-help`);
   protected readonly choosesPassword = computed(
     () => this.field().autocomplete === 'new-password' && !!this.field().validators?.length,

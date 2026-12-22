@@ -13,7 +13,6 @@ export interface Field {
   hint?: string;
   /** Replaces the hint for rules that only matter when they are broken. */
   error?: string;
-  placeholder?: string;
   validators?: readonly ValidatorFn[];
   /** Two half fields share a row from tablet width. */
   half?: boolean;
@@ -36,13 +35,13 @@ export interface FieldGroup {
 
 export type RecordFormGroup = FormRecord<FormControl<string | number | null>>;
 
-const NUMERIC: FieldKind[] = ['money', 'number', 'lookup'];
+const STARTS_EMPTY: FieldKind[] = ['money', 'number', 'lookup'];
 
 export function buildForm(fields: Field[], initial: object = {}): RecordFormGroup {
   const values = initial as FormValue;
   const form: RecordFormGroup = new FormRecord({});
   for (const field of fields) {
-    const fallback = NUMERIC.includes(field.kind) ? null : (field.options?.[0].value ?? '');
+    const fallback = STARTS_EMPTY.includes(field.kind) ? null : (field.options?.[0].value ?? '');
     form.addControl(
       field.key,
       new FormControl<string | number | null>(values[field.key] ?? fallback, {

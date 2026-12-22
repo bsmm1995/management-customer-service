@@ -26,32 +26,44 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 class QueueQueryAdapter implements QueueQueryPort {
     private static final String REGISTERS = """
-        select r.id,r.name,case when s.id is null then 'AVAILABLE' when s.id=:session then 'CURRENT'
-        when s.user_id=:account then 'PREVIOUS' else 'OCCUPIED' end occupancy
-        from registers r left join sessions s on s.id=r.session_id and s.expires_at>now()
-        where r.deleted_at is null and r.name ilike :pattern escape '!'
+        select r.id, r.name,
+            case
+                when s.id is null then 'AVAILABLE'
+                when s.id = :session then 'CURRENT'
+                when s.user_id = :account then 'PREVIOUS'
+                else 'OCCUPIED'
+            end as occupancy
+        from registers r
+        left join sessions s on s.id = r.session_id and s.expires_at > now()
+        where r.deleted_at is null
+            and r.name ilike :pattern escape '!'
         """;
     private static final String CASHIERS = """
-        select a.register_id,s.id,s.username from assignments a join staff s on s.id=a.cashier_id
-        where a.register_id in (:registers) order by a.slot
+        select a.register_id, s.id, s.username
+        from assignments a
+        join staff s on s.id = a.cashier_id
+        where a.register_id in (:registers)
+        order by a.slot
         """;
     private static final String TICKETS = """
-        select t.id,t.customer_id,c.first_name || ' ' || c.last_name customer_name,t.code,t.type,t.status,
-        t.register_id,r.name register_name,t.cashier_id,s.username cashier_name from tickets t
-        join customers c on c.id=t.customer_id left join registers r on r.id=t.register_id
-        left join staff s on s.id=t.cashier_id where t.deleted_at is null and c.deleted_at is null
-        and t.status=coalesce(cast(:status as varchar),t.status) and t.code ilike :pattern escape '!'
-        and (:role in ('ADMIN','MANAGER') or (:role='CASHIER' and t.cashier_id=:account)
-        or (:role='CUSTOMER' and c.user_id=:account))
+        select t.id, t.code, t.type, t.status,
+            t.customer_id, c.first_name || ' ' || c.last_name as customer_name,
+            t.register_id, r.name as register_name,
+            t.cashier_id, s.username as cashier_name
+        from tickets t
+        join customers c on c.id = t.customer_id
+        left join registers r on r.id = t.register_id
+        left join staff s on s.id = t.cashier_id
+        where t.deleted_at is null
+            and c.deleted_at is null
+            and t.status = coalesce(cast(:status as varchar), t.status)
+            and t.code ilike :pattern escape '!'
+            and (:role in ('ADMIN', 'MANAGER')
+                or (:role = 'CASHIER' and t.cashier_id = :account)
+                or (:role = 'CUSTOMER' and c.user_id = :account))
         """;
     private final SqlPageReader pages;
     private final JdbcClient jdbc;
-
-    private record RegisterRow(UUID id, String name, RegisterOccupancy occupancy) {
-    }
-
-    private record AssignmentRow(UUID registerId, UUID id, String username) {
-    }
 
     @Override
     public PageResult<CashRegisterView> findRegisters(PageQuery query, UUID accountId, UUID sessionId) {
@@ -78,5 +90,11 @@ class QueueQueryAdapter implements QueueQueryPort {
         values.put("role", viewer.role().name());
         values.put("account", viewer.accountId());
         return pages.read(TicketView.class, query, TICKETS, "id desc", values);
+    }
+
+    private record RegisterRow(UUID id, String name, RegisterOccupancy occupancy) {
+    }
+
+    private record AssignmentRow(UUID registerId, UUID id, String username) {
     }
 }

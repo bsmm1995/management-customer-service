@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { AuthenticationService } from '@api/api/authentication.service';
 import { ProfileService } from '@api/api/profile.service';
 import { LoginRequest } from '@api/model/loginRequest';
-import { catchError, forkJoin, map, Observable, switchMap, tap, throwError } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { ApiFailure } from '@core/http/api-failure';
 import { SessionStore } from './session.store';
 
@@ -41,7 +41,7 @@ export class SessionService {
   signOut(): Observable<void> {
     return this.authentication.logout().pipe(
       catchError((failure: ApiFailure) =>
-        failure.status === 401 ? [undefined] : throwError(() => failure),
+        failure.status === 401 ? of(undefined) : throwError(() => failure),
       ),
       map(() => this.store.clear()),
     );

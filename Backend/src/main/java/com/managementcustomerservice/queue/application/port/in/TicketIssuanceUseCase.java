@@ -5,7 +5,7 @@ import com.managementcustomerservice.queue.domain.model.TicketType;
 import java.util.UUID;
 
 /**
- * Ticket operations offered to the customer module.
+ * Shared by registration, the counter and customer requests. Callers check the role.
  */
 public interface TicketIssuanceUseCase {
     UUID issue(UUID customerId, TicketType type);

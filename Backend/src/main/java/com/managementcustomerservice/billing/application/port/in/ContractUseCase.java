@@ -8,7 +8,7 @@ import com.managementcustomerservice.shared.application.dto.PageResult;
 import java.util.UUID;
 
 /**
- * Every change consumes a ticket of the matching type that the cashier is serving.
+ * Cashier operations complete the ticket being served, which must match the operation. Archiving needs no ticket.
  */
 public interface ContractUseCase {
     UUID sign(UUID ticketId, ContractTerms terms);

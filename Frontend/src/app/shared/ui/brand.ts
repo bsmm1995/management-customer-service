@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { APP_NAME } from '@core/navigation/navigation';
 
 @Component({
   selector: 'app-brand',
@@ -17,6 +18,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         stroke-linecap="round"
       />
     </svg>
-    <span class="display text-lg">Atención al cliente</span>`,
+    <span class="display text-lg">{{ name }}</span>`,
 })
-export class Brand {}
+export class Brand {
+  protected readonly name = APP_NAME;
+}

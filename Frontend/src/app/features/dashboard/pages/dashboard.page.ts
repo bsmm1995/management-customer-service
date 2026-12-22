@@ -25,8 +25,9 @@ import { Option } from '@shared/formatting/labels';
 import { Metric, MetricStrip } from '@shared/ui/metric-strip';
 import { PageHeader } from '@shared/ui/page-header';
 
-const WEEK_DAYS = 6;
-const MONTH_DAYS = 29;
+/** Days before today, which completes each period. */
+const LAST_7_DAYS = 6;
+const LAST_30_DAYS = 29;
 
 @Component({
   selector: 'app-dashboard-page',
@@ -51,8 +52,8 @@ export class DashboardPage implements OnInit {
   protected readonly format = formatNumber;
   protected readonly periods = [
     { label: 'Hoy', days: 0 },
-    { label: 'Últimos 7 días', days: WEEK_DAYS },
-    { label: 'Últimos 30 días', days: MONTH_DAYS },
+    { label: 'Últimos 7 días', days: LAST_7_DAYS },
+    { label: 'Últimos 30 días', days: LAST_30_DAYS },
   ];
   protected readonly groups: Option<ActivityGroup>[] = [
     { value: 'REGISTER', label: 'Por caja' },
@@ -69,9 +70,9 @@ export class DashboardPage implements OnInit {
     const metrics = this.metrics();
     return [
       { label: 'Turnos atendidos', value: metrics?.attended },
-      { label: 'Cajas con atención', value: metrics?.registers },
-      { label: 'Cajeros con atención', value: metrics?.cashiers },
-      { label: 'Gestores con asignaciones', value: metrics?.managers },
+      { label: 'Cajas que atendieron', value: metrics?.registers },
+      { label: 'Cajeros que atendieron', value: metrics?.cashiers },
+      { label: 'Gestores que asignaron turnos', value: metrics?.managers },
     ];
   });
   protected readonly accounts = computed<Metric[]>(() => {

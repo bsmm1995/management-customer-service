@@ -9,6 +9,7 @@ export class SessionStore {
   readonly menu = signal<string[]>([]);
   readonly token = this.bearer.asReadonly();
   readonly active = computed(() => !!this.bearer() && !!this.profile());
+  readonly admin = computed(() => this.profile()?.role === 'ADMIN');
 
   authorize(token: string) {
     this.bearer.set(token);

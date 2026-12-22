@@ -10,9 +10,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Answers the customer and queue modules about current contracts.
- */
 @Component
 @RequiredArgsConstructor
 class ContractStatusAdapter implements CustomerContractPort, TicketContractPort {

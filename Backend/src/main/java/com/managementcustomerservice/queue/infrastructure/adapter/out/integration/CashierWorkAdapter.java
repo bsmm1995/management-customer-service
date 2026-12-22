@@ -8,9 +8,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/**
- * Answers the identity module about the work of a cashier.
- */
 @Component
 @RequiredArgsConstructor
 class CashierWorkAdapter implements CashierWorkPort {

@@ -5,7 +5,7 @@
 :root {
   --font-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', var(--font-text);
-  // Paper of the counter ticket. It identifies tickets and never an action.
+  // Yellow of the printed ticket. Only for tickets, never for buttons or links.
   --ticket-paper: #ffc845;
   --ticket-ink: var(--p-primary-950);
   --ticket-notch: 0.75rem;

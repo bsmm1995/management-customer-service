@@ -44,7 +44,7 @@ public class CashRegisterEntity extends AuditableEntity {
     }
 
     private void occupyFreeSlot(UUID cashierId) {
-        SLOTS.stream().filter(slot -> !cashiersBySlot.containsKey(slot)).findFirst()
-            .ifPresent(slot -> cashiersBySlot.put(slot, cashierId));
+        Short free = SLOTS.stream().filter(slot -> !cashiersBySlot.containsKey(slot)).findFirst().orElseThrow();
+        cashiersBySlot.put(free, cashierId);
     }
 }

@@ -50,7 +50,7 @@ class PasswordRecoveryServiceTest {
 
     @BeforeEach
     void createService() {
-        service = new PasswordRecoveryService(accounts, resets, sessions, tokens, passwords, notifier,
+        service = new PasswordRecoveryService(accounts, resets, new AccessRevoker(sessions, resets), tokens, passwords, notifier,
             Clock.fixed(NOW, ZoneOffset.UTC));
     }
 

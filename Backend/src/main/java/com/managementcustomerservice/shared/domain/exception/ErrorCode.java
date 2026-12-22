@@ -3,7 +3,7 @@ package com.managementcustomerservice.shared.domain.exception;
 import java.io.Serializable;
 
 /**
- * Catalog entry that binds a stable code to its kind and public message.
+ * Clients rely on the name, so renaming a constant breaks the contract.
  */
 public interface ErrorCode extends Serializable {
     String name();

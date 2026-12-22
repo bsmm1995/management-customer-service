@@ -15,21 +15,22 @@ public class Contract {
     private final UUID id;
     private final UUID customerId;
     private final UUID serviceId;
-    private UUID methodId;
     private final UUID previousId;
     /**
-     * Agreed when signing. Later changes to the plan do not reach it.
+     * Price agreed when signing. Editing the plan later does not change it.
      */
     private final Money monthlyPrice;
     private final LocalDate startDate;
+    private UUID methodId;
     private LocalDate endDate;
     private ContractStatus status;
 
     public static Contract sign(ContractTerms terms, Money price, LocalDate today) {
         BusinessException.require(terms.endDate().isAfter(today), BillingError.INVALID_END_DATE);
-        return builder().customerId(terms.customerId()).serviceId(terms.serviceId()).methodId(terms.methodId())
-            .monthlyPrice(price)
-            .startDate(today).endDate(terms.endDate()).status(ContractStatus.ACTIVE).build();
+        return builder()
+            .customerId(terms.customerId()).serviceId(terms.serviceId()).methodId(terms.methodId())
+            .monthlyPrice(price).startDate(today).endDate(terms.endDate())
+            .status(ContractStatus.ACTIVE).build();
     }
 
     /**
@@ -39,8 +40,10 @@ public class Contract {
         requireCurrent(today);
         BusinessException.require(!newServiceId.equals(serviceId), BillingError.SAME_SERVICE);
         status = ContractStatus.REPLACED;
-        return builder().customerId(customerId).serviceId(newServiceId).methodId(methodId).previousId(id).monthlyPrice(price)
-            .startDate(today).endDate(endDate).status(ContractStatus.RENEWED).build();
+        return builder()
+            .previousId(id).customerId(customerId).serviceId(newServiceId).methodId(methodId)
+            .monthlyPrice(price).startDate(today).endDate(endDate)
+            .status(ContractStatus.RENEWED).build();
     }
 
     public void changePaymentMethod(UUID newMethodId, LocalDate today) {

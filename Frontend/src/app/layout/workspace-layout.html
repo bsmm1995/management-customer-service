@@ -46,7 +46,7 @@
 <header
   class="lg:hidden sticky top-0 z-5 surface-card border-bottom-1 surface-border flex align-items-center justify-content-between px-3 py-2"
 >
-  <a routerLink="/home" class="no-underline text-color" aria-label="Atención al cliente, inicio">
+  <a [routerLink]="home" class="no-underline text-color" [attr.aria-label]="homeLabel">
     <app-brand />
   </a>
   <button
@@ -74,11 +74,7 @@
   <aside
     class="hidden lg:flex flex-column flex-shrink-0 w-17rem h-screen sticky top-0 surface-card border-right-1 surface-border px-3 py-4"
   >
-    <a
-      routerLink="/home"
-      class="no-underline text-color px-2 mb-4"
-      aria-label="Atención al cliente, inicio"
-    >
+    <a [routerLink]="home" class="no-underline text-color px-2 mb-4" [attr.aria-label]="homeLabel">
       <app-brand />
     </a>
     <ng-container [ngTemplateOutlet]="navigation" />

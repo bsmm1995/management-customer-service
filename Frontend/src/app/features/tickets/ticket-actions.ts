@@ -19,7 +19,7 @@ import { Lookups } from '@shared/forms/lookups';
 import { optionsOf, ticketTypeLabels } from '@shared/formatting/labels';
 import { RecordAction, recordAction } from '@shared/records/models/record-action';
 
-/** Values of the form, which leaves out the ticket and the customer already known. */
+/** The person picks the contract in the form. The ticket comes from the row. */
 type OnContract<T> = Omit<T, 'ticketId'> & { contractId: string };
 
 const type: Field = {

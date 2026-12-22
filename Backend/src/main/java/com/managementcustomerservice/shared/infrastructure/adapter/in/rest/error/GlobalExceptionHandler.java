@@ -4,6 +4,7 @@ import com.managementcustomerservice.generated.model.FieldViolationDto;
 import com.managementcustomerservice.generated.model.ProblemResponseDto;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
+import com.managementcustomerservice.shared.domain.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
@@ -32,17 +33,16 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 class GlobalExceptionHandler {
     private static final int MAX_VIOLATIONS = 100;
-    /**
-     * PostgreSQL codes for a duplicate and for a missing or used reference.
-     */
-    private static final Set<String> CONFLICT_STATES = Set.of("23505", "23503");
+    private static final String UNIQUE_VIOLATION = "23505";
+    private static final String FOREIGN_KEY_VIOLATION = "23503";
+    private static final Set<String> CONFLICT_STATES = Set.of(UNIQUE_VIOLATION, FOREIGN_KEY_VIOLATION);
     private static final String INVALID_DATA_CLASS = "22";
     private static final String INVALID_FIELD = "Check the field format and length.";
     private final ProblemFactory problems;
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<ProblemResponseDto> business(BusinessException exception, HttpServletRequest request) {
-        return respond(problems.create(request.getRequestURI(), exception.error()));
+        return respond(request, exception.error());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -64,12 +64,12 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler({HttpMessageNotReadableException.class, TypeMismatchException.class})
     ResponseEntity<ProblemResponseDto> unreadable(HttpServletRequest request) {
-        return respond(problems.create(request.getRequestURI(), CommonError.VALIDATION_FAILED));
+        return respond(request, CommonError.VALIDATION_FAILED);
     }
 
     @ExceptionHandler(ConcurrencyFailureException.class)
     ResponseEntity<ProblemResponseDto> concurrentChange(HttpServletRequest request) {
-        return respond(problems.create(request.getRequestURI(), CommonError.CONFLICT));
+        return respond(request, CommonError.CONFLICT);
     }
 
     /**
@@ -80,17 +80,17 @@ class GlobalExceptionHandler {
         String state = exception.getMostSpecificCause() instanceof SQLException cause && cause.getSQLState() != null
             ? cause.getSQLState() : "";
         if (CONFLICT_STATES.contains(state)) {
-            return respond(problems.create(request.getRequestURI(), CommonError.CONFLICT));
+            return respond(request, CommonError.CONFLICT);
         }
         if (state.startsWith(INVALID_DATA_CLASS)) {
-            return respond(problems.create(request.getRequestURI(), CommonError.VALIDATION_FAILED));
+            return respond(request, CommonError.VALIDATION_FAILED);
         }
         return unexpected(exception, request);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<ProblemResponseDto> unknownRoute(HttpServletRequest request) {
-        return respond(problems.create(request.getRequestURI(), CommonError.RESOURCE_NOT_FOUND));
+        return respond(request, CommonError.RESOURCE_NOT_FOUND);
     }
 
     @ExceptionHandler(Exception.class)
@@ -112,6 +112,10 @@ class GlobalExceptionHandler {
     private static String lastNode(Path path) {
         String text = path.toString();
         return text.substring(text.lastIndexOf('.') + 1);
+    }
+
+    private ResponseEntity<ProblemResponseDto> respond(HttpServletRequest request, ErrorCode error) {
+        return respond(problems.create(request.getRequestURI(), error));
     }
 
     private static ResponseEntity<ProblemResponseDto> respond(ProblemResponseDto body) {

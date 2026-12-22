@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Status } from '@shared/formatting/labels';
 import { StatusTag } from './status-tag';
 
-/** A queue ticket as the paper one from the counter: number, errand and where to go. */
+/** Queue ticket that looks like the printed one. */
 @Component({
   selector: 'app-ticket-stub',
   imports: [StatusTag],

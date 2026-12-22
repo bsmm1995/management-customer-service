@@ -19,7 +19,7 @@ import { PageHeader } from '@shared/ui/page-header';
 })
 export class PaymentsPage {
   private readonly api = inject(PaymentsService);
-  private readonly admin = inject(SessionStore).profile()?.role === 'ADMIN';
+  private readonly admin = inject(SessionStore).admin();
 
   protected readonly resource: Resource<Payment> = {
     searchLabel: 'Número de contrato',

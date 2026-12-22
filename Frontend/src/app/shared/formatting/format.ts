@@ -2,6 +2,7 @@ export const EMPTY = '—';
 const LOCALE = 'es-EC';
 const BUSINESS_ZONE = 'America/Guayaquil';
 const VISIBLE_DIGITS = 4;
+export const DAY_MS = 86_400_000;
 
 const usd = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'USD' });
 const whole = new Intl.NumberFormat(LOCALE);
@@ -26,4 +27,4 @@ export const maskIdentifier = (value: string) =>
 
 /** Business day in Ecuador as yyyy-MM-dd, optionally some days before today. */
 export const businessDay = (daysAgo = 0, now = Date.now()) =>
-  isoDate.format(new Date(now - daysAgo * 86_400_000));
+  isoDate.format(new Date(now - daysAgo * DAY_MS));

@@ -48,7 +48,7 @@
 </div>
 
 @if (importing() && resource().create; as action) {
-  <app-file-import [action]="action" (imported)="go(0)" />
+  <app-file-import [action]="action" (imported)="go(0); changed.emit()" />
 }
 
 <div aria-live="polite">

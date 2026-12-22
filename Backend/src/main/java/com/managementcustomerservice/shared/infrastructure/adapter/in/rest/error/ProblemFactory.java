@@ -13,12 +13,9 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
-import java.util.Arrays;
 import java.util.Locale;
+import java.util.stream.Stream;
 
-/**
- * Builds the envelope shared by every failed response.
- */
 @Component
 @RequiredArgsConstructor
 class ProblemFactory {
@@ -49,8 +46,7 @@ class ProblemFactory {
     }
 
     private static CommonError commonErrorOf(HttpStatusCode status) {
-        return Arrays.stream(new CommonError[]{CommonError.UNAUTHORIZED, CommonError.ACCESS_DENIED,
-                CommonError.RESOURCE_NOT_FOUND, CommonError.CONFLICT})
+        return Stream.of(CommonError.UNAUTHORIZED, CommonError.ACCESS_DENIED, CommonError.RESOURCE_NOT_FOUND, CommonError.CONFLICT)
             .filter(error -> statusOf(error.kind()).isSameCodeAs(status)).findFirst()
             .orElse(CommonError.VALIDATION_FAILED);
     }

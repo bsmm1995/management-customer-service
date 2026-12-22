@@ -75,7 +75,7 @@ export class ResetPasswordPage {
       });
   }
 
-  /** The token travels in the fragment, which browsers never send, and leaves the address bar at once. */
+  /** Browsers do not send the URL fragment to the server. It is removed from the address bar once read. */
   private takeToken(): string {
     const { location, history } = inject(DOCUMENT).defaultView ?? window;
     const token = location.hash.slice(1);

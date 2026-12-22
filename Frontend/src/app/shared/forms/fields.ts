@@ -41,7 +41,7 @@ export const usernameField: Field = {
   key: 'username',
   label: 'Usuario',
   kind: 'text',
-  hint: 'Un nombre corto, no tu correo: de 8 a 20 letras y números, con al menos uno de cada tipo.',
+  hint: 'De 8 a 20 caracteres, con letras y números. No uses tu correo.',
   autocomplete: 'username',
   validators: [Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]{8,20}$/)],
 };

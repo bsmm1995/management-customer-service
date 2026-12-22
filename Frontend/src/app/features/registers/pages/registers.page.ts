@@ -7,7 +7,7 @@ import { SessionStore } from '@core/session/session.store';
 import { nameField } from '@shared/forms/fields';
 import { Lookups } from '@shared/forms/lookups';
 import { registerOccupancies } from '@shared/formatting/labels';
-import { RecordAction, recordAction } from '@shared/records/models/record-action';
+import { editing, RecordAction, recordAction, removal } from '@shared/records/models/record-action';
 import { Resource } from '@shared/records/models/resource';
 import { ResourceList } from '@shared/records/components/resource-list';
 import { PageHeader } from '@shared/ui/page-header';
@@ -31,7 +31,7 @@ export class RegistersPage {
 
   protected readonly resource: Resource<CashRegister> = {
     searchLabel: 'Buscar por nombre',
-    empty: { title: 'No hay cajas', hint: 'Cambia la búsqueda o pide que se cree una.' },
+    empty: { title: 'No hay cajas', hint: 'Prueba con otra búsqueda.' },
     columns: [
       { header: 'Caja', value: (register) => register.name },
       {
@@ -74,16 +74,13 @@ export class RegistersPage {
   private maintenance(register: CashRegister): RecordAction[] {
     return [
       recordAction<CashRegisterRequest>({
-        label: 'Editar',
-        icon: 'pi pi-pencil',
+        ...editing,
         groups: [{ fields: [nameField] }],
         initial: register,
         run: (changes) => this.api.updateCashRegister(register.id, changes),
       }),
       {
-        label: 'Dar de baja',
-        icon: 'pi pi-trash',
-        danger: true,
+        ...removal,
         description: 'La caja dejará de recibir turnos. Su historial se conserva.',
         run: () => this.api.deleteCashRegister(register.id),
       },

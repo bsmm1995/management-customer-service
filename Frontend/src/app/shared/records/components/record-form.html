@@ -14,7 +14,7 @@
       <p class="m-0 surface-ground border-round-lg px-3 py-2 font-semibold">{{ subject() }}</p>
     }
     @if (reviewing()) {
-      <p class="m-0">Comprueba los datos. Esta operación cierra el turno en atención.</p>
+      <p class="m-0">Revisa los datos antes de confirmar. Al guardar, el turno quedará atendido.</p>
       <dl class="m-0 border-1 surface-border border-round-lg px-3">
         @for (field of fields(); track field.key; let last = $last) {
           <div

@@ -15,9 +15,6 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.util.UUID;
 
-/**
- * Builds the envelope shared by every successful response.
- */
 @Component
 @RequiredArgsConstructor
 public class ApiResponses {

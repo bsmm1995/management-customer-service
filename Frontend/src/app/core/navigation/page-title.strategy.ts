@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
+import { APP_NAME } from './navigation';
 
 @Injectable({ providedIn: 'root' })
 export class PageTitleStrategy extends TitleStrategy {
@@ -8,6 +9,6 @@ export class PageTitleStrategy extends TitleStrategy {
 
   override updateTitle(snapshot: RouterStateSnapshot) {
     const page = this.buildTitle(snapshot);
-    this.title.setTitle(page ? `${page} · Atención al cliente` : 'Atención al cliente');
+    this.title.setTitle(page ? `${page} · ${APP_NAME}` : APP_NAME);
   }
 }
