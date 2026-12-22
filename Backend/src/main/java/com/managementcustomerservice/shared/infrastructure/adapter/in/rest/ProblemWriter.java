@@ -1,6 +1,6 @@
 package com.managementcustomerservice.shared.infrastructure.adapter.in.rest;
 
-import com.managementcustomerservice.generated.model.ProblemDto;
+import com.managementcustomerservice.generated.model.ProblemResponseDto;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.exception.ErrorCode;
 
@@ -15,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 
 /**
- * Writes problems raised by filters, before a controller can handle them.
+ * Writes failures raised by filters, before a controller can handle them.
  */
 @Component
 @RequiredArgsConstructor
@@ -26,16 +26,16 @@ public class ProblemWriter {
 
     public void write(HttpServletRequest request, HttpServletResponse response, ErrorCode error) throws IOException {
         if (error == CommonError.UNAUTHORIZED) response.setHeader(HttpHeaders.WWW_AUTHENTICATE, BEARER);
-        write(response, problems.create(request, error));
+        write(response, problems.create(request.getRequestURI(), error));
     }
 
     void write(HttpServletRequest request, HttpServletResponse response, TransportError error) throws IOException {
-        write(response, problems.create(request, error));
+        write(response, problems.create(request.getRequestURI(), error));
     }
 
-    private void write(HttpServletResponse response, ProblemDto problem) throws IOException {
-        response.setStatus(problem.getStatus());
-        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        json.writeValue(response.getOutputStream(), problem);
+    private void write(HttpServletResponse response, ProblemResponseDto body) throws IOException {
+        response.setStatus(body.getError().getStatus());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        json.writeValue(response.getOutputStream(), body);
     }
 }

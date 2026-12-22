@@ -10,7 +10,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -23,7 +22,7 @@ import java.time.Duration;
  * Slows down credential guessing and bulk registration, and rejects bodies no operation needs.
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
+@Order(RequestTraceFilter.ORDER + 1)
 class RequestLimitFilter extends OncePerRequestFilter {
     private static final int MAX_TRACKED_CLIENTS = 50_000;
     private final RequestLimitProperties limits;

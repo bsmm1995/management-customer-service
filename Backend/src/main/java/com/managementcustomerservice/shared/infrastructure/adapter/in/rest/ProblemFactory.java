@@ -1,36 +1,57 @@
 package com.managementcustomerservice.shared.infrastructure.adapter.in.rest;
 
 import com.managementcustomerservice.generated.model.ProblemDto;
+import com.managementcustomerservice.generated.model.ProblemResponseDto;
+import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.exception.ErrorCode;
 import com.managementcustomerservice.shared.domain.exception.ErrorKind;
 
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
-import java.time.Clock;
+import java.util.Arrays;
 import java.util.Locale;
 
+/**
+ * Builds the envelope shared by every failed response.
+ */
 @Component
 @RequiredArgsConstructor
-public class ProblemFactory {
+class ProblemFactory {
     private static final String TYPE_PREFIX = "urn:problem:customer-service:";
-    private final Clock clock;
+    private final ApiResponses responses;
 
-    public ProblemDto create(HttpServletRequest request, ErrorCode error) {
-        return create(request, statusOf(error.kind()), error.name(), error.message());
+    ProblemResponseDto create(String path, ErrorCode error) {
+        return create(path, statusOf(error.kind()), error.name(), error.message());
     }
 
-    public ProblemDto create(HttpServletRequest request, TransportError error) {
-        return create(request, error.status(), error.name(), error.message());
+    ProblemResponseDto create(String path, TransportError error) {
+        return create(path, error.status(), error.name(), error.message());
     }
 
-    private ProblemDto create(HttpServletRequest request, HttpStatus status, String code, String detail) {
+    /**
+     * Describes a failure that the framework or the container reports only as a status.
+     */
+    ProblemResponseDto create(String path, HttpStatusCode status) {
+        return TransportError.of(status).map(error -> create(path, error))
+            .orElseGet(() -> create(path, commonErrorOf(status)));
+    }
+
+    private ProblemResponseDto create(String path, HttpStatus status, String code, String detail) {
+        RequestTrace.recordError(code);
         var type = URI.create(TYPE_PREFIX + code.toLowerCase(Locale.ROOT).replace('_', '-'));
-        return new ProblemDto(type, status.getReasonPhrase(), status.value(), detail,
-            request.getRequestURI(), code, RequestTrace.currentId(), clock.instant());
+        var problem = new ProblemDto(type, status.getReasonPhrase(), status.value(), detail, path, code);
+        return new ProblemResponseDto(responses.metadata(), problem);
+    }
+
+    private static CommonError commonErrorOf(HttpStatusCode status) {
+        return Arrays.stream(new CommonError[] {CommonError.UNAUTHORIZED, CommonError.ACCESS_DENIED,
+            CommonError.RESOURCE_NOT_FOUND, CommonError.CONFLICT})
+            .filter(error -> statusOf(error.kind()).isSameCodeAs(status)).findFirst()
+            .orElse(CommonError.VALIDATION_FAILED);
     }
 
     private static HttpStatus statusOf(ErrorKind kind) {

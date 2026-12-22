@@ -11,6 +11,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import jakarta.persistence.Entity;
+import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -48,6 +49,7 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule controllersImplementTheContract = classes().that().areAnnotatedWith(RestController.class)
+        .and().areNotAssignableTo(ErrorController.class)
         .should().resideInAPackage("..infrastructure.adapter.in.rest..")
         .andShould().dependOnClassesThat().resideInAPackage("..generated.api..");
 

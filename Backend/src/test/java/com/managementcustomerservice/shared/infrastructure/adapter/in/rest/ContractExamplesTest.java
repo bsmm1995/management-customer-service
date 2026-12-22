@@ -144,7 +144,8 @@ class ContractExamplesTest {
         } else {
             assertThat(response.getStatus()).isEqualTo(401);
             assertThat(response.getHeader("WWW-Authenticate")).isEqualTo("Bearer");
-            assertThat(response.getContentType()).startsWith("application/problem+json");
+            assertThat(response.getContentType()).startsWith("application/json");
+            assertThat(json.readTree(response.getContentAsByteArray()).propertyNames()).containsExactlyInAnyOrder("meta", "error");
         }
     }
 

@@ -1,7 +1,9 @@
 package com.managementcustomerservice.shared.infrastructure.adapter.in.rest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -34,11 +36,17 @@ import com.managementcustomerservice.queue.application.port.in.TicketUseCase;
 import com.managementcustomerservice.reporting.application.port.in.DashboardUseCase;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,7 +54,9 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
+@ExtendWith(OutputCaptureExtension.class)
 @WebMvcTest(properties = "app.request-limits.attempts=3")
 @Import(RestTestApplication.class)
 @MockitoBean(types = {PasswordRecoveryUseCase.class, StaffManagementUseCase.class, ProfileUseCase.class,
@@ -72,19 +82,42 @@ class ProblemResponsesTest {
     @Test
     void invalidBodyListsItsFieldsWithoutEchoingValues() throws Exception {
         mvc.perform(login("10.0.0.1", "{\"username\":\"!\",\"password\":\"<script>\"}")).andExpect(status().isBadRequest())
-            .andExpect(content().contentType("application/problem+json"))
-            .andExpect(jsonPath("$.type").value("urn:problem:customer-service:validation-failed"))
-            .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-            .andExpect(jsonPath("$.errors[*].field").value(hasItem("username")))
+            .andExpect(content().contentType("application/json"))
+            .andExpect(jsonPath("$.error.type").value("urn:problem:customer-service:validation-failed"))
+            .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"))
+            .andExpect(jsonPath("$.error.errors[*].field").value(hasItem("username")))
             .andExpect(content().string(not(containsString("script"))));
         verifyNoInteractions(authentication);
+    }
+
+    @Test
+    void failureCarriesTheIdentifierOfItsHeaderAndLogLines(CapturedOutput output) throws Exception {
+        var response = mvc.perform(login("10.0.3.1", "{}")).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$.error").value(not(hasKey("requestId"))))
+            .andExpect(jsonPath("$.meta.timestamp").exists()).andReturn().getResponse();
+        String id = response.getHeader("X-Request-Id");
+        assertThat(JsonMapper.shared().readTree(response.getContentAsString()).at("/meta/requestId").asString()).isEqualTo(id);
+        assertThat(output.getOut().lines().filter(line -> line.contains("requestId=" + id)))
+            .anyMatch(line -> line.contains("route=" + LOGIN + " status=400 errorCode=VALIDATION_FAILED"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"400,VALIDATION_FAILED", "404,RESOURCE_NOT_FOUND", "405,METHOD_NOT_ALLOWED", "500,INTERNAL_SERVER_ERROR",
+        "503,SERVICE_UNAVAILABLE"})
+    void containerFailuresUseTheSameEnvelope(int status, String code) throws Exception {
+        mvc.perform(get("/error").requestAttr(RequestDispatcher.ERROR_STATUS_CODE, status)
+            .requestAttr(RequestDispatcher.ERROR_REQUEST_URI, CONTRACT).with(request -> {
+                request.setDispatcherType(DispatcherType.ERROR);
+                return request;
+            })).andExpect(status().is(status)).andExpect(jsonPath("$.meta.requestId").exists())
+            .andExpect(jsonPath("$.error.code").value(code)).andExpect(jsonPath("$.error.instance").value(CONTRACT));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"{", "[]", "{\"username\":\"operator1\",\"password\":\"Sample123\",\"role\":\"ADMIN\"}"})
     void malformedOrUnknownContentIsRejected(String body) throws Exception {
         mvc.perform(login("10.0.0." + body.length(), body)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+            .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
     }
 
     @Test
@@ -93,23 +126,23 @@ class ProblemResponsesTest {
         String body = "{\"username\":\"operator1\",\"password\":\"Sample123\"}";
         for (int i = 0; i < 3; i++) mvc.perform(login("10.0.1.1", body)).andExpect(status().isUnauthorized());
         mvc.perform(login("10.0.1.1", body)).andExpect(status().isTooManyRequests())
-            .andExpect(header().exists("Retry-After")).andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
+            .andExpect(header().exists("Retry-After")).andExpect(jsonPath("$.error.code").value("TOO_MANY_REQUESTS"));
         mvc.perform(login("10.0.1.2", body)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void oversizedBodyIsRejectedBeforeAuthentication() throws Exception {
         mvc.perform(login("10.0.2.1", "x".repeat(65_537))).andExpect(status().is(413))
-            .andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"));
+            .andExpect(jsonPath("$.error.code").value("PAYLOAD_TOO_LARGE"));
     }
 
     @Test
     void transportFailuresKeepTheProblemFormat() throws Exception {
         mvc.perform(put(CONTRACT).with(jwt())).andExpect(status().isMethodNotAllowed())
-            .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
+            .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
         mvc.perform(post(LOGIN).contentType("text/plain").content("x")).andExpect(status().isUnsupportedMediaType());
         mvc.perform(get("/api/v1/unknown").with(jwt())).andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+            .andExpect(jsonPath("$.error.code").value("RESOURCE_NOT_FOUND"));
         mvc.perform(delete("/api/v1/contracts/abc").with(jwt())).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/contracts?size=101").with(jwt())).andExpect(status().isBadRequest());
     }
@@ -121,7 +154,7 @@ class ProblemResponsesTest {
         mvc.perform(delete(CONTRACT).with(jwt())).andExpect(status().isConflict())
             .andExpect(content().string(not(containsString("secret"))));
         mvc.perform(delete(CONTRACT).with(jwt())).andExpect(status().isInternalServerError())
-            .andExpect(jsonPath("$.code").value("INTERNAL_SERVER_ERROR"))
+            .andExpect(jsonPath("$.error.code").value("INTERNAL_SERVER_ERROR"))
             .andExpect(content().string(not(containsString("secret"))));
     }
 
@@ -131,6 +164,6 @@ class ProblemResponsesTest {
         doThrow(new BusinessException(error)).when(contracts).archive(1);
         mvc.perform(delete(CONTRACT).with(jwt()))
             .andExpect(status().is(error == BillingError.INVALID_END_DATE ? 422 : 409))
-            .andExpect(jsonPath("$.code").value(error.name())).andExpect(jsonPath("$.detail").value(error.message()));
+            .andExpect(jsonPath("$.error.code").value(error.name())).andExpect(jsonPath("$.error.detail").value(error.message()));
     }
 }

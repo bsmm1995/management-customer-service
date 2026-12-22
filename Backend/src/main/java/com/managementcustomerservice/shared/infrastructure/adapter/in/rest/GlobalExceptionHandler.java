@@ -1,7 +1,7 @@
 package com.managementcustomerservice.shared.infrastructure.adapter.in.rest;
 
 import com.managementcustomerservice.generated.model.FieldViolationDto;
-import com.managementcustomerservice.generated.model.ProblemDto;
+import com.managementcustomerservice.generated.model.ProblemResponseDto;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 
@@ -35,57 +35,56 @@ class GlobalExceptionHandler {
     private final ProblemFactory problems;
 
     @ExceptionHandler(BusinessException.class)
-    ResponseEntity<ProblemDto> business(BusinessException exception, HttpServletRequest request) {
-        return respond(problems.create(request, exception.error()));
+    ResponseEntity<ProblemResponseDto> business(BusinessException exception, HttpServletRequest request) {
+        return respond(problems.create(request.getRequestURI(), exception.error()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ResponseEntity<ProblemDto> invalidBody(MethodArgumentNotValidException exception, HttpServletRequest request) {
+    ResponseEntity<ProblemResponseDto> invalidBody(MethodArgumentNotValidException exception, HttpServletRequest request) {
         return violations(request, exception.getFieldErrors().stream().map(FieldError::getField));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    ResponseEntity<ProblemDto> invalidParameter(ConstraintViolationException exception, HttpServletRequest request) {
+    ResponseEntity<ProblemResponseDto> invalidParameter(ConstraintViolationException exception, HttpServletRequest request) {
         return violations(request, exception.getConstraintViolations().stream()
             .map(violation -> lastNode(violation.getPropertyPath())));
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
-    ResponseEntity<ProblemDto> invalidArgument(HandlerMethodValidationException exception, HttpServletRequest request) {
+    ResponseEntity<ProblemResponseDto> invalidArgument(HandlerMethodValidationException exception, HttpServletRequest request) {
         return violations(request, exception.getParameterValidationResults().stream()
             .map(result -> result.getMethodParameter().getParameterName()));
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, TypeMismatchException.class})
-    ResponseEntity<ProblemDto> unreadable(HttpServletRequest request) {
-        return respond(problems.create(request, CommonError.VALIDATION_FAILED));
+    ResponseEntity<ProblemResponseDto> unreadable(HttpServletRequest request) {
+        return respond(problems.create(request.getRequestURI(), CommonError.VALIDATION_FAILED));
     }
 
     @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
-    ResponseEntity<ProblemDto> conflict(HttpServletRequest request) {
-        return respond(problems.create(request, CommonError.CONFLICT));
+    ResponseEntity<ProblemResponseDto> conflict(HttpServletRequest request) {
+        return respond(problems.create(request.getRequestURI(), CommonError.CONFLICT));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    ResponseEntity<ProblemDto> unknownRoute(HttpServletRequest request) {
-        return respond(problems.create(request, CommonError.RESOURCE_NOT_FOUND));
+    ResponseEntity<ProblemResponseDto> unknownRoute(HttpServletRequest request) {
+        return respond(problems.create(request.getRequestURI(), CommonError.RESOURCE_NOT_FOUND));
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<ProblemDto> unexpected(Exception exception, HttpServletRequest request) {
+    ResponseEntity<ProblemResponseDto> unexpected(Exception exception, HttpServletRequest request) {
         if (exception instanceof ErrorResponse response && response.getStatusCode().is4xxClientError()) {
-            return respond(TransportError.of(response.getStatusCode()).map(error -> problems.create(request, error))
-                .orElseGet(() -> problems.create(request, CommonError.VALIDATION_FAILED)));
+            return respond(problems.create(request.getRequestURI(), response.getStatusCode()));
         }
-        log.error("Unhandled failure of type {}", exception.getClass().getName());
-        return respond(problems.create(request, TransportError.INTERNAL_SERVER_ERROR));
+        log.error("Unhandled failure", exception);
+        return respond(problems.create(request.getRequestURI(), TransportError.INTERNAL_SERVER_ERROR));
     }
 
-    private ResponseEntity<ProblemDto> violations(HttpServletRequest request, Stream<String> fields) {
-        var problem = problems.create(request, CommonError.VALIDATION_FAILED);
-        problem.setErrors(fields.distinct().sorted().limit(MAX_VIOLATIONS)
+    private ResponseEntity<ProblemResponseDto> violations(HttpServletRequest request, Stream<String> fields) {
+        var body = problems.create(request.getRequestURI(), CommonError.VALIDATION_FAILED);
+        body.getError().setErrors(fields.distinct().sorted().limit(MAX_VIOLATIONS)
             .map(field -> new FieldViolationDto(field, INVALID_FIELD)).toList());
-        return respond(problem);
+        return respond(body);
     }
 
     private static String lastNode(Path path) {
@@ -93,7 +92,7 @@ class GlobalExceptionHandler {
         return text.substring(text.lastIndexOf('.') + 1);
     }
 
-    private static ResponseEntity<ProblemDto> respond(ProblemDto problem) {
-        return ResponseEntity.status(problem.getStatus()).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
+    private static ResponseEntity<ProblemResponseDto> respond(ProblemResponseDto body) {
+        return ResponseEntity.status(body.getError().getStatus()).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 }
