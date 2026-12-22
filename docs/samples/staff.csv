@@ -1,0 +1,7 @@
+username,email,role,password
+cajerosur01,cajerosur01@example.com,CASHIER,Ejemplo2026Sur
+cajerosur02,cajerosur02@example.com,CASHIER,Ejemplo2026Sur
+cajerovalle01,cajerovalle01@example.com,CASHIER,Ejemplo2026Valle
+cajerovalle02,cajerovalle02@example.com,CASHIER,Ejemplo2026Valle
+gestorsur01,gestorsur01@example.com,MANAGER,Ejemplo2026Sur
+gestorvalle01,gestorvalle01@example.com,MANAGER,Ejemplo2026Valle

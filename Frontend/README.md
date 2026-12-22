@@ -16,3 +16,12 @@ In CSV, quote values containing commas. Identifiers and phone numbers are text, 
 - Customers (cashier): `firstName,lastName,identification,email,phone,address,addressReference`.
 
 The browser checks the file before submitting rows in order to the same endpoints used for single records. Each row is saved on its own, so after a partial failure only the failed rows need another try.
+
+The [samples](../docs/samples) folder has valid files to try. Each one holds different records, so all of them can be imported into the same installation. A file can only be imported once, because usernames, emails and identifications are unique.
+
+| File | Sign in as | Section | Rows |
+| --- | --- | --- | --- |
+| [customers.xlsx](../docs/samples/customers.xlsx), [customers.csv](../docs/samples/customers.csv) | Cashier | Clientes | 12 each |
+| [staff.xlsx](../docs/samples/staff.xlsx), [staff.csv](../docs/samples/staff.csv) | Administrator | Usuarios | 6 each |
+
+The people are fictitious and the passwords are public, so use these files only in local installations.
