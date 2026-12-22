@@ -47,14 +47,14 @@ class QueueQueryAdapter implements QueueQueryPort {
     private final SqlPageReader pages;
     private final JdbcClient jdbc;
 
-    private record RegisterRow(long id, String name, RegisterOccupancy occupancy) {
+    private record RegisterRow(UUID id, String name, RegisterOccupancy occupancy) {
     }
 
-    private record AssignmentRow(long registerId, long id, String username) {
+    private record AssignmentRow(UUID registerId, UUID id, String username) {
     }
 
     @Override
-    public PageResult<CashRegisterView> findRegisters(PageQuery query, long accountId, UUID sessionId) {
+    public PageResult<CashRegisterView> findRegisters(PageQuery query, UUID accountId, UUID sessionId) {
         var page = pages.read(RegisterRow.class, query, REGISTERS, "name",
             Map.of("session", sessionId, "account", accountId, "pattern", SearchPattern.containing(query.text())));
         var cashiers = findCashiers(page.rows().stream().map(RegisterRow::id).toList());
@@ -63,7 +63,7 @@ class QueueQueryAdapter implements QueueQueryPort {
         return new PageResult<>(rows, page.page(), page.size(), page.total());
     }
 
-    private Map<Long, List<AssignedCashierView>> findCashiers(List<Long> registers) {
+    private Map<UUID, List<AssignedCashierView>> findCashiers(List<UUID> registers) {
         if (registers.isEmpty()) return Map.of();
         return jdbc.sql(CASHIERS).param("registers", registers).query(new DataClassRowMapper<>(AssignmentRow.class))
             .stream().collect(Collectors.groupingBy(AssignmentRow::registerId,

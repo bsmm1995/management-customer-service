@@ -6,13 +6,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface CashRegisterRepositoryPort {
-    Optional<CashRegister> findForUpdate(long id);
+    Optional<CashRegister> findForUpdate(UUID id);
 
     Optional<CashRegister> findBySessionForUpdate(UUID sessionId);
 
-    long save(CashRegister register);
+    UUID save(CashRegister register);
 
-    void retire(long id);
+    void retire(UUID id);
 
-    void releaseCashier(long cashierId);
+    void releaseCashier(UUID cashierId);
 }

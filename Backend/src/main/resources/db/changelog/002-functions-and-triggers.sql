@@ -10,7 +10,7 @@ $$;
 
 CREATE FUNCTION audit_change() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
-    actor bigint := coalesce(nullif(current_setting('app.actor',true),''),'0')::bigint;
+    actor uuid := coalesce(nullif(current_setting('app.actor',true),''),'00000000-0000-0000-0000-000000000000')::uuid;
     ip inet := nullif(current_setting('app.ip',true),'')::inet;
 BEGIN
     IF TG_OP='INSERT' THEN

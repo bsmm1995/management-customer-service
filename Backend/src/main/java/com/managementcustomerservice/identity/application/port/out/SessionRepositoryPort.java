@@ -7,13 +7,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface SessionRepositoryPort {
-    void open(UUID id, long accountId, Instant expiresAt);
+    void open(UUID id, UUID accountId, Instant expiresAt);
 
     void close(UUID id);
 
-    void closeAll(long accountId);
+    void closeAll(UUID accountId);
 
-    boolean isActive(UUID id, long accountId, Role role, Instant now);
+    boolean isActive(UUID id, UUID accountId, Role role, Instant now);
 
-    Optional<Long> findOwner(UUID id, Instant now);
+    Optional<UUID> findOwner(UUID id, Instant now);
 }

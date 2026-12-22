@@ -6,15 +6,16 @@ import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public interface CustomerRepositoryPort {
-    Optional<Customer> findForUpdate(long id);
+    Optional<Customer> findForUpdate(UUID id);
 
-    Optional<Long> findIdByAccount(long accountId);
+    Optional<UUID> findIdByAccount(UUID accountId);
 
-    long save(Customer customer);
+    UUID save(Customer customer);
 
-    void retire(long id);
+    void retire(UUID id);
 
     PageResult<CustomerView> search(PageQuery query);
 

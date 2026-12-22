@@ -11,12 +11,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.Instant;
+import java.util.UUID;
 
 class AccountRulesTest {
+    private static final UUID ACCOUNT_ID = UUID.randomUUID();
+    private static final UUID APPROVER = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2030-01-01T10:00:00Z");
 
     private static Account staff(AccountStatus status) {
-        return Account.builder().id(5L).username("cashier01").email("c@example.org").passwordHash("hash")
+        return Account.builder().id(ACCOUNT_ID).username("cashier01").email("c@example.org").passwordHash("hash")
             .role(Role.CASHIER).status(status).build();
     }
 
@@ -24,11 +27,11 @@ class AccountRulesTest {
     void proposedStaffWaitsForApproval() {
         var account = Account.proposedStaff("cashier01", "c@example.org", "hash", Role.CASHIER);
         assertThat(account.isActive()).isFalse();
-        account.approve(1, NOW);
+        account.approve(APPROVER, NOW);
         assertThat(account.isActive()).isTrue();
-        assertThat(account.getApproverId()).isEqualTo(1);
+        assertThat(account.getApproverId()).isEqualTo(APPROVER);
         assertThat(account.getApprovedAt()).isEqualTo(NOW);
-        assertRejected(IdentityError.INVALID_ACCOUNT_STATE, () -> account.approve(2, NOW));
+        assertRejected(IdentityError.INVALID_ACCOUNT_STATE, () -> account.approve(UUID.randomUUID(), NOW));
     }
 
     @ParameterizedTest
@@ -107,7 +110,7 @@ class AccountRulesTest {
 
     @Test
     void resetLinkExpiresAndLimitsRepetition() {
-        var reset = PasswordReset.issue("digest", 5, NOW);
+        var reset = PasswordReset.issue("digest", ACCOUNT_ID, NOW);
         assertThat(reset.isValid(NOW.plusSeconds(899))).isTrue();
         assertThat(reset.isValid(NOW.plusSeconds(900))).isFalse();
         assertThat(reset.blocksNewRequest(NOW.plusSeconds(59))).isTrue();

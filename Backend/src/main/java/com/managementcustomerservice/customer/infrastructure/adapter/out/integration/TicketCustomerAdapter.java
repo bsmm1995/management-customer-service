@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Answers the queue module, which must not depend on this one because registration issues tickets.
@@ -16,12 +17,12 @@ class TicketCustomerAdapter implements TicketCustomerPort {
     private final CustomerDirectoryUseCase customers;
 
     @Override
-    public void requireActive(long customerId) {
+    public void requireActive(UUID customerId) {
         customers.requireActive(customerId);
     }
 
     @Override
-    public Optional<Long> findIdByAccount(long accountId) {
+    public Optional<UUID> findIdByAccount(UUID accountId) {
         return customers.findIdByAccount(accountId);
     }
 }

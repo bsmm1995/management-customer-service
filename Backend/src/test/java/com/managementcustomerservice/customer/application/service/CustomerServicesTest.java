@@ -30,9 +30,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerServicesTest {
+    private static final UUID CUSTOMER = UUID.randomUUID();
+    private static final UUID ACCOUNT = UUID.randomUUID();
     private static final CustomerDetails DETAILS = new CustomerDetails("Ana", "Mora", "0912345678", "ana@example.org",
         "0991234567", "Sample street and number 10", "Next to the sample park");
     @Mock
@@ -48,42 +51,42 @@ class CustomerServicesTest {
     @InjectMocks
     private CustomerManagementService service;
 
-    private static Customer customer(Long account) {
-        return Customer.builder().id(3L).accountId(account).details(DETAILS).status(CustomerStatus.ACTIVE).build();
+    private static Customer customer(UUID account) {
+        return Customer.builder().id(CUSTOMER).accountId(account).details(DETAILS).status(CustomerStatus.ACTIVE).build();
     }
 
     @Test
     void registrationCreatesAccountCustomerAndSubscriptionTicket() {
-        when(accounts.open("customer01", DETAILS.email(), "Secret123")).thenReturn(7L);
-        when(customers.save(any())).thenReturn(3L);
-        long id = new CustomerRegistrationService(customers, accounts, tickets)
+        when(accounts.open("customer01", DETAILS.email(), "Secret123")).thenReturn(ACCOUNT);
+        when(customers.save(any())).thenReturn(CUSTOMER);
+        UUID id = new CustomerRegistrationService(customers, accounts, tickets)
             .register(new RegisterCustomerCommand(DETAILS, "customer01", "Secret123"));
-        assertThat(id).isEqualTo(3);
-        verify(tickets).issue(3, TicketType.SUBSCRIPTION);
+        assertThat(id).isEqualTo(CUSTOMER);
+        verify(tickets).issue(CUSTOMER, TicketType.SUBSCRIPTION);
     }
 
     @Test
     void deactivationBlocksTheLogin() {
-        when(customers.findForUpdate(3)).thenReturn(Optional.of(customer(7L)));
-        service.changeStatus(3, CustomerStatus.INACTIVE);
-        verify(accounts).changeAccess(7, false);
+        when(customers.findForUpdate(CUSTOMER)).thenReturn(Optional.of(customer(ACCOUNT)));
+        service.changeStatus(CUSTOMER, CustomerStatus.INACTIVE);
+        verify(accounts).changeAccess(ACCOUNT, false);
     }
 
     @Test
     void counterCustomerHasNoLoginToChange() {
-        when(customers.findForUpdate(3)).thenReturn(Optional.of(customer(null)));
-        service.changeStatus(3, CustomerStatus.INACTIVE);
-        service.retire(3);
+        when(customers.findForUpdate(CUSTOMER)).thenReturn(Optional.of(customer(null)));
+        service.changeStatus(CUSTOMER, CustomerStatus.INACTIVE);
+        service.retire(CUSTOMER);
         verifyNoInteractions(accounts);
-        verify(customers).retire(3);
+        verify(customers).retire(CUSTOMER);
     }
 
     @Test
     void currentContractPreventsRetirement() {
-        when(customers.findForUpdate(3)).thenReturn(Optional.of(customer(7L)));
-        when(contracts.hasCurrentContract(3)).thenReturn(true);
-        assertRejected(CommonError.ACTIVE_CONTRACT, () -> service.retire(3));
-        verify(customers, never()).retire(3);
+        when(customers.findForUpdate(CUSTOMER)).thenReturn(Optional.of(customer(ACCOUNT)));
+        when(contracts.hasCurrentContract(CUSTOMER)).thenReturn(true);
+        assertRejected(CommonError.ACTIVE_CONTRACT, () -> service.retire(CUSTOMER));
+        verify(customers, never()).retire(CUSTOMER);
         verifyNoInteractions(accounts);
     }
 
@@ -91,7 +94,7 @@ class CustomerServicesTest {
     void everyOperationNeedsACashier() {
         doThrow(new BusinessException(CommonError.ACCESS_DENIED)).when(currentUser).requireAnyRole(Role.CASHIER);
         assertRejected(CommonError.ACCESS_DENIED, () -> service.create(DETAILS));
-        assertRejected(CommonError.ACCESS_DENIED, () -> service.update(3, DETAILS));
+        assertRejected(CommonError.ACCESS_DENIED, () -> service.update(CUSTOMER, DETAILS));
         assertRejected(CommonError.ACCESS_DENIED, () -> service.search(new PageQuery(0, 10)));
         assertRejected(CommonError.ACCESS_DENIED, () -> service.findByIdentification("0912345678"));
         verifyNoInteractions(customers);

@@ -33,6 +33,7 @@ import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class AuthenticationServiceTest {
+    private static final UUID ACCOUNT_ID = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2030-01-01T10:00:00Z");
     @Mock
     private AccountRepositoryPort accounts;
@@ -52,16 +53,16 @@ class AuthenticationServiceTest {
     }
 
     private static Account account(AccountStatus status) {
-        return Account.builder().id(5L).username("cashier01").passwordHash("hash").role(Role.CASHIER).status(status).build();
+        return Account.builder().id(ACCOUNT_ID).username("cashier01").passwordHash("hash").role(Role.CASHIER).status(status).build();
     }
 
     @Test
     void validLoginOpensAThirtyMinuteSession() {
         when(accounts.findByUsernameForUpdate("cashier01")).thenReturn(Optional.of(account(AccountStatus.ACTIVE)));
         when(passwords.matches("secret", "hash")).thenReturn(true);
-        when(tokens.issue(eq(5L), eq(Role.CASHIER), any(), eq(NOW), eq(NOW.plusSeconds(1800)))).thenReturn("token");
+        when(tokens.issue(eq(ACCOUNT_ID), eq(Role.CASHIER), any(), eq(NOW), eq(NOW.plusSeconds(1800)))).thenReturn("token");
         assertThat(service.login("cashier01", "secret").token()).isEqualTo("token");
-        verify(sessions).open(any(), eq(5L), eq(NOW.plusSeconds(1800)));
+        verify(sessions).open(any(), eq(ACCOUNT_ID), eq(NOW.plusSeconds(1800)));
     }
 
     @Test

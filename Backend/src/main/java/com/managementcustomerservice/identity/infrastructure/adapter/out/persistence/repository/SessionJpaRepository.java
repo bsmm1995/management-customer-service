@@ -17,7 +17,7 @@ public interface SessionJpaRepository extends JpaRepository<SessionEntity, UUID>
         where s.id = :id and s.expiresAt > :now and a.id = :accountId and a.role = :role
         and a.status = :status and a.deletedAt is null
         """)
-    boolean isActive(UUID id, long accountId, Role role, AccountStatus status, Instant now);
+    boolean isActive(UUID id, UUID accountId, Role role, AccountStatus status, Instant now);
 
     Optional<SessionEntity> findByIdAndExpiresAtAfter(UUID id, Instant now);
 
@@ -27,5 +27,5 @@ public interface SessionJpaRepository extends JpaRepository<SessionEntity, UUID>
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from SessionEntity s where s.userId = :accountId")
-    void closeAll(long accountId);
+    void closeAll(UUID accountId);
 }

@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 class CashRegisterController implements CashRegistersApi {
@@ -33,37 +35,37 @@ class CashRegisterController implements CashRegistersApi {
     }
 
     @Override
-    public ResponseEntity<Void> updateCashRegister(Long id, CashRegisterRequestDto request) {
+    public ResponseEntity<Void> updateCashRegister(UUID id, CashRegisterRequestDto request) {
         registers.rename(id, request.getName());
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> deleteCashRegister(Long id) {
+    public ResponseEntity<Void> deleteCashRegister(UUID id) {
         registers.retire(id);
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> assignCashier(Long id, CashierAssignmentRequestDto request) {
+    public ResponseEntity<Void> assignCashier(UUID id, CashierAssignmentRequestDto request) {
         registers.assignCashier(id, request.getCashierId());
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> unassignCashier(Long id, Long cashierId) {
+    public ResponseEntity<Void> unassignCashier(UUID id, UUID cashierId) {
         registers.releaseCashier(id, cashierId);
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> openCashRegister(Long id) {
+    public ResponseEntity<Void> openCashRegister(UUID id) {
         registers.open(id);
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> closeCashRegister(Long id) {
+    public ResponseEntity<Void> closeCashRegister(UUID id) {
         registers.close(id);
         return responses.noContent();
     }

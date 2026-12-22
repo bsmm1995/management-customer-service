@@ -12,53 +12,60 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 class TicketRulesTest {
+    private static final UUID CUSTOMER = UUID.randomUUID();
+    private static final UUID REGISTER_ID = UUID.randomUUID();
+    private static final UUID CASHIER = UUID.randomUUID();
+    private static final UUID MANAGER = UUID.randomUUID();
+    private static final UUID OTHER = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2030-01-01T10:00:00Z");
-    private static final CashRegister REGISTER = CashRegister.builder().id(3L).name("A01").cashierIds(List.of(7L)).build();
+    private static final CashRegister REGISTER = CashRegister.builder().id(REGISTER_ID).name("A01").cashierIds(List.of(CASHIER)).build();
 
     private static Ticket waiting() {
-        return Ticket.issue(1, TicketType.PAYMENT, "PS0001", LocalDate.of(2030, 1, 1));
+        return Ticket.issue(CUSTOMER, TicketType.PAYMENT, "PS0001", LocalDate.of(2030, 1, 1));
     }
 
     private static Ticket started() {
         var ticket = waiting();
-        ticket.assign(REGISTER, 7, 9);
-        ticket.start(3, 7);
+        ticket.assign(REGISTER, CASHIER, MANAGER);
+        ticket.start(REGISTER_ID, CASHIER);
         return ticket;
     }
 
     @Test
     void assignmentNeedsAWaitingTicketAndAnAssignedCashier() {
-        assertRejected(QueueError.CASHIER_NOT_ASSIGNED, () -> waiting().assign(REGISTER, 8, 9));
-        assertRejected(QueueError.TICKET_NOT_WAITING, () -> started().assign(REGISTER, 7, 9));
+        assertRejected(QueueError.CASHIER_NOT_ASSIGNED, () -> waiting().assign(REGISTER, OTHER, MANAGER));
+        assertRejected(QueueError.TICKET_NOT_WAITING, () -> started().assign(REGISTER, CASHIER, MANAGER));
         var ticket = waiting();
-        ticket.assign(REGISTER, 7, 9);
+        ticket.assign(REGISTER, CASHIER, MANAGER);
         assertThat(ticket).extracting(Ticket::getRegisterId, Ticket::getCashierId, Ticket::getManagerId)
-            .containsExactly(3L, 7L, 9L);
+            .containsExactly(REGISTER_ID, CASHIER, MANAGER);
     }
 
     @Test
     void startsOnlyAtItsRegisterWithItsCashier() {
-        assertRejected(QueueError.TICKET_MISMATCH, () -> waiting().start(3, 7));
+        assertRejected(QueueError.TICKET_MISMATCH, () -> waiting().start(REGISTER_ID, CASHIER));
         var ticket = waiting();
-        ticket.assign(REGISTER, 7, 9);
-        assertRejected(QueueError.TICKET_MISMATCH, () -> ticket.start(4, 7));
-        assertRejected(QueueError.TICKET_MISMATCH, () -> ticket.start(3, 8));
-        ticket.start(3, 7);
+        ticket.assign(REGISTER, CASHIER, MANAGER);
+        assertRejected(QueueError.TICKET_MISMATCH, () -> ticket.start(OTHER, CASHIER));
+        assertRejected(QueueError.TICKET_MISMATCH, () -> ticket.start(REGISTER_ID, OTHER));
+        ticket.start(REGISTER_ID, CASHIER);
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
-        assertRejected(QueueError.TICKET_NOT_WAITING, () -> ticket.start(3, 7));
+        assertRejected(QueueError.TICKET_NOT_WAITING, () -> ticket.start(REGISTER_ID, CASHIER));
     }
 
     @Test
     void completesOnlyTheMatchingOperation() {
-        assertRejected(QueueError.TICKET_MISMATCH, () -> waiting().complete(TicketType.PAYMENT, 1, 3, 7, NOW));
-        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.CHANGE_PLAN, 1, 3, 7, NOW));
-        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.PAYMENT, 2, 3, 7, NOW));
-        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.PAYMENT, 1, 4, 7, NOW));
-        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.PAYMENT, 1, 3, 8, NOW));
+        assertRejected(QueueError.TICKET_MISMATCH, () -> waiting().complete(TicketType.PAYMENT, CUSTOMER, REGISTER_ID, CASHIER, NOW));
+        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.CHANGE_PLAN, CUSTOMER, REGISTER_ID, CASHIER, NOW));
+        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.PAYMENT, OTHER, REGISTER_ID, CASHIER, NOW));
+        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.PAYMENT, CUSTOMER, OTHER, CASHIER, NOW));
+        assertRejected(QueueError.TICKET_MISMATCH, () -> started().complete(TicketType.PAYMENT, CUSTOMER, REGISTER_ID, OTHER, NOW));
         var ticket = started();
-        ticket.complete(TicketType.PAYMENT, 1, 3, 7, NOW);
+        // A request brings its own instance of the identifier.
+        ticket.complete(TicketType.PAYMENT, UUID.fromString(CUSTOMER.toString()), REGISTER_ID, CASHIER, NOW);
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.COMPLETED);
         assertThat(ticket.getCompletedAt()).isEqualTo(NOW);
     }

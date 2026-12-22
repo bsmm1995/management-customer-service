@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -40,20 +41,20 @@ class TicketService implements TicketUseCase, TicketCompletionUseCase {
     private final Clock clock;
 
     @Override
-    public long createAtCounter(long customerId, TicketType type) {
+    public UUID createAtCounter(UUID customerId, TicketType type) {
         currentUser.requireAnyRole(Role.CASHIER);
         return issuance.issue(customerId, type);
     }
 
     @Override
-    public long requestOwn(TicketType type) {
+    public UUID requestOwn(TicketType type) {
         currentUser.requireAnyRole(Role.CUSTOMER);
-        long customer = customers.findIdByAccount(currentUser.id()).orElseThrow(BusinessException::notFound);
+        UUID customer = customers.findIdByAccount(currentUser.id()).orElseThrow(BusinessException::notFound);
         return issuance.issue(customer, type);
     }
 
     @Override
-    public void assign(long id, long registerId, long cashierId) {
+    public void assign(UUID id, UUID registerId, UUID cashierId) {
         currentUser.requireAnyRole(Role.MANAGER);
         staff.requireActiveCashier(cashierId);
         var register = registers.findForUpdate(registerId).orElseThrow(BusinessException::notFound);
@@ -63,7 +64,7 @@ class TicketService implements TicketUseCase, TicketCompletionUseCase {
     }
 
     @Override
-    public void start(long id) {
+    public void start(UUID id) {
         currentUser.requireAnyRole(Role.CASHIER);
         var register = findOpenRegister();
         var ticket = find(id);
@@ -73,7 +74,7 @@ class TicketService implements TicketUseCase, TicketCompletionUseCase {
     }
 
     @Override
-    public void complete(long ticketId, TicketType operation, long customerId) {
+    public void complete(UUID ticketId, TicketType operation, UUID customerId) {
         currentUser.requireAnyRole(Role.CASHIER);
         var register = findOpenRegister();
         var ticket = find(ticketId);
@@ -82,7 +83,7 @@ class TicketService implements TicketUseCase, TicketCompletionUseCase {
     }
 
     @Override
-    public void cancel(long id) {
+    public void cancel(UUID id) {
         currentUser.requireAnyRole(Role.MANAGER);
         find(id).requireWaiting();
         tickets.retire(id);
@@ -94,7 +95,7 @@ class TicketService implements TicketUseCase, TicketCompletionUseCase {
         return queries.findTickets(query, new TicketViewer(currentUser.id(), currentUser.role()), status);
     }
 
-    private Ticket find(long id) {
+    private Ticket find(UUID id) {
         return tickets.findForUpdate(id).orElseThrow(BusinessException::notFound);
     }
 

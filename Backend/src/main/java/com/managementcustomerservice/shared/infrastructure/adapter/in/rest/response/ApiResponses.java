@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
+import java.util.UUID;
 
 /**
  * Builds the envelope shared by every successful response.
@@ -32,11 +33,11 @@ public class ApiResponses {
         return new PageMetadataDto(RequestTrace.currentId(), clock.instant(), pagination);
     }
 
-    public ResponseEntity<ResourceReferenceResponseDto> created(long id) {
+    public ResponseEntity<ResourceReferenceResponseDto> created(UUID id) {
         return ResponseEntity.status(HttpStatus.CREATED).body(reference(id));
     }
 
-    public ResourceReferenceResponseDto reference(long id) {
+    public ResourceReferenceResponseDto reference(UUID id) {
         return new ResourceReferenceResponseDto(metadata(), new ResourceReferenceDto(id));
     }
 

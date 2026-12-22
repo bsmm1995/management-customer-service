@@ -6,6 +6,8 @@ import com.managementcustomerservice.queue.application.port.out.TicketRepository
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 /**
  * Answers the identity module about the work of a cashier.
  */
@@ -16,12 +18,12 @@ class CashierWorkAdapter implements CashierWorkPort {
     private final CashRegisterRepositoryPort registers;
 
     @Override
-    public boolean hasOpenTickets(long cashierId) {
+    public boolean hasOpenTickets(UUID cashierId) {
         return tickets.hasOpenTicketsForCashier(cashierId);
     }
 
     @Override
-    public void releaseAssignments(long cashierId) {
+    public void releaseAssignments(UUID cashierId) {
         registers.releaseCashier(cashierId);
     }
 }

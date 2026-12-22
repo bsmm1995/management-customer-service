@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -25,7 +26,7 @@ class TicketIssuanceService implements TicketIssuanceUseCase {
     private final Clock clock;
 
     @Override
-    public long issue(long customerId, TicketType type) {
+    public UUID issue(UUID customerId, TicketType type) {
         customers.requireActive(customerId);
         BusinessException.require(!type.requiresContract() || contracts.hasCurrentContract(customerId),
             QueueError.CONTRACT_REQUIRED);
@@ -35,7 +36,7 @@ class TicketIssuanceService implements TicketIssuanceUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean hasOpenTickets(long customerId) {
+    public boolean hasOpenTickets(UUID customerId) {
         return tickets.hasOpenTicketsForCustomer(customerId);
     }
 }

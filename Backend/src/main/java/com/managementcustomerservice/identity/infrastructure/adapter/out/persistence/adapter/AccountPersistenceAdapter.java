@@ -20,6 +20,7 @@ import java.time.Clock;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -32,7 +33,7 @@ class AccountPersistenceAdapter implements AccountRepositoryPort {
     private final Clock clock;
 
     @Override
-    public Optional<Account> findForUpdate(long id) {
+    public Optional<Account> findForUpdate(UUID id) {
         return repository.findForUpdate(id).map(mapper::toDomain);
     }
 
@@ -52,7 +53,7 @@ class AccountPersistenceAdapter implements AccountRepositoryPort {
     }
 
     @Override
-    public long save(Account account) {
+    public UUID save(Account account) {
         var entity = account.getId() == null ? new StaffEntity() : repository.getReferenceById(account.getId());
         mapper.update(account, entity);
         entity.setApprovedBy(account.getApproverId() == null ? null : repository.getReferenceById(account.getApproverId()));
@@ -60,7 +61,7 @@ class AccountPersistenceAdapter implements AccountRepositoryPort {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         var entity = repository.getReferenceById(id);
         entity.retire(clock.instant());
         repository.saveAndFlush(entity);
@@ -73,7 +74,7 @@ class AccountPersistenceAdapter implements AccountRepositoryPort {
     }
 
     @Override
-    public PageResult<UserView> findPendingStaff(PageQuery query, long creator) {
+    public PageResult<UserView> findPendingStaff(PageQuery query, UUID creator) {
         return Pages.toResult(repository.findByCreator(STAFF, AccountStatus.PENDING, creator,
             SearchPattern.containing(query.text()), Pages.newestFirst(query)), mapper::toUserView);
     }

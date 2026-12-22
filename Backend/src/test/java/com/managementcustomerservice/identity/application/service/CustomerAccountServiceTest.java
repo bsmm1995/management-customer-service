@@ -3,7 +3,6 @@ package com.managementcustomerservice.identity.application.service;
 import static com.managementcustomerservice.shared.domain.BusinessAssertions.assertRejected;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -29,10 +28,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerAccountServiceTest {
-    private static final long ACCOUNT_ID = 7;
+    private static final UUID ACCOUNT_ID = UUID.randomUUID();
     @Mock
     private AccountRepositoryPort accounts;
     @Mock
@@ -99,7 +99,7 @@ class CustomerAccountServiceTest {
         assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.changeAccess(ACCOUNT_ID, false));
         assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.retire(ACCOUNT_ID));
         verify(accounts, never()).save(any());
-        verify(accounts, never()).retire(anyLong());
+        verify(accounts, never()).retire(any());
         verifyNoInteractions(sessions);
     }
 

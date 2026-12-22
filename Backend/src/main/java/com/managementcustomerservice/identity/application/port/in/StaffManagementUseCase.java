@@ -7,14 +7,16 @@ import com.managementcustomerservice.identity.application.dto.view.UserView;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 
+import java.util.UUID;
+
 public interface StaffManagementUseCase {
-    long create(CreateStaffCommand command);
+    UUID create(CreateStaffCommand command);
 
-    void update(long id, UpdateStaffCommand command);
+    void update(UUID id, UpdateStaffCommand command);
 
-    void approve(long id);
+    void approve(UUID id);
 
-    void retire(long id);
+    void retire(UUID id);
 
     PageResult<UserView> list(PageQuery query);
 

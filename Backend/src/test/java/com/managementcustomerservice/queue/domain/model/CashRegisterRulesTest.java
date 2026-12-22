@@ -12,44 +12,51 @@ import java.util.List;
 import java.util.UUID;
 
 class CashRegisterRulesTest {
+    private static final UUID CASHIER = UUID.randomUUID();
+    private static final UUID OTHER_CASHIER = UUID.randomUUID();
     private static final UUID SESSION = UUID.randomUUID();
 
-    private static CashRegister register(Long... cashiers) {
-        return CashRegister.builder().id(1L).name("A01").cashierIds(List.of(cashiers)).build();
+    private static CashRegister register(UUID... cashiers) {
+        return CashRegister.builder().id(UUID.randomUUID()).name("A01").cashierIds(List.of(cashiers)).build();
+    }
+
+    // Requests bring their own instance, so the rules must compare values and not references.
+    private static UUID sameValue(UUID id) {
+        return UUID.fromString(id.toString());
     }
 
     @Test
     void holdsTwoDifferentCashiers() {
         var register = CashRegister.named("A01");
-        register.assign(1);
-        assertRejected(QueueError.CASHIER_ALREADY_ASSIGNED, () -> register.assign(1));
-        register.assign(2);
-        assertThat(register.getCashierIds()).containsExactly(1L, 2L);
-        assertRejected(QueueError.CASH_REGISTER_CAPACITY_EXCEEDED, () -> register.assign(3));
+        register.assign(CASHIER);
+        assertRejected(QueueError.CASHIER_ALREADY_ASSIGNED, () -> register.assign(CASHIER));
+        register.assign(OTHER_CASHIER);
+        assertThat(register.getCashierIds()).containsExactly(CASHIER, OTHER_CASHIER);
+        assertRejected(QueueError.CASH_REGISTER_CAPACITY_EXCEEDED, () -> register.assign(UUID.randomUUID()));
     }
 
     @Test
     void onlyAnAssignedCashierOpensAFreeRegister() {
-        assertRejected(QueueError.CASHIER_NOT_ASSIGNED, () -> register(1L).open(SESSION, 2, null, null));
-        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(1L, 2L).open(SESSION, 1, 2L, null));
-        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(1L, 2L).open(SESSION, 1, null, 2L));
-        var register = register(1L);
-        register.open(SESSION, 1, null, null);
+        assertRejected(QueueError.CASHIER_NOT_ASSIGNED, () -> register(CASHIER).open(SESSION, OTHER_CASHIER, null, null));
+        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(CASHIER, OTHER_CASHIER).open(SESSION, CASHIER, OTHER_CASHIER, null));
+        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(CASHIER, OTHER_CASHIER).open(SESSION, CASHIER, null, OTHER_CASHIER));
+        var register = register(CASHIER);
+        register.open(SESSION, CASHIER, null, null);
         assertThat(register.getSessionId()).isEqualTo(SESSION);
     }
 
     @Test
     void cashierRecoversTheRegisterAfterANewLogin() {
-        var register = register(1L);
-        register.open(SESSION, 1, 1L, 1L);
+        var register = register(CASHIER);
+        register.open(SESSION, sameValue(CASHIER), CASHIER, CASHIER);
         assertThat(register.getSessionId()).isEqualTo(SESSION);
     }
 
     @Test
     void closesOnlyFromItsSessionAndWithoutService() {
-        var register = register(1L);
+        var register = register(CASHIER);
         assertRejected(QueueError.CASH_REGISTER_NOT_OPEN, () -> register.close(SESSION, false));
-        register.open(SESSION, 1, null, null);
+        register.open(SESSION, CASHIER, null, null);
         assertRejected(QueueError.CASH_REGISTER_NOT_OPEN, () -> register.close(UUID.randomUUID(), false));
         assertRejected(QueueError.SERVICE_IN_PROGRESS, () -> register.close(SESSION, true));
         register.close(SESSION, false);
@@ -58,20 +65,20 @@ class CashRegisterRulesTest {
 
     @Test
     void workingCashierCannotBeReleased() {
-        assertRejected(QueueError.CASHIER_NOT_ASSIGNED, () -> register(1L).release(2, null, null));
-        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(1L).release(1, 1L, null));
-        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(1L).release(1, null, 1L));
-        var register = register(1L, 2L);
-        register.release(1, 2L, 2L);
-        assertThat(register.getCashierIds()).containsExactly(2L);
+        assertRejected(QueueError.CASHIER_NOT_ASSIGNED, () -> register(CASHIER).release(OTHER_CASHIER, null, null));
+        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(CASHIER).release(sameValue(CASHIER), CASHIER, null));
+        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(CASHIER).release(sameValue(CASHIER), null, CASHIER));
+        var register = register(CASHIER, OTHER_CASHIER);
+        register.release(sameValue(CASHIER), OTHER_CASHIER, OTHER_CASHIER);
+        assertThat(register.getCashierIds()).containsExactly(OTHER_CASHIER);
     }
 
     @Test
     void registerInUseCannotRetire() {
-        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(1L).ensureCanRetire(1L, false));
-        assertRejected(CommonError.OPEN_TICKETS, () -> register(1L).ensureCanRetire(null, true));
-        var register = register(1L);
-        register.open(SESSION, 1, null, null);
+        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> register(CASHIER).ensureCanRetire(CASHIER, false));
+        assertRejected(CommonError.OPEN_TICKETS, () -> register(CASHIER).ensureCanRetire(null, true));
+        var register = register(CASHIER);
+        register.open(SESSION, CASHIER, null, null);
         assertThatCode(() -> register.ensureCanRetire(null, false)).doesNotThrowAnyException();
         register.vacate();
         assertThat(register.getCashierIds()).isEmpty();

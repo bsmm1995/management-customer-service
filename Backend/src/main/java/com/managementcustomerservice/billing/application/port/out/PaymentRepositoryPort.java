@@ -5,10 +5,12 @@ import com.managementcustomerservice.billing.domain.model.Payment;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 
-public interface PaymentRepositoryPort {
-    long save(Payment payment);
+import java.util.UUID;
 
-    void retire(long id);
+public interface PaymentRepositoryPort {
+    UUID save(Payment payment);
+
+    void retire(UUID id);
 
     PageResult<PaymentView> search(PageQuery query);
 }

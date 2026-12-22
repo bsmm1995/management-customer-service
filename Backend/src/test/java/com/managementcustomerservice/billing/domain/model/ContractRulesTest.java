@@ -13,50 +13,62 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 class ContractRulesTest {
+    private static final UUID CONTRACT = UUID.randomUUID();
+    private static final UUID CUSTOMER = UUID.randomUUID();
+    private static final UUID PLAN = UUID.randomUUID();
+    private static final UUID NEXT_PLAN = UUID.randomUUID();
+    private static final UUID METHOD = UUID.randomUUID();
+    private static final UUID NEXT_METHOD = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2030, 1, 1);
     private static final LocalDate END = TODAY.plusYears(1);
 
     private static Contract contract(ContractStatus status, LocalDate end) {
-        return Contract.builder().id(9L).customerId(1).serviceId(2).methodId(3).startDate(TODAY.minusYears(1))
+        return Contract.builder().id(CONTRACT).customerId(CUSTOMER).serviceId(PLAN).methodId(METHOD).startDate(TODAY.minusYears(1))
             .endDate(end).status(status).build();
+    }
+
+    // Requests bring their own instance, so the rules must compare values and not references.
+    private static UUID sameValue(UUID id) {
+        return UUID.fromString(id.toString());
     }
 
     @Test
     void signsFromTodayUntilAFutureDate() {
-        var contract = Contract.sign(new ContractTerms(1, 2, 3, TODAY.plusDays(1)), TODAY);
+        var contract = Contract.sign(new ContractTerms(CUSTOMER, PLAN, METHOD, TODAY.plusDays(1)), TODAY);
         assertThat(contract.getStatus()).isEqualTo(ContractStatus.ACTIVE);
         assertThat(contract.getStartDate()).isEqualTo(TODAY);
-        assertRejected(BillingError.INVALID_END_DATE, () -> Contract.sign(new ContractTerms(1, 2, 3, TODAY), TODAY));
+        assertRejected(BillingError.INVALID_END_DATE, () -> Contract.sign(new ContractTerms(CUSTOMER, PLAN, METHOD, TODAY), TODAY));
     }
 
     @Test
     void renewalReplacesTheContractAndKeepsItsTerms() {
         var contract = contract(ContractStatus.ACTIVE, END);
-        var renewal = contract.renewWith(5, TODAY);
+        var renewal = contract.renewWith(NEXT_PLAN, TODAY);
         assertThat(contract.getStatus()).isEqualTo(ContractStatus.REPLACED);
         assertThat(renewal).extracting(Contract::getCustomerId, Contract::getServiceId, Contract::getMethodId,
             Contract::getPreviousId, Contract::getStartDate, Contract::getEndDate, Contract::getStatus)
-            .containsExactly(1L, 5L, 3L, 9L, TODAY, END, ContractStatus.RENEWED);
+            .containsExactly(CUSTOMER, NEXT_PLAN, METHOD, CONTRACT, TODAY, END, ContractStatus.RENEWED);
     }
 
     @Test
     void changesNeedADifferentTarget() {
-        assertRejected(BillingError.SAME_SERVICE, () -> contract(ContractStatus.ACTIVE, END).renewWith(2, TODAY));
+        assertRejected(BillingError.SAME_SERVICE, () -> contract(ContractStatus.ACTIVE, END).renewWith(sameValue(PLAN), TODAY));
         assertRejected(BillingError.SAME_PAYMENT_METHOD,
-            () -> contract(ContractStatus.ACTIVE, END).changePaymentMethod(3, TODAY));
+            () -> contract(ContractStatus.ACTIVE, END).changePaymentMethod(sameValue(METHOD), TODAY));
         var contract = contract(ContractStatus.RENEWED, END);
-        contract.changePaymentMethod(4, TODAY);
-        assertThat(contract.getMethodId()).isEqualTo(4);
+        contract.changePaymentMethod(NEXT_METHOD, TODAY);
+        assertThat(contract.getMethodId()).isEqualTo(NEXT_METHOD);
     }
 
     @ParameterizedTest
     @EnumSource(value = ContractStatus.class, names = {"REPLACED", "CANCELLED"})
     void closedContractsCannotChange(ContractStatus status) {
         var contract = contract(status, END);
-        assertRejected(BillingError.CONTRACT_NOT_CURRENT, () -> contract.renewWith(5, TODAY));
-        assertRejected(BillingError.CONTRACT_NOT_CURRENT, () -> contract.changePaymentMethod(5, TODAY));
+        assertRejected(BillingError.CONTRACT_NOT_CURRENT, () -> contract.renewWith(NEXT_PLAN, TODAY));
+        assertRejected(BillingError.CONTRACT_NOT_CURRENT, () -> contract.changePaymentMethod(NEXT_METHOD, TODAY));
         assertRejected(BillingError.CONTRACT_NOT_CURRENT, () -> contract.cancel(TODAY));
         assertThatCode(() -> contract.ensureCanArchive(TODAY)).doesNotThrowAnyException();
     }
@@ -93,7 +105,7 @@ class ContractRulesTest {
     @Test
     void planNeedsSpeed() {
         var price = new Money(BigDecimal.TEN);
-        assertThat(new ServicePlan(1L, "Plan", "Home", "Router", 1, price).speedMbps()).isEqualTo(1);
-        assertRejected(CommonError.VALIDATION_FAILED, () -> new ServicePlan(1L, "Plan", "Home", "Router", 0, price));
+        assertThat(new ServicePlan(PLAN, "Plan", "Home", "Router", 1, price).speedMbps()).isEqualTo(1);
+        assertRejected(CommonError.VALIDATION_FAILED, () -> new ServicePlan(PLAN, "Plan", "Home", "Router", 0, price));
     }
 }

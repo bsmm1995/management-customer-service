@@ -26,6 +26,7 @@ public interface BillingEntityMapper {
     Contract toDomain(ContractEntity entity);
 
     @Mapping(target = "contractId", source = "contract.id")
+    @Mapping(target = "contractNumber", source = "contract.number")
     @Mapping(target = "paidAt", source = "createdAt")
     PaymentView toView(PaymentEntity entity);
 

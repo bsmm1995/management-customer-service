@@ -36,10 +36,15 @@ import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class TicketServiceTest {
+    private static final UUID REGISTER_ID = UUID.randomUUID();
+    private static final UUID CASHIER = UUID.randomUUID();
+    private static final UUID CUSTOMER = UUID.randomUUID();
+    private static final UUID TICKET = UUID.randomUUID();
+    private static final UUID ACCOUNT = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2030-01-01T03:00:00Z");
     private static final Clock CLOCK = Clock.fixed(NOW, ZoneId.of("America/Guayaquil"));
     private static final UUID SESSION = UUID.randomUUID();
-    private static final CashRegister REGISTER = CashRegister.builder().id(3L).cashierIds(List.of(7L)).build();
+    private static final CashRegister REGISTER = CashRegister.builder().id(REGISTER_ID).cashierIds(List.of(CASHIER)).build();
     @Mock
     private TicketRepositoryPort tickets;
     @Mock
@@ -63,44 +68,44 @@ class TicketServiceTest {
     }
 
     private static Ticket ticket(TicketStatus status) {
-        return Ticket.builder().id(1L).customerId(2).type(TicketType.PAYMENT).status(status).registerId(3L).cashierId(7L).build();
+        return Ticket.builder().id(TICKET).customerId(CUSTOMER).type(TicketType.PAYMENT).status(status).registerId(REGISTER_ID).cashierId(CASHIER).build();
     }
 
     private void openRegister() {
         when(currentUser.sessionId()).thenReturn(SESSION);
         when(registers.findBySessionForUpdate(SESSION)).thenReturn(Optional.of(REGISTER));
-        when(currentUser.id()).thenReturn(7L);
+        when(currentUser.id()).thenReturn(CASHIER);
     }
 
     @Test
     void ticketsUseTheEcuadorianDay() {
         when(tickets.nextCode(TicketType.SUBSCRIPTION, LocalDate.of(2029, 12, 31))).thenReturn("CS0001");
-        when(tickets.save(any())).thenReturn(1L);
-        assertThat(service.createAtCounter(2, TicketType.SUBSCRIPTION)).isEqualTo(1);
-        verify(customers).requireActive(2);
+        when(tickets.save(any())).thenReturn(TICKET);
+        assertThat(service.createAtCounter(CUSTOMER, TicketType.SUBSCRIPTION)).isEqualTo(TICKET);
+        verify(customers).requireActive(CUSTOMER);
     }
 
     @Test
     void operationsNeedAContract() {
-        assertRejected(QueueError.CONTRACT_REQUIRED, () -> service.createAtCounter(2, TicketType.PAYMENT));
+        assertRejected(QueueError.CONTRACT_REQUIRED, () -> service.createAtCounter(CUSTOMER, TicketType.PAYMENT));
         verifyNoInteractions(tickets);
     }
 
     @Test
     void customerCanOnlyRequestForTheirOwnRecord() {
-        when(currentUser.id()).thenReturn(20L);
-        when(customers.findIdByAccount(20)).thenReturn(Optional.of(2L));
+        when(currentUser.id()).thenReturn(ACCOUNT);
+        when(customers.findIdByAccount(ACCOUNT)).thenReturn(Optional.of(CUSTOMER));
         when(tickets.nextCode(any(), any())).thenReturn("CS0001");
         service.requestOwn(TicketType.SUBSCRIPTION);
-        verify(customers).requireActive(2);
+        verify(customers).requireActive(CUSTOMER);
     }
 
     @Test
     void oneServiceAtATime() {
         openRegister();
-        when(tickets.findForUpdate(1)).thenReturn(Optional.of(ticket(TicketStatus.WAITING)));
-        when(tickets.findServingCashier(3)).thenReturn(Optional.of(7L));
-        assertRejected(QueueError.SERVICE_IN_PROGRESS, () -> service.start(1));
+        when(tickets.findForUpdate(TICKET)).thenReturn(Optional.of(ticket(TicketStatus.WAITING)));
+        when(tickets.findServingCashier(REGISTER_ID)).thenReturn(Optional.of(CASHIER));
+        assertRejected(QueueError.SERVICE_IN_PROGRESS, () -> service.start(TICKET));
         verify(tickets, never()).save(any());
     }
 
@@ -108,25 +113,25 @@ class TicketServiceTest {
     void startNeedsAnOpenRegister() {
         when(currentUser.sessionId()).thenReturn(SESSION);
         when(registers.findBySessionForUpdate(SESSION)).thenReturn(Optional.empty());
-        assertRejected(QueueError.CASH_REGISTER_NOT_OPEN, () -> service.start(1));
+        assertRejected(QueueError.CASH_REGISTER_NOT_OPEN, () -> service.start(TICKET));
     }
 
     @Test
     void completionIsPersisted() {
         openRegister();
         var ticket = ticket(TicketStatus.IN_PROGRESS);
-        when(tickets.findForUpdate(1)).thenReturn(Optional.of(ticket));
-        service.complete(1, TicketType.PAYMENT, 2);
+        when(tickets.findForUpdate(TICKET)).thenReturn(Optional.of(ticket));
+        service.complete(TICKET, TicketType.PAYMENT, CUSTOMER);
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.COMPLETED);
         verify(tickets).save(ticket);
     }
 
     @Test
     void onlyWaitingTicketsAreCancelled() {
-        when(tickets.findForUpdate(1)).thenReturn(Optional.of(ticket(TicketStatus.IN_PROGRESS)))
+        when(tickets.findForUpdate(TICKET)).thenReturn(Optional.of(ticket(TicketStatus.IN_PROGRESS)))
             .thenReturn(Optional.of(ticket(TicketStatus.WAITING)));
-        assertRejected(QueueError.TICKET_NOT_WAITING, () -> service.cancel(1));
-        service.cancel(1);
-        verify(tickets).retire(1);
+        assertRejected(QueueError.TICKET_NOT_WAITING, () -> service.cancel(TICKET));
+        service.cancel(TICKET);
+        verify(tickets).retire(TICKET);
     }
 }

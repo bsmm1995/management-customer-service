@@ -7,19 +7,20 @@ import com.managementcustomerservice.shared.application.dto.PageResult;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface ContractRepositoryPort {
-    Optional<Contract> findForUpdate(long id);
+    Optional<Contract> findForUpdate(UUID id);
 
-    long save(Contract contract);
+    UUID save(Contract contract);
 
-    void retire(long id);
+    void retire(UUID id);
 
-    boolean existsCurrentForCustomer(long customerId, LocalDate today);
+    boolean existsCurrentForCustomer(UUID customerId, LocalDate today);
 
-    boolean existsCurrentForService(long serviceId, LocalDate today);
+    boolean existsCurrentForService(UUID serviceId, LocalDate today);
 
-    boolean existsCurrentForMethod(long methodId, LocalDate today);
+    boolean existsCurrentForMethod(UUID methodId, LocalDate today);
 
-    PageResult<ContractView> search(PageQuery query, Long customerId);
+    PageResult<ContractView> search(PageQuery query, UUID customerId);
 }

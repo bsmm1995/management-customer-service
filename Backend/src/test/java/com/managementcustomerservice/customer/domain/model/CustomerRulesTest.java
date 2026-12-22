@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import org.junit.jupiter.api.Test;
 
+import java.util.UUID;
+
 class CustomerRulesTest {
     private static final CustomerDetails DETAILS = new CustomerDetails("Ana", "Mora", "0912345678", "ana@example.org",
         "0991234567", "Sample street and number 10", "Next to the sample park");
@@ -18,7 +20,7 @@ class CustomerRulesTest {
             assertThat(customer.hasAccount()).isFalse();
             assertThat(customer.getDetails()).isEqualTo(DETAILS);
         });
-        assertThat(Customer.register(DETAILS, 4L).hasAccount()).isTrue();
+        assertThat(Customer.register(DETAILS, UUID.randomUUID()).hasAccount()).isTrue();
     }
 
     @Test

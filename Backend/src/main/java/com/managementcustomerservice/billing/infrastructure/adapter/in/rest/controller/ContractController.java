@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 class ContractController implements ContractsApi {
@@ -23,7 +25,7 @@ class ContractController implements ContractsApi {
     private final ApiResponses responses;
 
     @Override
-    public ResponseEntity<ContractPageResponseDto> listContracts(Integer page, Integer size, String search, Long customerId) {
+    public ResponseEntity<ContractPageResponseDto> listContracts(Integer page, Integer size, String search, UUID customerId) {
         var result = contracts.list(new PageQuery(page, size, search), customerId);
         return ResponseEntity.ok(new ContractPageResponseDto(responses.metadata(result),
             mapper.toContractDtos(result.rows())));
@@ -35,25 +37,25 @@ class ContractController implements ContractsApi {
     }
 
     @Override
-    public ResponseEntity<ResourceReferenceResponseDto> changeContractPlan(Long id, ChangePlanRequestDto request) {
-        long renewal = contracts.changePlan(id, request.getTicketId(), request.getServiceId());
+    public ResponseEntity<ResourceReferenceResponseDto> changeContractPlan(UUID id, ChangePlanRequestDto request) {
+        UUID renewal = contracts.changePlan(id, request.getTicketId(), request.getServiceId());
         return ResponseEntity.ok(responses.reference(renewal));
     }
 
     @Override
-    public ResponseEntity<Void> changeContractPaymentMethod(Long id, ChangePaymentMethodRequestDto request) {
+    public ResponseEntity<Void> changeContractPaymentMethod(UUID id, ChangePaymentMethodRequestDto request) {
         contracts.changePaymentMethod(id, request.getTicketId(), request.getMethodId());
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> cancelContract(Long id, CancelContractRequestDto request) {
+    public ResponseEntity<Void> cancelContract(UUID id, CancelContractRequestDto request) {
         contracts.cancel(id, request.getTicketId());
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> archiveContract(Long id) {
+    public ResponseEntity<Void> archiveContract(UUID id) {
         contracts.archive(id);
         return responses.noContent();
     }

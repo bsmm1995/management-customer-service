@@ -20,8 +20,8 @@ class JwtTokenIssuerAdapter implements TokenIssuerPort {
     private final JwtEncoder encoder;
 
     @Override
-    public String issue(long accountId, Role role, UUID sessionId, Instant issuedAt, Instant expiresAt) {
-        var claims = JwtClaimsSet.builder().issuer(TokenClaims.ISSUER).subject(Long.toString(accountId))
+    public String issue(UUID accountId, Role role, UUID sessionId, Instant issuedAt, Instant expiresAt) {
+        var claims = JwtClaimsSet.builder().issuer(TokenClaims.ISSUER).subject(accountId.toString())
             .id(sessionId.toString()).issuedAt(issuedAt).expiresAt(expiresAt).claim(TokenClaims.ROLE, role.name()).build();
         var header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

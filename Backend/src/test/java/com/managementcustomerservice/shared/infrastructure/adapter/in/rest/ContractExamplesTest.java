@@ -45,6 +45,7 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 @WebMvcTest
@@ -55,7 +56,8 @@ import java.util.stream.Stream;
     TicketUseCase.class, ContractUseCase.class, PaymentUseCase.class, ServicePlanUseCase.class, PaymentMethodUseCase.class,
     DashboardUseCase.class, JwtDecoder.class})
 class ContractExamplesTest {
-    private static final CustomerView CUSTOMER = new CustomerView(1L, "Ana", "Mora", "0912345678", "ana@example.org",
+    private static final UUID ID = UUID.randomUUID();
+    private static final CustomerView CUSTOMER = new CustomerView(ID, "Ana", "Mora", "0912345678", "ana@example.org",
         "0991234567", "Sample street and number 10", "Next to the sample park", CustomerStatus.ACTIVE);
     private final JsonMapper json = JsonMapper.builder().build();
     @Autowired
@@ -88,7 +90,7 @@ class ContractExamplesTest {
         when(authentication.login(any(), any())).thenReturn(new IssuedToken("token"));
         when(staff.list(any())).thenReturn(empty());
         when(staff.listCashiers(any())).thenReturn(empty());
-        when(profiles.current()).thenReturn(new ProfileView(1, "operator1", "a@example.org", Role.ADMIN, 0, 0, 0, 0, 0));
+        when(profiles.current()).thenReturn(new ProfileView(ID, "operator1", "a@example.org", Role.ADMIN, 0, 0, 0, 0, 0));
         when(profiles.menu(any())).thenReturn(empty());
         when(customers.search(any())).thenReturn(empty());
         when(customers.findByIdentification(any())).thenReturn(CUSTOMER);
@@ -151,7 +153,7 @@ class ContractExamplesTest {
     private MockHttpServletRequestBuilder requestOf(Example example) {
         var operation = example.operation();
         var builder = request(HttpMethod.valueOf(example.method().toUpperCase(Locale.ROOT)),
-            example.path().replaceAll("\\{[a-zA-Z]+}", "1"));
+            example.path().replaceAll("\\{[a-zA-Z]+}", ID.toString()));
         operation.path("parameters").valueStream()
             .filter(parameter -> parameter.path("required").asBoolean(false) && "query".equals(parameter.path("in").asString("")))
             .forEach(parameter -> builder.queryParam(parameter.get("name").asString(), parameter.get("example").asString()));

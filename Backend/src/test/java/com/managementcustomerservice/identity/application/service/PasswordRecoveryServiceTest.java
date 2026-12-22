@@ -27,9 +27,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class PasswordRecoveryServiceTest {
+    private static final UUID ACCOUNT_ID = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2030-01-01T10:00:00Z");
     private static final String EMAIL = "cashier@example.org";
     @Mock
@@ -53,17 +55,17 @@ class PasswordRecoveryServiceTest {
     }
 
     private static Account account() {
-        return Account.builder().id(5L).email(EMAIL).role(Role.CASHIER).status(AccountStatus.ACTIVE).build();
+        return Account.builder().id(ACCOUNT_ID).email(EMAIL).role(Role.CASHIER).status(AccountStatus.ACTIVE).build();
     }
 
     @Test
     void storesTheDigestAndSendsTheToken() {
         when(accounts.findByEmailForUpdate(EMAIL)).thenReturn(Optional.of(account()));
-        when(resets.findByAccount(5)).thenReturn(Optional.empty());
+        when(resets.findByAccount(ACCOUNT_ID)).thenReturn(Optional.empty());
         when(tokens.generate()).thenReturn("token");
         when(tokens.digest("token")).thenReturn("digest");
         service.requestReset(EMAIL);
-        verify(resets).save(PasswordReset.issue("digest", 5, NOW));
+        verify(resets).save(PasswordReset.issue("digest", ACCOUNT_ID, NOW));
         verify(notifier).sendResetLink(EMAIL, "token");
     }
 
@@ -71,7 +73,7 @@ class PasswordRecoveryServiceTest {
     void unknownAddressAndRepeatedRequestStaySilent() {
         service.requestReset("unknown@example.org");
         when(accounts.findByEmailForUpdate(EMAIL)).thenReturn(Optional.of(account()));
-        when(resets.findByAccount(5)).thenReturn(Optional.of(PasswordReset.issue("digest", 5, NOW.minusSeconds(30))));
+        when(resets.findByAccount(ACCOUNT_ID)).thenReturn(Optional.of(PasswordReset.issue("digest", ACCOUNT_ID, NOW.minusSeconds(30))));
         service.requestReset(EMAIL);
         verifyNoInteractions(notifier, tokens);
     }
@@ -80,19 +82,19 @@ class PasswordRecoveryServiceTest {
     void validTokenChangesThePasswordAndEndsSessions() {
         var account = account();
         when(tokens.digest("token")).thenReturn("digest");
-        when(resets.findByDigest("digest")).thenReturn(Optional.of(PasswordReset.issue("digest", 5, NOW)));
-        when(accounts.findForUpdate(5)).thenReturn(Optional.of(account));
+        when(resets.findByDigest("digest")).thenReturn(Optional.of(PasswordReset.issue("digest", ACCOUNT_ID, NOW)));
+        when(accounts.findForUpdate(ACCOUNT_ID)).thenReturn(Optional.of(account));
         when(passwords.hash("New12345")).thenReturn("hash");
         service.reset("token", "New12345");
         assertThat(account.getPasswordHash()).isEqualTo("hash");
-        verify(resets).deleteByAccount(5);
-        verify(sessions).closeAll(5);
+        verify(resets).deleteByAccount(ACCOUNT_ID);
+        verify(sessions).closeAll(ACCOUNT_ID);
     }
 
     @Test
     void expiredTokenIsRejected() {
         when(tokens.digest("token")).thenReturn("digest");
-        when(resets.findByDigest("digest")).thenReturn(Optional.of(PasswordReset.issue("digest", 5, NOW.minusSeconds(900))));
+        when(resets.findByDigest("digest")).thenReturn(Optional.of(PasswordReset.issue("digest", ACCOUNT_ID, NOW.minusSeconds(900))));
         assertRejected(IdentityError.INVALID_RESET_TOKEN, () -> service.reset("token", "New12345"));
         verifyNoInteractions(accounts, sessions);
     }

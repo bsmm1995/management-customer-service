@@ -3,9 +3,10 @@ package com.managementcustomerservice.identity.application.port.out;
 import com.managementcustomerservice.identity.domain.model.PasswordReset;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public interface PasswordResetRepositoryPort {
-    Optional<PasswordReset> findByAccount(long accountId);
+    Optional<PasswordReset> findByAccount(UUID accountId);
 
     Optional<PasswordReset> findByDigest(String digest);
 
@@ -14,5 +15,5 @@ public interface PasswordResetRepositoryPort {
      */
     void save(PasswordReset reset);
 
-    void deleteByAccount(long accountId);
+    void deleteByAccount(UUID accountId);
 }

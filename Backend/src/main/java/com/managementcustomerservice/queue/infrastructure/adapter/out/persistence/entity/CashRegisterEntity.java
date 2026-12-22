@@ -29,21 +29,21 @@ public class CashRegisterEntity extends AuditableEntity {
     @CollectionTable(name = "assignments", joinColumns = @JoinColumn(name = "register_id"))
     @MapKeyColumn(name = "slot")
     @Column(name = "cashier_id")
-    private Map<Short, Long> cashiersBySlot = new TreeMap<>();
+    private Map<Short, UUID> cashiersBySlot = new TreeMap<>();
 
-    public List<Long> getCashierIds() {
+    public List<UUID> getCashierIds() {
         return new TreeMap<>(cashiersBySlot).values().stream().toList();
     }
 
     /**
      * Keeps the slot of cashiers who stay, so releasing one never rewrites the other.
      */
-    public void assignCashiers(Collection<Long> cashierIds) {
+    public void assignCashiers(Collection<UUID> cashierIds) {
         cashiersBySlot.values().retainAll(cashierIds);
         cashierIds.stream().filter(id -> !cashiersBySlot.containsValue(id)).toList().forEach(this::occupyFreeSlot);
     }
 
-    private void occupyFreeSlot(Long cashierId) {
+    private void occupyFreeSlot(UUID cashierId) {
         SLOTS.stream().filter(slot -> !cashiersBySlot.containsKey(slot)).findFirst()
             .ifPresent(slot -> cashiersBySlot.put(slot, cashierId));
     }

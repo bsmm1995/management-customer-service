@@ -5,7 +5,7 @@ import com.managementcustomerservice.shared.domain.model.Role;
 import java.util.UUID;
 
 public interface CurrentUserPort {
-    long id();
+    UUID id();
 
     UUID sessionId();
 

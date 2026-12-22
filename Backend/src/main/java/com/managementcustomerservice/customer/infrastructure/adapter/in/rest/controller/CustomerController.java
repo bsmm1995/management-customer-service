@@ -17,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 class CustomerController implements CustomersApi {
@@ -48,19 +50,19 @@ class CustomerController implements CustomersApi {
     }
 
     @Override
-    public ResponseEntity<Void> updateCustomer(Long id, CustomerRequestDto request) {
+    public ResponseEntity<Void> updateCustomer(UUID id, CustomerRequestDto request) {
         customers.update(id, mapper.toDetails(request));
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> changeCustomerStatus(Long id, CustomerStatusRequestDto request) {
+    public ResponseEntity<Void> changeCustomerStatus(UUID id, CustomerStatusRequestDto request) {
         customers.changeStatus(id, mapper.toStatus(request.getStatus()));
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> deleteCustomer(Long id) {
+    public ResponseEntity<Void> deleteCustomer(UUID id) {
         customers.retire(id);
         return responses.noContent();
     }

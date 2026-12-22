@@ -10,12 +10,14 @@ import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @Entity
 @Table(name = "customers")
 public class CustomerEntity extends AuditableEntity {
-    private Long userId;
+    private UUID userId;
     private String firstName;
     private String lastName;
     private String identification;

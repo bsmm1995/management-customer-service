@@ -22,14 +22,14 @@ class StaffDirectoryService implements StaffDirectoryUseCase {
     private final Clock clock;
 
     @Override
-    public void requireActiveCashier(long id) {
+    public void requireActiveCashier(UUID id) {
         var account = accounts.findForUpdate(id).orElseThrow(BusinessException::notFound);
         BusinessException.require(account.canServeRegisters(), IdentityError.CASHIER_UNAVAILABLE);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Long> findSessionOwner(UUID sessionId) {
+    public Optional<UUID> findSessionOwner(UUID sessionId) {
         return sessions.findOwner(sessionId, clock.instant());
     }
 }

@@ -15,11 +15,11 @@ import java.util.stream.Stream;
 @Builder
 public class CashRegister {
     private static final int MAX_CASHIERS = 2;
-    private final Long id;
+    private final UUID id;
     private String name;
     private UUID sessionId;
     @Builder.Default
-    private List<Long> cashierIds = List.of();
+    private List<UUID> cashierIds = List.of();
 
     public static CashRegister named(String name) {
         return builder().name(name).build();
@@ -29,7 +29,7 @@ public class CashRegister {
         name = newName;
     }
 
-    public void assign(long cashierId) {
+    public void assign(UUID cashierId) {
         BusinessException.require(!cashierIds.contains(cashierId), QueueError.CASHIER_ALREADY_ASSIGNED);
         BusinessException.require(cashierIds.size() < MAX_CASHIERS, QueueError.CASH_REGISTER_CAPACITY_EXCEEDED);
         cashierIds = Stream.concat(cashierIds.stream(), Stream.of(cashierId)).toList();
@@ -38,14 +38,14 @@ public class CashRegister {
     /**
      * The occupant is the cashier whose live session holds the register, or null when nobody does.
      */
-    public void release(long cashierId, Long occupant, Long servingCashier) {
+    public void release(UUID cashierId, UUID occupant, UUID servingCashier) {
         requireAssigned(cashierId);
         BusinessException.require(!Objects.equals(occupant, cashierId) && !Objects.equals(servingCashier, cashierId),
             QueueError.CASH_REGISTER_ALREADY_IN_USE);
-        cashierIds = cashierIds.stream().filter(assigned -> assigned != cashierId).toList();
+        cashierIds = cashierIds.stream().filter(assigned -> !assigned.equals(cashierId)).toList();
     }
 
-    public void open(UUID session, long cashierId, Long occupant, Long servingCashier) {
+    public void open(UUID session, UUID cashierId, UUID occupant, UUID servingCashier) {
         requireAssigned(cashierId);
         BusinessException.require(isFreeFor(cashierId, occupant) && isFreeFor(cashierId, servingCashier),
             QueueError.CASH_REGISTER_ALREADY_IN_USE);
@@ -58,7 +58,7 @@ public class CashRegister {
         sessionId = null;
     }
 
-    public void ensureCanRetire(Long occupant, boolean hasOpenTickets) {
+    public void ensureCanRetire(UUID occupant, boolean hasOpenTickets) {
         BusinessException.require(occupant == null, QueueError.CASH_REGISTER_ALREADY_IN_USE);
         BusinessException.require(!hasOpenTickets, CommonError.OPEN_TICKETS);
     }
@@ -68,11 +68,11 @@ public class CashRegister {
         sessionId = null;
     }
 
-    public void requireAssigned(long cashierId) {
+    public void requireAssigned(UUID cashierId) {
         BusinessException.require(cashierIds.contains(cashierId), QueueError.CASHIER_NOT_ASSIGNED);
     }
 
-    private static boolean isFreeFor(long cashierId, Long holder) {
-        return holder == null || holder == cashierId;
+    private static boolean isFreeFor(UUID cashierId, UUID holder) {
+        return holder == null || holder.equals(cashierId);
     }
 }

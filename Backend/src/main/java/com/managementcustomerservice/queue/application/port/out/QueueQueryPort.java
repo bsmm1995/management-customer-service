@@ -10,7 +10,7 @@ import com.managementcustomerservice.shared.application.dto.PageResult;
 import java.util.UUID;
 
 public interface QueueQueryPort {
-    PageResult<CashRegisterView> findRegisters(PageQuery query, long accountId, UUID sessionId);
+    PageResult<CashRegisterView> findRegisters(PageQuery query, UUID accountId, UUID sessionId);
 
     PageResult<TicketView> findTickets(PageQuery query, TicketViewer viewer, TicketStatus status);
 }

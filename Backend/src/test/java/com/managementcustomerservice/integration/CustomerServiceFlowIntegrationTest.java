@@ -32,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -91,7 +92,7 @@ class CustomerServiceFlowIntegrationTest {
     private void matchesContract(String method, String path, int status, JsonNode data) {
         String route = path.replaceAll("[?].*", "");
         var operation = contract.get("paths").properties().stream()
-            .filter(p -> ("/api/v1" + route).matches(p.getKey().replaceAll("[{][a-zA-Z]+}", "[0-9]+")))
+            .filter(p -> ("/api/v1" + route).matches(p.getKey().replaceAll("[{][a-zA-Z]+}", "[0-9a-f-]{36}")))
             .map(p -> p.getValue().path(method.toLowerCase(Locale.ROOT))).filter(o -> !o.isMissingNode()).findFirst().orElseThrow();
         var schema = resolve(resolve(operation.at("/responses/" + status + "/content/application~1json/schema")).at("/properties/data"));
         for (JsonNode row : data.isArray() ? data : json.createArrayNode().add(data)) {
@@ -106,8 +107,8 @@ class CustomerServiceFlowIntegrationTest {
         return node.has("$ref") ? contract.at(node.get("$ref").asString().substring(1)) : node;
     }
 
-    private long create(String user, String path, Object body) throws Exception {
-        return call(user, "POST", path, 201, body).get("id").asLong();
+    private UUID create(String user, String path, Object body) throws Exception {
+        return UUID.fromString(call(user, "POST", path, 201, body).get("id").asString());
     }
 
     private void change(String user, String method, String path, Object body) throws Exception {
@@ -126,15 +127,15 @@ class CustomerServiceFlowIntegrationTest {
         return username;
     }
 
-    private long id(String user) throws Exception {
-        return call(user, "GET", "/profile", 200, null).get("id").asLong();
+    private UUID id(String user) throws Exception {
+        return UUID.fromString(call(user, "GET", "/profile", 200, null).get("id").asString());
     }
 
     private Map<String, Object> plan(String name) {
         return Map.of("name", name, "description", "Residential", "equipment", "Router", "speedMbps", 100, "price", 19.99);
     }
 
-    private long customer(String cashier, String prefix) throws Exception {
+    private UUID customer(String cashier, String prefix) throws Exception {
         return create(cashier, "/customers", Map.of("firstName", "Ana", "lastName", "Mora", "identification",
             (prefix + SUFFIX + "0000000000").substring(0, 10), "email", "ana" + SUFFIX + "@example.org", "phone", "0991234567",
             "address", "Sample street and number 10", "addressReference", "Next to the sample park"));
@@ -142,17 +143,17 @@ class CustomerServiceFlowIntegrationTest {
 
     @Test
     void catalogsAndRegistersSupportTheirWholeLifecycle() throws Exception {
-        long plan = create("operator1", "/services", plan("Plan " + SUFFIX));
+        UUID plan = create("operator1", "/services", plan("Plan " + SUFFIX));
         rejected("operator1", "POST", "/services", 409, "CONFLICT", plan("plan " + SUFFIX));
         change("operator1", "PUT", "/services/" + plan, plan("Plan B " + SUFFIX));
         assertThat(call("operator1", "GET", "/services?search=Plan B " + SUFFIX, 200, null)).hasSize(1);
         change("operator1", "DELETE", "/services/" + plan, null);
         rejected("operator1", "DELETE", "/services/" + plan, 404, "RESOURCE_NOT_FOUND", null);
         create("operator1", "/services", plan("Plan B " + SUFFIX));
-        long method = create("operator1", "/payment-methods", Map.of("name", "Method " + SUFFIX));
+        UUID method = create("operator1", "/payment-methods", Map.of("name", "Method " + SUFFIX));
         change("operator1", "PUT", "/payment-methods/" + method, Map.of("name", "Method B " + SUFFIX));
         change("operator1", "DELETE", "/payment-methods/" + method, null);
-        long register = create("operator1", "/registers", Map.of("name", "R" + SUFFIX));
+        UUID register = create("operator1", "/registers", Map.of("name", "R" + SUFFIX));
         change("operator1", "PUT", "/registers/" + register, Map.of("name", "RB" + SUFFIX));
         change("operator1", "DELETE", "/registers/" + register, null);
         String cashier = staff("CASHIER", "catalog");
@@ -165,7 +166,7 @@ class CustomerServiceFlowIntegrationTest {
     void managerRequestKeepsItsApproval() throws Exception {
         String manager = staff("MANAGER", "approver");
         String username = "pending" + SUFFIX;
-        long pending = create(manager, "/users", Map.of("username", username, "email", username + "@example.org",
+        UUID pending = create(manager, "/users", Map.of("username", username, "email", username + "@example.org",
             "role", "CASHIER", "password", PASSWORD));
         assertThat(call(manager, "GET", "/users", 200, null)).hasSize(1);
         rejected(null, "POST", "/auth/login", 401, "INVALID_CREDENTIALS", Map.of("username", username, "password", PASSWORD));
@@ -194,8 +195,8 @@ class CustomerServiceFlowIntegrationTest {
         String manager = staff("MANAGER", "manager");
         String cashier = staff("CASHIER", "cashier");
         String other = staff("CASHIER", "another");
-        long cashierId = id(cashier);
-        long register = create("operator1", "/registers", Map.of("name", "C" + SUFFIX));
+        UUID cashierId = id(cashier);
+        UUID register = create("operator1", "/registers", Map.of("name", "C" + SUFFIX));
         change(manager, "PUT", "/registers/" + register + "/assignments", Map.of("cashierId", cashierId));
         change(manager, "PUT", "/registers/" + register + "/assignments", Map.of("cashierId", id(other)));
         rejected(manager, "PUT", "/registers/" + register + "/assignments", 409, "CASH_REGISTER_CAPACITY_EXCEEDED",
@@ -203,13 +204,13 @@ class CustomerServiceFlowIntegrationTest {
         change(cashier, "POST", "/registers/" + register + "/session", null);
         rejected(other, "POST", "/registers/" + register + "/session", 409, "CASH_REGISTER_ALREADY_IN_USE", null);
         rejected("operator1", "DELETE", "/registers/" + register, 409, "CASH_REGISTER_ALREADY_IN_USE", null);
-        long customer = customer(cashier, "1");
+        UUID customer = customer(cashier, "1");
         rejected(cashier, "POST", "/tickets", 409, "CONTRACT_REQUIRED", Map.of("customerId", customer, "type", "PAYMENT"));
-        long plan = create("operator1", "/services", plan("Flow " + SUFFIX));
-        long nextPlan = create("operator1", "/services", plan("Flow next " + SUFFIX));
-        long method = create("operator1", "/payment-methods", Map.of("name", "Flow " + SUFFIX));
+        UUID plan = create("operator1", "/services", plan("Flow " + SUFFIX));
+        UUID nextPlan = create("operator1", "/services", plan("Flow next " + SUFFIX));
+        UUID method = create("operator1", "/payment-methods", Map.of("name", "Flow " + SUFFIX));
 
-        long ticket = attend(manager, cashier, register, cashierId, customer, "SUBSCRIPTION");
+        UUID ticket = attend(manager, cashier, register, cashierId, customer, "SUBSCRIPTION");
         assertThat(registerSession(cashier)).isEqualTo("CURRENT");
         assertThat(registerSession(other)).isEqualTo("OCCUPIED");
         login(cashier);
@@ -217,23 +218,25 @@ class CustomerServiceFlowIntegrationTest {
         change(cashier, "POST", "/registers/" + register + "/session", null);
         rejected(cashier, "POST", "/contracts", 422, "INVALID_END_DATE", Map.of("ticketId", ticket, "customerId", customer,
             "serviceId", plan, "methodId", method, "endDate", LocalDate.now().minusDays(2).toString()));
-        long first = create(cashier, "/contracts", Map.of("ticketId", ticket, "customerId", customer, "serviceId", plan,
+        UUID first = create(cashier, "/contracts", Map.of("ticketId", ticket, "customerId", customer, "serviceId", plan,
             "methodId", method, "endDate", END_DATE));
         rejected("operator1", "DELETE", "/services/" + plan, 409, "CATALOG_IN_USE", null);
 
         ticket = attend(manager, cashier, register, cashierId, customer, "PAYMENT");
         rejected(cashier, "DELETE", "/registers/" + register + "/session", 409, "SERVICE_IN_PROGRESS", null);
-        long payment = create(cashier, "/payments", Map.of("contractId", first, "ticketId", ticket, "amount", 19.99));
+        UUID payment = create(cashier, "/payments", Map.of("contractId", first, "ticketId", ticket, "amount", 19.99));
         rejected(cashier, "POST", "/payments", 409, "TICKET_MISMATCH", Map.of("contractId", first, "ticketId", ticket, "amount", 19.99));
-        assertThat(call(cashier, "GET", "/payments?search=" + first, 200, null)).hasSize(1);
+        long number = call(cashier, "GET", "/contracts?customerId=" + customer, 200, null).get(0).get("number").asLong();
+        assertThat(call(cashier, "GET", "/contracts?search=" + number, 200, null)).hasSize(1);
+        assertThat(call(cashier, "GET", "/payments?search=" + number, 200, null)).hasSize(1);
         rejected(cashier, "DELETE", "/payments/" + payment, 403, "ACCESS_DENIED", null);
         change("operator1", "DELETE", "/payments/" + payment, null);
 
         ticket = attend(manager, cashier, register, cashierId, customer, "CHANGE_PLAN");
-        long second = call(cashier, "PATCH", "/contracts/" + first + "/plan", 200,
-            Map.of("ticketId", ticket, "serviceId", nextPlan)).get("id").asLong();
+        UUID second = UUID.fromString(call(cashier, "PATCH", "/contracts/" + first + "/plan", 200,
+            Map.of("ticketId", ticket, "serviceId", nextPlan)).get("id").asString());
         assertThat(statuses(cashier, customer)).containsExactly("RENEWED", "REPLACED");
-        long card = create("operator1", "/payment-methods", Map.of("name", "Flow card " + SUFFIX));
+        UUID card = create("operator1", "/payment-methods", Map.of("name", "Flow card " + SUFFIX));
         ticket = attend(manager, cashier, register, cashierId, customer, "CHANGE_METHOD");
         change(cashier, "PATCH", "/contracts/" + second + "/method", Map.of("ticketId", ticket, "methodId", card));
         rejected(cashier, "DELETE", "/customers/" + customer, 409, "ACTIVE_CONTRACT", null);
@@ -255,8 +258,8 @@ class CustomerServiceFlowIntegrationTest {
         change(cashier, "DELETE", "/customers/" + customer, null);
     }
 
-    private long attend(String manager, String cashier, long register, long cashierId, long customer, String type) throws Exception {
-        long ticket = create(cashier, "/tickets", Map.of("customerId", customer, "type", type));
+    private UUID attend(String manager, String cashier, UUID register, UUID cashierId, UUID customer, String type) throws Exception {
+        UUID ticket = create(cashier, "/tickets", Map.of("customerId", customer, "type", type));
         change(manager, "PUT", "/tickets/" + ticket + "/assignment", Map.of("registerId", register, "cashierId", cashierId));
         change(cashier, "PATCH", "/tickets/" + ticket + "/start", null);
         assertThat(call(cashier, "GET", "/tickets?status=IN_PROGRESS", 200, null)).hasSize(1);
@@ -267,7 +270,7 @@ class CustomerServiceFlowIntegrationTest {
         return call(user, "GET", "/registers?search=C" + SUFFIX, 200, null).get(0).get("session").asString();
     }
 
-    private Iterable<String> statuses(String user, long customer) throws Exception {
+    private Iterable<String> statuses(String user, UUID customer) throws Exception {
         return call(user, "GET", "/contracts?customerId=" + customer, 200, null).valueStream()
             .map(row -> row.get("status").asString()).toList();
     }
@@ -336,13 +339,13 @@ class CustomerServiceFlowIntegrationTest {
     @Test
     void auditTrailRecordsTheActorOfEachRequest() throws Exception {
         String cashier = staff("CASHIER", "auditor");
-        long customer = customer(cashier, "3");
+        UUID customer = customer(cashier, "3");
         try (var connection = PostgresTestDatabase.connect();
              var statement = connection.prepareStatement("select created_by,host(created_ip) from customers where id=?")) {
-            statement.setLong(1, customer);
+            statement.setObject(1, customer);
             try (var row = statement.executeQuery()) {
                 assertThat(row.next()).isTrue();
-                assertThat(row.getLong(1)).isEqualTo(id(cashier));
+                assertThat(row.getObject(1, UUID.class)).isEqualTo(id(cashier));
                 assertThat(row.getString(2)).isEqualTo("127.0.0.1");
             }
         }

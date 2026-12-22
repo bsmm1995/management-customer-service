@@ -13,6 +13,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -36,7 +37,7 @@ class ProfileQueryAdapter implements ProfileQueryPort {
     private final SqlPageReader pages;
 
     @Override
-    public ProfileView findProfile(long accountId) {
+    public ProfileView findProfile(UUID accountId) {
         return jdbc.sql(PROFILE).param("id", accountId).query(new DataClassRowMapper<>(ProfileView.class)).single();
     }
 

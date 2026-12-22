@@ -10,20 +10,21 @@ import org.springframework.data.jpa.repository.Query;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface TicketJpaRepository extends JpaRepository<TicketEntity, Long> {
+public interface TicketJpaRepository extends JpaRepository<TicketEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from TicketEntity t where t.id = :id and t.deletedAt is null")
-    Optional<TicketEntity> findForUpdate(long id);
+    Optional<TicketEntity> findForUpdate(UUID id);
 
     @Query(value = "select next_ticket(:prefix, :businessDay)", nativeQuery = true)
     String nextCode(String prefix, LocalDate businessDay);
 
-    Optional<TicketEntity> findByRegisterIdAndStatusAndDeletedAtIsNull(long registerId, TicketStatus status);
+    Optional<TicketEntity> findByRegisterIdAndStatusAndDeletedAtIsNull(UUID registerId, TicketStatus status);
 
-    boolean existsByCustomerIdAndStatusInAndDeletedAtIsNull(long customerId, Collection<TicketStatus> statuses);
+    boolean existsByCustomerIdAndStatusInAndDeletedAtIsNull(UUID customerId, Collection<TicketStatus> statuses);
 
-    boolean existsByCashierIdAndStatusInAndDeletedAtIsNull(long cashierId, Collection<TicketStatus> statuses);
+    boolean existsByCashierIdAndStatusInAndDeletedAtIsNull(UUID cashierId, Collection<TicketStatus> statuses);
 
-    boolean existsByRegisterIdAndStatusInAndDeletedAtIsNull(long registerId, Collection<TicketStatus> statuses);
+    boolean existsByRegisterIdAndStatusInAndDeletedAtIsNull(UUID registerId, Collection<TicketStatus> statuses);
 }

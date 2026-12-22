@@ -9,12 +9,14 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 import java.util.HashSet;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 
 @Tag("postgres")
 class PostgresIntegrationTest {
+    private static final UUID ACTOR = UUID.randomUUID();
     @BeforeAll
     static void migrateDedicatedDatabase() throws LiquibaseException {
         PostgresTestDatabase.migrate();
@@ -44,7 +46,7 @@ class PostgresIntegrationTest {
         try (var connection = PostgresTestDatabase.connect()) {
             connection.setAutoCommit(false);
             try (var statement = connection.createStatement()) {
-                statement.execute("set local app.actor='123'");
+                statement.execute("set local app.actor='" + ACTOR + "'");
                 statement.execute("set local app.ip='127.0.0.1'");
                 statement.execute("insert into registers(name) values ('TEST-AUDIT')");
                 statement.execute("update registers set deleted_at=now() where name='TEST-AUDIT'");
@@ -52,8 +54,8 @@ class PostgresIntegrationTest {
                         select created_by,deleted_by,host(deleted_ip) from registers where name='TEST-AUDIT'
                         """)) {
                     assertThat(result.next()).isTrue();
-                    assertThat(result.getLong(1)).isEqualTo(123);
-                    assertThat(result.getLong(2)).isEqualTo(123);
+                    assertThat(result.getObject(1, UUID.class)).isEqualTo(ACTOR);
+                    assertThat(result.getObject(2, UUID.class)).isEqualTo(ACTOR);
                     assertThat(result.getString(3)).isEqualTo("127.0.0.1");
                 }
             } finally {

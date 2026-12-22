@@ -230,10 +230,10 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
                   username: mrivera1
                   email: maria@example.org
-                  role: 1
+                  role: ADMIN
                   attended: 1
                   pending: 1
                   waiting: 0
@@ -321,7 +321,7 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
+                  - id: 01980000-0000-7000-8000-000000000001
                     username: mrivera1
                     email: maria@example.org
                     role: MANAGER
@@ -369,7 +369,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -526,7 +526,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -573,7 +573,7 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
+                  - id: 01980000-0000-7000-8000-000000000001
                     firstName: María
                     lastName: Rivera
                     identification: '0912345678'
@@ -628,7 +628,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -674,7 +674,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
                   firstName: María
                   lastName: Rivera
                   identification: '0912345678'
@@ -806,11 +806,11 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
+                  - id: 01980000-0000-7000-8000-000000000001
                     name: Home 100
                     session: AVAILABLE
                     cashiers:
-                      - id: 3
+                      - id: 01980000-0000-7000-8000-000000000001
                         username: cashier1
           headers:
             X-Request-Id:
@@ -852,7 +852,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -887,7 +887,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CashierAssignmentRequest'
             example:
-              cashierId: 1
+              cashierId: 01980000-0000-7000-8000-000000000003
       responses:
         '204':
           description: Completed without a response body.
@@ -924,11 +924,10 @@ paths:
           name: cashierId
           required: true
           schema:
-            type: integer
-            format: int64
-            minimum: 1
+            type: string
+            format: uuid
           description: Target resource identifier.
-          example: 1
+          example: 01980000-0000-7000-8000-000000000003
       responses:
         '204':
           description: Completed without a response body.
@@ -1044,8 +1043,8 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
-                    customerId: 1
+                  - id: 01980000-0000-7000-8000-000000000001
+                    customerId: 01980000-0000-7000-8000-000000000004
                     customerName: María Rivera
                     code: CS0001
                     type: SUBSCRIPTION
@@ -1077,7 +1076,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateTicketRequest'
             example:
-              customerId: 1
+              customerId: 01980000-0000-7000-8000-000000000004
               type: SUBSCRIPTION
       responses:
         '201':
@@ -1091,7 +1090,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1139,7 +1138,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1176,8 +1175,8 @@ paths:
             schema:
               $ref: '#/components/schemas/TicketAssignmentRequest'
             example:
-              registerId: 1
-              cashierId: 1
+              registerId: 01980000-0000-7000-8000-000000000005
+              cashierId: 01980000-0000-7000-8000-000000000003
       responses:
         '204':
           description: Completed without a response body.
@@ -1291,7 +1290,7 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
+                  - id: 01980000-0000-7000-8000-000000000001
                     name: Home 100
                     description: Residential fiber
                     equipment: Router
@@ -1339,7 +1338,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1388,7 +1387,7 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
+                  - id: 01980000-0000-7000-8000-000000000001
                     name: Home 100
           headers:
             X-Request-Id:
@@ -1428,7 +1427,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1461,9 +1460,8 @@ paths:
         - in: query
           name: customerId
           schema:
-            type: integer
-            format: int64
-            minimum: 1
+            type: string
+            format: uuid
           description: Restrict results to one customer.
       responses:
         '200':
@@ -1484,11 +1482,12 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
-                    customerId: 1
+                  - id: 01980000-0000-7000-8000-000000000001
+                    number: 1
+                    customerId: 01980000-0000-7000-8000-000000000004
                     customerName: María Rivera
-                    serviceId: 1
-                    methodId: 1
+                    serviceId: 01980000-0000-7000-8000-000000000008
+                    methodId: 01980000-0000-7000-8000-000000000009
                     serviceName: Fiber 100
                     methodName: CASH
                     startDate: '2026-12-21'
@@ -1521,11 +1520,11 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateContractRequest'
             example:
-              customerId: 1
-              serviceId: 1
-              methodId: 1
+              customerId: 01980000-0000-7000-8000-000000000004
+              serviceId: 01980000-0000-7000-8000-000000000008
+              methodId: 01980000-0000-7000-8000-000000000009
               endDate: '2028-01-01'
-              ticketId: 1
+              ticketId: 01980000-0000-7000-8000-000000000006
       responses:
         '201':
           description: Created resource identifier.
@@ -1538,7 +1537,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1577,8 +1576,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ChangePlanRequest'
             example:
-              serviceId: 1
-              ticketId: 1
+              serviceId: 01980000-0000-7000-8000-000000000008
+              ticketId: 01980000-0000-7000-8000-000000000006
       responses:
         '200':
           description: Result with correlation ID and UTC timestamp.
@@ -1591,7 +1590,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1628,8 +1627,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ChangePaymentMethodRequest'
             example:
-              methodId: 1
-              ticketId: 1
+              methodId: 01980000-0000-7000-8000-000000000009
+              ticketId: 01980000-0000-7000-8000-000000000006
       responses:
         '204':
           description: Completed without a response body.
@@ -1669,7 +1668,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CancelContractRequest'
             example:
-              ticketId: 1
+              ticketId: 01980000-0000-7000-8000-000000000006
       responses:
         '204':
           description: Completed without a response body.
@@ -1737,8 +1736,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CreatePaymentRequest'
             example:
-              contractId: 1
-              ticketId: 1
+              contractId: 01980000-0000-7000-8000-000000000007
+              ticketId: 01980000-0000-7000-8000-000000000006
               amount: 25.75
       responses:
         '201':
@@ -1752,7 +1751,7 @@ paths:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
                   timestamp: '2026-12-21T19:30:00Z'
                 data:
-                  id: 1
+                  id: 01980000-0000-7000-8000-000000000001
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1802,8 +1801,10 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
-                    contractId: 1
+                  - id: 01980000-0000-7000-8000-000000000001
+                    number: 1
+                    contractId: 01980000-0000-7000-8000-000000000007
+                    contractNumber: 1
                     amount: 25.75
                     paidAt: '2026-12-21T19:30:00Z'
           headers:
@@ -1933,7 +1934,7 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 3
+                  - id: 01980000-0000-7000-8000-000000000001
                     username: cashier1
           headers:
             X-Request-Id:
@@ -2222,7 +2223,7 @@ paths:
                     hasNext: false
                     hasPrevious: false
                 data:
-                  - id: 1
+                  - id: 01980000-0000-7000-8000-000000000001
                     name: A01
                     attended: 12
           headers:
@@ -2280,11 +2281,10 @@ components:
       name: id
       required: true
       schema:
-        type: integer
-        format: int64
-        minimum: 1
+        type: string
+        format: uuid
       description: Target resource identifier.
-      example: 1
+      example: 01980000-0000-7000-8000-000000000001
     FromDate:
       in: query
       name: from
@@ -2965,9 +2965,8 @@ components:
       properties:
         cashierId:
           description: Cashier account.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
     CreateTicketRequest:
       description: Create ticket data sent by the client.
       type: object
@@ -2978,9 +2977,8 @@ components:
       properties:
         customerId:
           description: Customer record.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         type:
           $ref: '#/components/schemas/TicketType'
     TicketSelfServiceRequest:
@@ -3002,14 +3000,12 @@ components:
       properties:
         registerId:
           description: Cash register.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         cashierId:
           description: Cashier account.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
     CreateContractRequest:
       description: Create contract data sent by the client.
       type: object
@@ -3023,28 +3019,24 @@ components:
       properties:
         customerId:
           description: Customer record.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         serviceId:
           description: Service plan.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         methodId:
           description: Payment method.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         endDate:
           description: Last day of the contract. New contracts need a later day than today.
           type: string
           format: date
         ticketId:
           description: Ticket in service that authorizes the operation. The operation completes it.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
     ChangePlanRequest:
       description: Change plan data sent by the client.
       type: object
@@ -3055,14 +3047,12 @@ components:
       properties:
         serviceId:
           description: Service plan.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         ticketId:
           description: Ticket in service that authorizes the operation. The operation completes it.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
     ChangePaymentMethodRequest:
       description: Change payment method data sent by the client.
       type: object
@@ -3073,14 +3063,12 @@ components:
       properties:
         methodId:
           description: Payment method.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         ticketId:
           description: Ticket in service that authorizes the operation. The operation completes it.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
     CancelContractRequest:
       description: Cancel contract data sent by the client.
       type: object
@@ -3090,9 +3078,8 @@ components:
       properties:
         ticketId:
           description: Ticket in service that authorizes the operation. The operation completes it.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
     CreatePaymentRequest:
       description: Create payment data sent by the client.
       type: object
@@ -3104,14 +3091,12 @@ components:
       properties:
         contractId:
           description: Current contract of the customer being served.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         ticketId:
           description: Ticket in service that authorizes the operation. The operation completes it.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         amount:
           type: number
           minimum: 0.01
@@ -3148,9 +3133,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         username:
           description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
@@ -3215,9 +3199,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         username:
           description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string
@@ -3261,9 +3244,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         firstName:
           description: Given names as shown in the identity document.
           type: string
@@ -3320,9 +3302,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         name:
           description: Display name.
           type: string
@@ -3415,9 +3396,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         name:
           description: Display name.
           type: string
@@ -3474,14 +3454,12 @@ components:
           nullable: true
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         customerId:
           description: Customer record.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         code:
           description: Two letters for the errand and a daily sequence of four digits.
           type: string
@@ -3494,15 +3472,13 @@ components:
           $ref: '#/components/schemas/TicketStatus'
         registerId:
           description: Cash register.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
           nullable: true
         cashierId:
           description: Cashier account.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
           nullable: true
     Contract:
       description: Internet subscription of a customer.
@@ -3510,6 +3486,7 @@ components:
       additionalProperties: false
       required:
         - id
+        - number
         - customerId
         - customerName
         - serviceId
@@ -3527,24 +3504,25 @@ components:
           maxLength: 161
         id:
           description: Record identifier.
+          type: string
+          format: uuid
+        number:
+          description: Number that identifies the contract for people. Searches use it.
           type: integer
           format: int64
           minimum: 1
         customerId:
           description: Customer record.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         serviceId:
           description: Service plan.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         methodId:
           description: Payment method.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         serviceName:
           description: Name of the plan.
           type: string
@@ -3571,7 +3549,9 @@ components:
       additionalProperties: false
       required:
         - id
+        - number
         - contractId
+        - contractNumber
         - amount
         - paidAt
       properties:
@@ -3581,14 +3561,22 @@ components:
           format: date-time
         id:
           description: Record identifier.
+          type: string
+          format: uuid
+        number:
+          description: Number that identifies the payment for people.
+          type: integer
+          format: int64
+          minimum: 1
+        contractNumber:
+          description: Number of the contract. Searches use it.
           type: integer
           format: int64
           minimum: 1
         contractId:
-          description: Current contract of the customer being served.
-          type: integer
-          format: int64
-          minimum: 1
+          description: Contract that was paid.
+          type: string
+          format: uuid
         amount:
           type: number
           minimum: 0.01
@@ -3610,9 +3598,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         name:
           description: Display name.
           type: string
@@ -3651,9 +3638,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         name:
           description: Display name.
           type: string
@@ -3716,9 +3702,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
     AccessTokenResponse:
       description: Access token with the trace of the response.
       type: object
@@ -3933,9 +3918,8 @@ components:
       properties:
         id:
           description: Record identifier.
-          type: integer
-          format: int64
-          minimum: 1
+          type: string
+          format: uuid
         username:
           description: Sign-in name with 8 to 20 letters and digits, at least one of each.
           type: string

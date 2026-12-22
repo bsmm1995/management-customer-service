@@ -33,9 +33,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class StaffManagementServiceTest {
+    private static final UUID ADMINISTRATOR = UUID.randomUUID();
+    private static final UUID MANAGER = UUID.randomUUID();
+    private static final UUID CASHIER = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2030-01-01T10:00:00Z");
     @Mock
     private AccountRepositoryPort accounts;
@@ -60,62 +64,62 @@ class StaffManagementServiceTest {
     }
 
     private static Account cashier(AccountStatus status) {
-        return Account.builder().id(5L).role(Role.CASHIER).status(status).build();
+        return Account.builder().id(CASHIER).role(Role.CASHIER).status(status).build();
     }
 
     @Test
     void administratorCreatesApprovedStaffAndManagerPendingStaff() {
         var command = new CreateStaffCommand("cashier01", "c@example.org", Role.CASHIER, "Secret123");
         when(currentUser.role()).thenReturn(Role.ADMIN, Role.MANAGER);
-        when(currentUser.id()).thenReturn(1L);
+        when(currentUser.id()).thenReturn(ADMINISTRATOR);
         service.create(command);
         service.create(command);
         verify(accounts, times(2)).save(saved.capture());
         assertThat(saved.getAllValues()).extracting(Account::getStatus)
             .containsExactly(AccountStatus.ACTIVE, AccountStatus.PENDING);
-        assertThat(saved.getAllValues()).extracting(Account::getApproverId).containsExactly(1L, null);
+        assertThat(saved.getAllValues()).extracting(Account::getApproverId).containsExactly(ADMINISTRATOR, null);
     }
 
     @Test
     void blockingACashierWithOpenTicketsIsRejected() {
-        when(accounts.findForUpdate(5)).thenReturn(Optional.of(cashier(AccountStatus.ACTIVE)));
-        when(cashierWork.hasOpenTickets(5)).thenReturn(true);
+        when(accounts.findForUpdate(CASHIER)).thenReturn(Optional.of(cashier(AccountStatus.ACTIVE)));
+        when(cashierWork.hasOpenTickets(CASHIER)).thenReturn(true);
         var command = new UpdateStaffCommand("cashier01", "c@example.org", Role.CASHIER, AccountStatus.BLOCKED);
-        assertRejected(CommonError.OPEN_TICKETS, () -> service.update(5, command));
+        assertRejected(CommonError.OPEN_TICKETS, () -> service.update(CASHIER, command));
         verify(accounts, never()).save(any());
     }
 
     @Test
     void updatedStaffMustSignInAgain() {
-        when(accounts.findForUpdate(5)).thenReturn(Optional.of(cashier(AccountStatus.ACTIVE)));
-        service.update(5, new UpdateStaffCommand("cashier01", "c@example.org", Role.CASHIER, AccountStatus.ACTIVE));
-        verify(sessions).closeAll(5);
-        verify(cashierWork, never()).releaseAssignments(5);
+        when(accounts.findForUpdate(CASHIER)).thenReturn(Optional.of(cashier(AccountStatus.ACTIVE)));
+        service.update(CASHIER, new UpdateStaffCommand("cashier01", "c@example.org", Role.CASHIER, AccountStatus.ACTIVE));
+        verify(sessions).closeAll(CASHIER);
+        verify(cashierWork, never()).releaseAssignments(CASHIER);
     }
 
     @Test
     void retiringReleasesRegistersAndAccess() {
-        when(accounts.findForUpdate(5)).thenReturn(Optional.of(cashier(AccountStatus.ACTIVE)));
-        service.retire(5);
-        verify(cashierWork).releaseAssignments(5);
-        verify(sessions).closeAll(5);
-        verify(accounts).retire(5);
+        when(accounts.findForUpdate(CASHIER)).thenReturn(Optional.of(cashier(AccountStatus.ACTIVE)));
+        service.retire(CASHIER);
+        verify(cashierWork).releaseAssignments(CASHIER);
+        verify(sessions).closeAll(CASHIER);
+        verify(accounts).retire(CASHIER);
     }
 
     @Test
     void customersAreNotManagedAsStaff() {
-        when(accounts.findForUpdate(5)).thenReturn(Optional.of(Account.customer("customer01", "c@example.org", "hash")));
-        assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.retire(5));
-        assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.approve(5));
+        when(accounts.findForUpdate(CASHIER)).thenReturn(Optional.of(Account.customer("customer01", "c@example.org", "hash")));
+        assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.retire(CASHIER));
+        assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.approve(CASHIER));
     }
 
     @Test
     void managerOnlySeesOwnRequests() {
         var query = new PageQuery(0, 10);
         when(currentUser.role()).thenReturn(Role.MANAGER);
-        when(currentUser.id()).thenReturn(8L);
+        when(currentUser.id()).thenReturn(MANAGER);
         service.list(query);
-        verify(accounts).findPendingStaff(query, 8);
+        verify(accounts).findPendingStaff(query, MANAGER);
         verify(accounts, never()).findStaff(any());
     }
 }

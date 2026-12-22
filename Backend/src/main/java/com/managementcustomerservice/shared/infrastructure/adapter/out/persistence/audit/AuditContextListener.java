@@ -11,13 +11,15 @@ import org.springframework.transaction.TransactionExecutionListener;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.UUID;
+
 /**
  * Tells PostgreSQL who starts each transaction, so the audit triggers never depend on a use case remembering it.
  */
 @Component
 @RequiredArgsConstructor
 class AuditContextListener implements TransactionExecutionListener {
-    private static final String SYSTEM = "0";
+    private static final String SYSTEM = new UUID(0, 0).toString();
     private final JdbcTemplate jdbc;
 
     @Override

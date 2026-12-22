@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 class TicketController implements TicketsApi {
@@ -40,19 +42,19 @@ class TicketController implements TicketsApi {
     }
 
     @Override
-    public ResponseEntity<Void> assignTicket(Long id, TicketAssignmentRequestDto request) {
+    public ResponseEntity<Void> assignTicket(UUID id, TicketAssignmentRequestDto request) {
         tickets.assign(id, request.getRegisterId(), request.getCashierId());
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> startTicket(Long id) {
+    public ResponseEntity<Void> startTicket(UUID id) {
         tickets.start(id);
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> cancelTicket(Long id) {
+    public ResponseEntity<Void> cancelTicket(UUID id) {
         tickets.cancel(id);
         return responses.noContent();
     }

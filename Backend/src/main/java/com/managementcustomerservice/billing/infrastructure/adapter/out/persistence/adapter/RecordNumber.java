@@ -4,7 +4,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Contracts and payments are searched by number. Generated identifiers start at one, so zero matches nothing.
+ * Contracts and payments are searched by the number of the contract. Numbers start at one, so zero matches nothing.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class RecordNumber {

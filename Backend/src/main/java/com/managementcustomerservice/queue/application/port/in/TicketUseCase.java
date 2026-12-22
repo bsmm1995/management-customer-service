@@ -6,16 +6,18 @@ import com.managementcustomerservice.queue.domain.model.TicketType;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 
+import java.util.UUID;
+
 public interface TicketUseCase {
-    long createAtCounter(long customerId, TicketType type);
+    UUID createAtCounter(UUID customerId, TicketType type);
 
-    long requestOwn(TicketType type);
+    UUID requestOwn(TicketType type);
 
-    void assign(long id, long registerId, long cashierId);
+    void assign(UUID id, UUID registerId, UUID cashierId);
 
-    void start(long id);
+    void start(UUID id);
 
-    void cancel(long id);
+    void cancel(UUID id);
 
     /**
      * A null status includes every stage.

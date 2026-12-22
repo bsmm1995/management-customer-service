@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.Clock;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -23,24 +24,24 @@ class PaymentMethodPersistenceAdapter implements PaymentMethodRepositoryPort {
     private final Clock clock;
 
     @Override
-    public void requireAvailable(long id) {
+    public void requireAvailable(UUID id) {
         repository.findForReference(id).orElseThrow(BusinessException::notFound);
     }
 
     @Override
-    public void lock(long id) {
+    public void lock(UUID id) {
         repository.findForUpdate(id).orElseThrow(BusinessException::notFound);
     }
 
     @Override
-    public long save(PaymentMethod method) {
+    public UUID save(PaymentMethod method) {
         var entity = method.id() == null ? new PaymentMethodEntity() : repository.getReferenceById(method.id());
         mapper.update(method, entity);
         return repository.saveAndFlush(entity).getId();
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         var entity = repository.getReferenceById(id);
         entity.retire(clock.instant());
         repository.saveAndFlush(entity);

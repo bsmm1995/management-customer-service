@@ -9,13 +9,14 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
+import java.util.UUID;
 
-public interface CustomerJpaRepository extends JpaRepository<CustomerEntity, Long> {
+public interface CustomerJpaRepository extends JpaRepository<CustomerEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from CustomerEntity c where c.id = :id and c.deletedAt is null")
-    Optional<CustomerEntity> findForUpdate(long id);
+    Optional<CustomerEntity> findForUpdate(UUID id);
 
-    Optional<CustomerEntity> findByUserIdAndDeletedAtIsNull(long userId);
+    Optional<CustomerEntity> findByUserIdAndDeletedAtIsNull(UUID userId);
 
     Optional<CustomerEntity> findByIdentificationAndDeletedAtIsNull(String identification);
 

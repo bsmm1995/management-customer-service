@@ -6,8 +6,10 @@ import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 import com.managementcustomerservice.shared.domain.model.Role;
 
+import java.util.UUID;
+
 public interface ProfileQueryPort {
-    ProfileView findProfile(long accountId);
+    ProfileView findProfile(UUID accountId);
 
     PageResult<MenuEntryView> findMenu(PageQuery query, Role role);
 }

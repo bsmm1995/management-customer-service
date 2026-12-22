@@ -2,7 +2,7 @@
 
 --changeset customer-service:001-schema
 CREATE TABLE staff (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
     username varchar(20) NOT NULL CHECK (username ~ '^[a-zA-Z0-9]{8,20}$' AND username ~ '[0-9]' AND username ~ '[a-zA-Z]'),
     email varchar(254) NOT NULL,
     password_hash text NOT NULL,
@@ -10,28 +10,29 @@ CREATE TABLE staff (
     status varchar(16) NOT NULL CHECK (status IN ('PENDING','ACTIVE','BLOCKED')),
     failures int NOT NULL DEFAULT 0,
     locked_until timestamptz,
-    approved_by bigint REFERENCES staff,
+    approved_by uuid REFERENCES staff,
     approved_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet
 );
 
 CREATE TABLE sessions (
     id uuid PRIMARY KEY,
-    user_id bigint NOT NULL REFERENCES staff,
+    user_id uuid NOT NULL REFERENCES staff,
     expires_at timestamptz NOT NULL
 );
 
 CREATE TABLE password_reset (
-    digest text PRIMARY KEY,
-    user_id bigint UNIQUE NOT NULL REFERENCES staff,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    digest text UNIQUE NOT NULL,
+    user_id uuid UNIQUE NOT NULL REFERENCES staff,
     expires_at timestamptz NOT NULL
 );
 
@@ -43,8 +44,8 @@ CREATE TABLE menu (
 );
 
 CREATE TABLE customers (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id bigint UNIQUE REFERENCES staff,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    user_id uuid UNIQUE REFERENCES staff,
     first_name varchar(80) NOT NULL,
     last_name varchar(80) NOT NULL,
     identification varchar(13) UNIQUE NOT NULL CHECK(identification ~ '^[0-9]{10,13}$'),
@@ -55,35 +56,35 @@ CREATE TABLE customers (
     status varchar(8) NOT NULL DEFAULT 'ACTIVE' CHECK(status IN ('ACTIVE','INACTIVE')),
     version bigint NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet
 );
 
 CREATE TABLE registers (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
     name varchar(80) NOT NULL,
     session_id uuid UNIQUE REFERENCES sessions ON DELETE SET NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet
 );
 
 CREATE TABLE assignments (
-    register_id bigint NOT NULL REFERENCES registers,
+    register_id uuid NOT NULL REFERENCES registers,
     slot smallint NOT NULL CHECK(slot IN (1,2)),
-    cashier_id bigint NOT NULL REFERENCES staff,
+    cashier_id uuid NOT NULL REFERENCES staff,
     PRIMARY KEY(register_id,slot),
     UNIQUE(register_id,cashier_id)
 );
@@ -96,93 +97,95 @@ CREATE TABLE counters (
 );
 
 CREATE TABLE tickets (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
     business_day date NOT NULL,
     code varchar(6) NOT NULL CHECK(code ~ '^[A-Z]{2}[0-9]{4}$'),
-    customer_id bigint NOT NULL REFERENCES customers,
-    cashier_id bigint REFERENCES staff,
-    manager_id bigint REFERENCES staff,
-    register_id bigint REFERENCES registers,
+    customer_id uuid NOT NULL REFERENCES customers,
+    cashier_id uuid REFERENCES staff,
+    manager_id uuid REFERENCES staff,
+    register_id uuid REFERENCES registers,
     type varchar(20) NOT NULL CHECK(type IN ('SUBSCRIPTION','PAYMENT','CHANGE_PLAN','CHANGE_METHOD','CANCELLATION')),
     status varchar(16) NOT NULL DEFAULT 'WAITING' CHECK(status IN ('WAITING','IN_PROGRESS','COMPLETED')),
     completed_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet,
     UNIQUE(business_day,code)
 );
 
 CREATE TABLE services (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
     name varchar(80) NOT NULL,
     description varchar(256) NOT NULL,
     equipment varchar(256) NOT NULL,
     speed_mbps bigint NOT NULL CHECK(speed_mbps>0),
     price numeric(9,2) NOT NULL CHECK(price>0),
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet
 );
 
 CREATE TABLE methods (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
     name varchar(80) NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet
 );
 
 CREATE TABLE contracts (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    customer_id bigint NOT NULL REFERENCES customers,
-    service_id bigint NOT NULL REFERENCES services,
-    method_id bigint NOT NULL REFERENCES methods,
-    previous_id bigint UNIQUE REFERENCES contracts,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    number bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
+    customer_id uuid NOT NULL REFERENCES customers,
+    service_id uuid NOT NULL REFERENCES services,
+    method_id uuid NOT NULL REFERENCES methods,
+    previous_id uuid UNIQUE REFERENCES contracts,
     start_date date NOT NULL DEFAULT (now() AT TIME ZONE 'America/Guayaquil')::date,
     end_date date NOT NULL CHECK(end_date>=start_date),
     status varchar(16) NOT NULL DEFAULT 'ACTIVE'
         CHECK(status IN ('ACTIVE','RENEWED','REPLACED','CANCELLED')),
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet
 );
 
 CREATE TABLE payments (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    contract_id bigint NOT NULL REFERENCES contracts,
-    ticket_id bigint NOT NULL UNIQUE REFERENCES tickets,
+    id uuid PRIMARY KEY DEFAULT uuidv7(),
+    number bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
+    contract_id uuid NOT NULL REFERENCES contracts,
+    ticket_id uuid NOT NULL UNIQUE REFERENCES tickets,
     amount numeric(9,2) NOT NULL CHECK(amount>0),
     created_at timestamptz NOT NULL DEFAULT now(),
-    created_by bigint NOT NULL DEFAULT 0,
+    created_by uuid NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000',
     created_ip inet,
     updated_at timestamptz,
-    updated_by bigint,
+    updated_by uuid,
     updated_ip inet,
     deleted_at timestamptz,
-    deleted_by bigint,
+    deleted_by uuid,
     deleted_ip inet
 );

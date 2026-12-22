@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -17,13 +18,13 @@ class CustomerDirectoryService implements CustomerDirectoryUseCase {
     private final CustomerRepositoryPort customers;
 
     @Override
-    public void requireActive(long customerId) {
+    public void requireActive(UUID customerId) {
         customers.findForUpdate(customerId).filter(Customer::isActive).orElseThrow(BusinessException::notFound);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Long> findIdByAccount(long accountId) {
+    public Optional<UUID> findIdByAccount(UUID accountId) {
         return customers.findIdByAccount(accountId);
     }
 }

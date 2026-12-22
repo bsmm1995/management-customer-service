@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 class UserController implements UsersApi {
@@ -39,19 +41,19 @@ class UserController implements UsersApi {
     }
 
     @Override
-    public ResponseEntity<Void> updateUser(Long id, UpdateUserRequestDto request) {
+    public ResponseEntity<Void> updateUser(UUID id, UpdateUserRequestDto request) {
         staff.update(id, mapper.toCommand(request));
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> approveUser(Long id) {
+    public ResponseEntity<Void> approveUser(UUID id) {
         staff.approve(id);
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> deleteUser(Long id) {
+    public ResponseEntity<Void> deleteUser(UUID id) {
         staff.retire(id);
         return responses.noContent();
     }

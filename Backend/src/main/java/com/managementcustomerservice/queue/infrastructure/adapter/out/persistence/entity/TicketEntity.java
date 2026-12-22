@@ -12,6 +12,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -20,10 +21,10 @@ import java.time.LocalDate;
 public class TicketEntity extends AuditableEntity {
     private LocalDate businessDay;
     private String code;
-    private long customerId;
-    private Long cashierId;
-    private Long managerId;
-    private Long registerId;
+    private UUID customerId;
+    private UUID cashierId;
+    private UUID managerId;
+    private UUID registerId;
     @Enumerated(EnumType.STRING)
     private TicketType type;
     @Enumerated(EnumType.STRING)

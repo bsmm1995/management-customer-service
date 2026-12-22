@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -35,7 +36,7 @@ class ContractService implements ContractUseCase {
     private final Clock clock;
 
     @Override
-    public long sign(long ticketId, ContractTerms terms) {
+    public UUID sign(UUID ticketId, ContractTerms terms) {
         currentUser.requireAnyRole(Role.CASHIER);
         var contract = Contract.sign(terms, today());
         tickets.complete(ticketId, TicketType.SUBSCRIPTION, terms.customerId());
@@ -46,7 +47,7 @@ class ContractService implements ContractUseCase {
     }
 
     @Override
-    public long changePlan(long id, long ticketId, long serviceId) {
+    public UUID changePlan(UUID id, UUID ticketId, UUID serviceId) {
         var contract = findForCashier(id);
         var renewal = contract.renewWith(serviceId, today());
         tickets.complete(ticketId, TicketType.CHANGE_PLAN, contract.getCustomerId());
@@ -56,7 +57,7 @@ class ContractService implements ContractUseCase {
     }
 
     @Override
-    public void changePaymentMethod(long id, long ticketId, long methodId) {
+    public void changePaymentMethod(UUID id, UUID ticketId, UUID methodId) {
         var contract = findForCashier(id);
         contract.changePaymentMethod(methodId, today());
         tickets.complete(ticketId, TicketType.CHANGE_METHOD, contract.getCustomerId());
@@ -65,7 +66,7 @@ class ContractService implements ContractUseCase {
     }
 
     @Override
-    public void cancel(long id, long ticketId) {
+    public void cancel(UUID id, UUID ticketId) {
         var contract = findForCashier(id);
         contract.cancel(today());
         tickets.complete(ticketId, TicketType.CANCELLATION, contract.getCustomerId());
@@ -73,7 +74,7 @@ class ContractService implements ContractUseCase {
     }
 
     @Override
-    public void archive(long id) {
+    public void archive(UUID id) {
         currentUser.requireAnyRole(Role.ADMIN);
         find(id).ensureCanArchive(today());
         contracts.retire(id);
@@ -81,17 +82,17 @@ class ContractService implements ContractUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResult<ContractView> list(PageQuery query, Long customerId) {
+    public PageResult<ContractView> list(PageQuery query, UUID customerId) {
         currentUser.requireAnyRole(Role.CASHIER, Role.ADMIN);
         return contracts.search(query, customerId);
     }
 
-    private Contract findForCashier(long id) {
+    private Contract findForCashier(UUID id) {
         currentUser.requireAnyRole(Role.CASHIER);
         return find(id);
     }
 
-    private Contract find(long id) {
+    private Contract find(UUID id) {
         return contracts.findForUpdate(id).orElseThrow(BusinessException::notFound);
     }
 

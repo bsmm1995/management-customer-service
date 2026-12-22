@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 class CustomerRegistrationService implements CustomerRegistrationUseCase {
@@ -20,10 +22,10 @@ class CustomerRegistrationService implements CustomerRegistrationUseCase {
 
     @Override
     @Transactional
-    public long register(RegisterCustomerCommand command) {
+    public UUID register(RegisterCustomerCommand command) {
         var details = command.details();
-        long account = accounts.open(command.username(), details.email(), command.password());
-        long id = customers.save(Customer.register(details, account));
+        UUID account = accounts.open(command.username(), details.email(), command.password());
+        UUID id = customers.save(Customer.register(details, account));
         tickets.issue(id, TicketType.SUBSCRIPTION);
         return id;
     }

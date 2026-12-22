@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -16,13 +17,13 @@ class PasswordResetPersistenceAdapter implements PasswordResetRepositoryPort {
     private final IdentityEntityMapper mapper;
 
     @Override
-    public Optional<PasswordReset> findByAccount(long accountId) {
+    public Optional<PasswordReset> findByAccount(UUID accountId) {
         return repository.findByUserId(accountId).map(mapper::toDomain);
     }
 
     @Override
     public Optional<PasswordReset> findByDigest(String digest) {
-        return repository.findById(digest).map(mapper::toDomain);
+        return repository.findByDigest(digest).map(mapper::toDomain);
     }
 
     @Override
@@ -32,7 +33,7 @@ class PasswordResetPersistenceAdapter implements PasswordResetRepositoryPort {
     }
 
     @Override
-    public void deleteByAccount(long accountId) {
+    public void deleteByAccount(UUID accountId) {
         repository.deleteByAccount(accountId);
     }
 }

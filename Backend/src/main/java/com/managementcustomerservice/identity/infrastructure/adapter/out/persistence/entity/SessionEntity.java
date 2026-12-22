@@ -19,6 +19,6 @@ import java.util.UUID;
 public class SessionEntity {
     @Id
     private UUID id;
-    private Long userId;
+    private UUID userId;
     private Instant expiresAt;
 }

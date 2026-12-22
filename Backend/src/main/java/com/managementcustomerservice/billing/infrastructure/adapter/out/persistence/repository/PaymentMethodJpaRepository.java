@@ -9,15 +9,16 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
+import java.util.UUID;
 
-public interface PaymentMethodJpaRepository extends JpaRepository<PaymentMethodEntity, Long> {
+public interface PaymentMethodJpaRepository extends JpaRepository<PaymentMethodEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from PaymentMethodEntity m where m.id = :id and m.deletedAt is null")
-    Optional<PaymentMethodEntity> findForUpdate(long id);
+    Optional<PaymentMethodEntity> findForUpdate(UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select m from PaymentMethodEntity m where m.id = :id and m.deletedAt is null")
-    Optional<PaymentMethodEntity> findForReference(long id);
+    Optional<PaymentMethodEntity> findForReference(UUID id);
 
     @Query("select m from PaymentMethodEntity m where m.deletedAt is null and m.name ilike :pattern escape '!'")
     Page<PaymentMethodEntity> search(String pattern, Pageable page);

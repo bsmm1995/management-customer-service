@@ -10,7 +10,7 @@ public interface StaffDirectoryUseCase {
     /**
      * Holds the account until the transaction ends, so it cannot be blocked or retired meanwhile.
      */
-    void requireActiveCashier(long id);
+    void requireActiveCashier(UUID id);
 
-    Optional<Long> findSessionOwner(UUID sessionId);
+    Optional<UUID> findSessionOwner(UUID sessionId);
 }

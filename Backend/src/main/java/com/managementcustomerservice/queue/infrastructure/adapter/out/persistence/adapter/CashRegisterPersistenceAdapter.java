@@ -20,7 +20,7 @@ class CashRegisterPersistenceAdapter implements CashRegisterRepositoryPort {
     private final Clock clock;
 
     @Override
-    public Optional<CashRegister> findForUpdate(long id) {
+    public Optional<CashRegister> findForUpdate(UUID id) {
         return repository.findForUpdate(id).map(mapper::toDomain);
     }
 
@@ -30,7 +30,7 @@ class CashRegisterPersistenceAdapter implements CashRegisterRepositoryPort {
     }
 
     @Override
-    public long save(CashRegister register) {
+    public UUID save(CashRegister register) {
         var entity = register.getId() == null ? new CashRegisterEntity() : repository.getReferenceById(register.getId());
         entity.setName(register.getName());
         entity.setSessionId(register.getSessionId());
@@ -39,14 +39,14 @@ class CashRegisterPersistenceAdapter implements CashRegisterRepositoryPort {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         var entity = repository.getReferenceById(id);
         entity.retire(clock.instant());
         repository.saveAndFlush(entity);
     }
 
     @Override
-    public void releaseCashier(long cashierId) {
+    public void releaseCashier(UUID cashierId) {
         repository.releaseCashier(cashierId);
     }
 }

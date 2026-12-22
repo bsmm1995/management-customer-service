@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -32,7 +33,7 @@ class PaymentService implements PaymentUseCase {
     private final Clock clock;
 
     @Override
-    public long pay(long contractId, long ticketId, BigDecimal amount) {
+    public UUID pay(UUID contractId, UUID ticketId, BigDecimal amount) {
         currentUser.requireAnyRole(Role.CASHIER);
         var contract = contracts.findForUpdate(contractId).orElseThrow(BusinessException::notFound);
         contract.requireCurrent(LocalDate.now(clock));
@@ -42,7 +43,7 @@ class PaymentService implements PaymentUseCase {
     }
 
     @Override
-    public void voidPayment(long id) {
+    public void voidPayment(UUID id) {
         currentUser.requireAnyRole(Role.ADMIN);
         payments.retire(id);
     }

@@ -10,18 +10,19 @@ import org.springframework.data.jpa.repository.Query;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface ContractJpaRepository extends JpaRepository<ContractEntity, Long> {
+public interface ContractJpaRepository extends JpaRepository<ContractEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from ContractEntity c where c.id = :id and c.deletedAt is null")
-    Optional<ContractEntity> findForUpdate(long id);
+    Optional<ContractEntity> findForUpdate(UUID id);
 
     boolean existsByCustomerIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(
-        long customerId, Collection<ContractStatus> statuses, LocalDate today);
+        UUID customerId, Collection<ContractStatus> statuses, LocalDate today);
 
     boolean existsByServiceIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(
-        long serviceId, Collection<ContractStatus> statuses, LocalDate today);
+        UUID serviceId, Collection<ContractStatus> statuses, LocalDate today);
 
     boolean existsByMethodIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(
-        long methodId, Collection<ContractStatus> statuses, LocalDate today);
+        UUID methodId, Collection<ContractStatus> statuses, LocalDate today);
 }

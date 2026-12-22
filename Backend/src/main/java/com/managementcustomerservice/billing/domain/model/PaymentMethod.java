@@ -1,4 +1,6 @@
 package com.managementcustomerservice.billing.domain.model;
 
-public record PaymentMethod(Long id, String name) {
+import java.util.UUID;
+
+public record PaymentMethod(UUID id, String name) {
 }

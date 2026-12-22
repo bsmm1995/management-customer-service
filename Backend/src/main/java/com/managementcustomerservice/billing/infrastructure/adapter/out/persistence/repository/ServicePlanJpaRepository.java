@@ -9,15 +9,16 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
+import java.util.UUID;
 
-public interface ServicePlanJpaRepository extends JpaRepository<ServicePlanEntity, Long> {
+public interface ServicePlanJpaRepository extends JpaRepository<ServicePlanEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from ServicePlanEntity p where p.id = :id and p.deletedAt is null")
-    Optional<ServicePlanEntity> findForUpdate(long id);
+    Optional<ServicePlanEntity> findForUpdate(UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select p from ServicePlanEntity p where p.id = :id and p.deletedAt is null")
-    Optional<ServicePlanEntity> findForReference(long id);
+    Optional<ServicePlanEntity> findForReference(UUID id);
 
     @Query("select p from ServicePlanEntity p where p.deletedAt is null and p.name ilike :pattern escape '!'")
     Page<ServicePlanEntity> search(String pattern, Pageable page);

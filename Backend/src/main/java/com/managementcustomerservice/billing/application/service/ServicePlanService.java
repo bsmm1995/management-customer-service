@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -28,20 +29,20 @@ class ServicePlanService implements ServicePlanUseCase {
     private final Clock clock;
 
     @Override
-    public long create(ServicePlanCommand command) {
+    public UUID create(ServicePlanCommand command) {
         currentUser.requireAnyRole(Role.ADMIN);
         return plans.save(command.toPlan(null));
     }
 
     @Override
-    public void update(long id, ServicePlanCommand command) {
+    public void update(UUID id, ServicePlanCommand command) {
         currentUser.requireAnyRole(Role.ADMIN);
         plans.lock(id);
         plans.save(command.toPlan(id));
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         currentUser.requireAnyRole(Role.ADMIN);
         plans.lock(id);
         BusinessException.require(!contracts.existsCurrentForService(id, LocalDate.now(clock)), BillingError.CATALOG_IN_USE);

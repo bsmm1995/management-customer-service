@@ -10,10 +10,10 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface CashRegisterJpaRepository extends JpaRepository<CashRegisterEntity, Long> {
+public interface CashRegisterJpaRepository extends JpaRepository<CashRegisterEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from CashRegisterEntity r where r.id = :id and r.deletedAt is null")
-    Optional<CashRegisterEntity> findForUpdate(long id);
+    Optional<CashRegisterEntity> findForUpdate(UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from CashRegisterEntity r where r.sessionId = :sessionId and r.deletedAt is null")
@@ -21,5 +21,5 @@ public interface CashRegisterJpaRepository extends JpaRepository<CashRegisterEnt
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "delete from assignments where cashier_id = :cashierId", nativeQuery = true)
-    void releaseCashier(long cashierId);
+    void releaseCashier(UUID cashierId);
 }

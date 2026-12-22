@@ -7,15 +7,16 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Getter
 @Builder
 public class Contract {
-    private final Long id;
-    private final long customerId;
-    private final long serviceId;
-    private long methodId;
-    private final Long previousId;
+    private final UUID id;
+    private final UUID customerId;
+    private final UUID serviceId;
+    private UUID methodId;
+    private final UUID previousId;
     private final LocalDate startDate;
     private LocalDate endDate;
     private ContractStatus status;
@@ -29,17 +30,17 @@ public class Contract {
     /**
      * Closes this contract and returns its renewal, which keeps the original end date.
      */
-    public Contract renewWith(long newServiceId, LocalDate today) {
+    public Contract renewWith(UUID newServiceId, LocalDate today) {
         requireCurrent(today);
-        BusinessException.require(newServiceId != serviceId, BillingError.SAME_SERVICE);
+        BusinessException.require(!newServiceId.equals(serviceId), BillingError.SAME_SERVICE);
         status = ContractStatus.REPLACED;
         return builder().customerId(customerId).serviceId(newServiceId).methodId(methodId).previousId(id)
             .startDate(today).endDate(endDate).status(ContractStatus.RENEWED).build();
     }
 
-    public void changePaymentMethod(long newMethodId, LocalDate today) {
+    public void changePaymentMethod(UUID newMethodId, LocalDate today) {
         requireCurrent(today);
-        BusinessException.require(newMethodId != methodId, BillingError.SAME_PAYMENT_METHOD);
+        BusinessException.require(!newMethodId.equals(methodId), BillingError.SAME_PAYMENT_METHOD);
         methodId = newMethodId;
     }
 

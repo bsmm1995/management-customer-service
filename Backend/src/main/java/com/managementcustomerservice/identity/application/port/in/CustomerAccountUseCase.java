@@ -1,12 +1,14 @@
 package com.managementcustomerservice.identity.application.port.in;
 
+import java.util.UUID;
+
 /**
  * Account operations offered to the customer module.
  */
 public interface CustomerAccountUseCase {
-    long open(String username, String email, String password);
+    UUID open(String username, String email, String password);
 
-    void changeAccess(long id, boolean allowed);
+    void changeAccess(UUID id, boolean allowed);
 
-    void retire(long id);
+    void retire(UUID id);
 }

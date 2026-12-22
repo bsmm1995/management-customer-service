@@ -6,14 +6,16 @@ import com.managementcustomerservice.customer.domain.model.CustomerStatus;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 
+import java.util.UUID;
+
 public interface CustomerManagementUseCase {
-    long create(CustomerDetails details);
+    UUID create(CustomerDetails details);
 
-    void update(long id, CustomerDetails details);
+    void update(UUID id, CustomerDetails details);
 
-    void changeStatus(long id, CustomerStatus status);
+    void changeStatus(UUID id, CustomerStatus status);
 
-    void retire(long id);
+    void retire(UUID id);
 
     PageResult<CustomerView> search(PageQuery query);
 

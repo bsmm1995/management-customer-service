@@ -4,20 +4,23 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @Entity
 @Table(name = "password_reset")
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
+@Setter
 public class PasswordResetEntity {
     @Id
+    @Setter(AccessLevel.NONE)
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    private UUID id;
     private String digest;
-    private Long userId;
+    private UUID userId;
     private Instant expiresAt;
 }

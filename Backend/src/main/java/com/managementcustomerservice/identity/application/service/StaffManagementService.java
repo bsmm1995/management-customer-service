@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -33,7 +34,7 @@ class StaffManagementService implements StaffManagementUseCase {
     private final Clock clock;
 
     @Override
-    public long create(CreateStaffCommand command) {
+    public UUID create(CreateStaffCommand command) {
         currentUser.requireAnyRole(Role.ADMIN, Role.MANAGER);
         var account = Account.proposedStaff(command.username(), command.email(), passwords.hash(command.password()),
             command.role());
@@ -42,7 +43,7 @@ class StaffManagementService implements StaffManagementUseCase {
     }
 
     @Override
-    public void update(long id, UpdateStaffCommand command) {
+    public void update(UUID id, UpdateStaffCommand command) {
         currentUser.requireAnyRole(Role.ADMIN);
         var account = findStaff(id);
         account.updateStaff(command.username(), command.email(), command.role(), command.status());
@@ -52,7 +53,7 @@ class StaffManagementService implements StaffManagementUseCase {
     }
 
     @Override
-    public void approve(long id) {
+    public void approve(UUID id) {
         currentUser.requireAnyRole(Role.ADMIN);
         var account = findStaff(id);
         account.approve(currentUser.id(), clock.instant());
@@ -60,7 +61,7 @@ class StaffManagementService implements StaffManagementUseCase {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         currentUser.requireAnyRole(Role.ADMIN);
         findStaff(id);
         releaseRegisters(id);
@@ -83,13 +84,13 @@ class StaffManagementService implements StaffManagementUseCase {
         return accounts.findActiveCashiers(query);
     }
 
-    private Account findStaff(long id) {
+    private Account findStaff(UUID id) {
         var account = accounts.findForUpdate(id).orElseThrow(BusinessException::notFound);
         account.requireStaff();
         return account;
     }
 
-    private void releaseRegisters(long id) {
+    private void releaseRegisters(UUID id) {
         BusinessException.require(!cashierWork.hasOpenTickets(id), CommonError.OPEN_TICKETS);
         cashierWork.releaseAssignments(id);
     }

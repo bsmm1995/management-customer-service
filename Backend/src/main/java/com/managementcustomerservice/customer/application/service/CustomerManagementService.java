@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -29,20 +31,20 @@ class CustomerManagementService implements CustomerManagementUseCase {
     private final CurrentUserPort currentUser;
 
     @Override
-    public long create(CustomerDetails details) {
+    public UUID create(CustomerDetails details) {
         currentUser.requireAnyRole(Role.CASHIER);
         return customers.save(Customer.register(details, null));
     }
 
     @Override
-    public void update(long id, CustomerDetails details) {
+    public void update(UUID id, CustomerDetails details) {
         var customer = findForCashier(id);
         customer.update(details);
         customers.save(customer);
     }
 
     @Override
-    public void changeStatus(long id, CustomerStatus status) {
+    public void changeStatus(UUID id, CustomerStatus status) {
         var customer = findForCashier(id);
         customer.changeStatus(status, tickets.hasOpenTickets(id));
         customers.save(customer);
@@ -50,7 +52,7 @@ class CustomerManagementService implements CustomerManagementUseCase {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         var customer = findForCashier(id);
         customer.ensureCanRetire(contracts.hasCurrentContract(id), tickets.hasOpenTickets(id));
         if (customer.hasAccount()) accounts.retire(customer.getAccountId());
@@ -71,7 +73,7 @@ class CustomerManagementService implements CustomerManagementUseCase {
         return customers.findByIdentification(identification).orElseThrow(BusinessException::notFound);
     }
 
-    private Customer findForCashier(long id) {
+    private Customer findForCashier(UUID id) {
         currentUser.requireAnyRole(Role.CASHIER);
         return customers.findForUpdate(id).orElseThrow(BusinessException::notFound);
     }

@@ -9,11 +9,12 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @Builder(access = AccessLevel.PUBLIC)
 public class Account {
-    private final Long id;
+    private final UUID id;
     private String username;
     private String email;
     private String passwordHash;
@@ -21,7 +22,7 @@ public class Account {
     private AccountStatus status;
     @Builder.Default
     private LoginAttempts attempts = LoginAttempts.NONE;
-    private Long approverId;
+    private UUID approverId;
     private Instant approvedAt;
 
     public static Account customer(String username, String email, String passwordHash) {
@@ -38,7 +39,7 @@ public class Account {
             .role(role).status(AccountStatus.PENDING).build();
     }
 
-    public void approve(long approver, Instant now) {
+    public void approve(UUID approver, Instant now) {
         BusinessException.require(status == AccountStatus.PENDING, IdentityError.INVALID_ACCOUNT_STATE);
         status = AccountStatus.ACTIVE;
         approverId = approver;

@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -29,11 +30,11 @@ class ContractPersistenceAdapter implements ContractRepositoryPort {
     private static final Set<ContractStatus> CURRENT = Arrays.stream(ContractStatus.values())
         .filter(ContractStatus::isCurrent).collect(Collectors.toUnmodifiableSet());
     private static final String SEARCH = """
-        select k.id,k.customer_id,c.first_name || ' ' || c.last_name customer_name,k.service_id,p.name service_name,
+        select k.id,k.number,k.customer_id,c.first_name || ' ' || c.last_name customer_name,k.service_id,p.name service_name,
         k.method_id,m.name method_name,k.start_date,k.end_date,k.status from contracts k
         join customers c on c.id=k.customer_id join services p on p.id=k.service_id join methods m on m.id=k.method_id
-        where k.deleted_at is null and k.id=coalesce(cast(:number as bigint),k.id)
-        and k.customer_id=coalesce(cast(:customer as bigint),k.customer_id)
+        where k.deleted_at is null and k.number=coalesce(cast(:number as bigint),k.number)
+        and k.customer_id=coalesce(cast(:customer as uuid),k.customer_id)
         """;
     private final ContractJpaRepository repository;
     private final ServicePlanJpaRepository plans;
@@ -43,12 +44,12 @@ class ContractPersistenceAdapter implements ContractRepositoryPort {
     private final Clock clock;
 
     @Override
-    public Optional<Contract> findForUpdate(long id) {
+    public Optional<Contract> findForUpdate(UUID id) {
         return repository.findForUpdate(id).map(mapper::toDomain);
     }
 
     @Override
-    public long save(Contract contract) {
+    public UUID save(Contract contract) {
         var entity = contract.getId() == null ? new ContractEntity() : repository.getReferenceById(contract.getId());
         mapper.update(contract, entity);
         entity.setService(plans.getReferenceById(contract.getServiceId()));
@@ -57,29 +58,29 @@ class ContractPersistenceAdapter implements ContractRepositoryPort {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         var entity = repository.getReferenceById(id);
         entity.retire(clock.instant());
         repository.saveAndFlush(entity);
     }
 
     @Override
-    public boolean existsCurrentForCustomer(long customerId, LocalDate today) {
+    public boolean existsCurrentForCustomer(UUID customerId, LocalDate today) {
         return repository.existsByCustomerIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(customerId, CURRENT, today);
     }
 
     @Override
-    public boolean existsCurrentForService(long serviceId, LocalDate today) {
+    public boolean existsCurrentForService(UUID serviceId, LocalDate today) {
         return repository.existsByServiceIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(serviceId, CURRENT, today);
     }
 
     @Override
-    public boolean existsCurrentForMethod(long methodId, LocalDate today) {
+    public boolean existsCurrentForMethod(UUID methodId, LocalDate today) {
         return repository.existsByMethodIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(methodId, CURRENT, today);
     }
 
     @Override
-    public PageResult<ContractView> search(PageQuery query, Long customerId) {
+    public PageResult<ContractView> search(PageQuery query, UUID customerId) {
         var values = new HashMap<String, Object>();
         values.put("number", query.text().isEmpty() ? null : RecordNumber.parse(query.text()));
         values.put("customer", customerId);

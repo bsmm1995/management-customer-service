@@ -30,6 +30,9 @@ import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class CashRegisterServiceTest {
+    private static final UUID REGISTER = UUID.randomUUID();
+    private static final UUID CASHIER = UUID.randomUUID();
+    private static final UUID OTHER_CASHIER = UUID.randomUUID();
     private static final UUID SESSION = UUID.randomUUID();
     @Mock
     private CashRegisterRepositoryPort registers;
@@ -45,8 +48,8 @@ class CashRegisterServiceTest {
     private CashRegisterService service;
 
     private CashRegister stored(UUID session) {
-        var register = CashRegister.builder().id(3L).name("A01").sessionId(session).cashierIds(List.of(7L, 8L)).build();
-        when(registers.findForUpdate(3)).thenReturn(Optional.of(register));
+        var register = CashRegister.builder().id(REGISTER).name("A01").sessionId(session).cashierIds(List.of(CASHIER, OTHER_CASHIER)).build();
+        when(registers.findForUpdate(REGISTER)).thenReturn(Optional.of(register));
         return register;
     }
 
@@ -55,34 +58,34 @@ class CashRegisterServiceTest {
         var register = stored(UUID.randomUUID());
         when(staff.findSessionOwner(any())).thenReturn(Optional.empty());
         when(currentUser.sessionId()).thenReturn(SESSION);
-        when(currentUser.id()).thenReturn(7L);
-        service.open(3);
+        when(currentUser.id()).thenReturn(CASHIER);
+        service.open(REGISTER);
         assertThat(register.getSessionId()).isEqualTo(SESSION);
     }
 
     @Test
     void liveSessionOfAnotherCashierKeepsTheRegister() {
         stored(SESSION);
-        when(staff.findSessionOwner(SESSION)).thenReturn(Optional.of(8L));
-        when(currentUser.id()).thenReturn(7L);
+        when(staff.findSessionOwner(SESSION)).thenReturn(Optional.of(OTHER_CASHIER));
+        when(currentUser.id()).thenReturn(CASHIER);
         when(currentUser.sessionId()).thenReturn(UUID.randomUUID());
-        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> service.open(3));
+        assertRejected(QueueError.CASH_REGISTER_ALREADY_IN_USE, () -> service.open(REGISTER));
         verify(registers, never()).save(any());
     }
 
     @Test
     void retiringEmptiesTheRegister() {
         var register = stored(null);
-        service.retire(3);
+        service.retire(REGISTER);
         assertThat(register.getCashierIds()).isEmpty();
         verify(registers).save(register);
-        verify(registers).retire(3);
+        verify(registers).retire(REGISTER);
     }
 
     @Test
     void assignmentVerifiesTheCashierFirst() {
-        doThrow(new BusinessException(CommonError.RESOURCE_NOT_FOUND)).when(staff).requireActiveCashier(9);
-        assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.assignCashier(3, 9));
+        doThrow(new BusinessException(CommonError.RESOURCE_NOT_FOUND)).when(staff).requireActiveCashier(CASHIER);
+        assertRejected(CommonError.RESOURCE_NOT_FOUND, () -> service.assignCashier(REGISTER, CASHIER));
         verifyNoInteractions(registers);
     }
 }

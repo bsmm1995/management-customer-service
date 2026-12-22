@@ -55,6 +55,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.UUID;
+
 @ExtendWith(OutputCaptureExtension.class)
 @WebMvcTest(properties = "app.request-limits.attempts=3")
 @Import(RestTestApplication.class)
@@ -62,8 +64,9 @@ import tools.jackson.databind.json.JsonMapper;
     CustomerRegistrationUseCase.class, CustomerManagementUseCase.class, CashRegisterUseCase.class, TicketUseCase.class,
     PaymentUseCase.class, ServicePlanUseCase.class, PaymentMethodUseCase.class, DashboardUseCase.class, JwtDecoder.class})
 class ProblemResponsesTest {
+    private static final UUID CONTRACT_ID = UUID.randomUUID();
     private static final String LOGIN = "/api/v1/auth/login";
-    private static final String CONTRACT = "/api/v1/contracts/1";
+    private static final String CONTRACT = "/api/v1/contracts/" + CONTRACT_ID;
     @Autowired
     private MockMvc mvc;
     @MockitoBean
@@ -149,7 +152,7 @@ class ProblemResponsesTest {
     @Test
     void databaseConflictsAndFailuresHideTheirCause() throws Exception {
         doThrow(new DataIntegrityViolationException("secret constraint")).doThrow(new IllegalStateException("secret state"))
-            .when(contracts).archive(1);
+            .when(contracts).archive(CONTRACT_ID);
         mvc.perform(delete(CONTRACT).with(jwt())).andExpect(status().isConflict())
             .andExpect(content().string(not(containsString("secret"))));
         mvc.perform(delete(CONTRACT).with(jwt())).andExpect(status().isInternalServerError())
@@ -160,7 +163,7 @@ class ProblemResponsesTest {
     @ParameterizedTest
     @EnumSource(BillingError.class)
     void businessFailuresFollowTheirKind(BillingError error) throws Exception {
-        doThrow(new BusinessException(error)).when(contracts).archive(1);
+        doThrow(new BusinessException(error)).when(contracts).archive(CONTRACT_ID);
         mvc.perform(delete(CONTRACT).with(jwt()))
             .andExpect(status().is(error == BillingError.INVALID_END_DATE ? 422 : 409))
             .andExpect(jsonPath("$.error.code").value(error.name())).andExpect(jsonPath("$.error.detail").value(error.message()));

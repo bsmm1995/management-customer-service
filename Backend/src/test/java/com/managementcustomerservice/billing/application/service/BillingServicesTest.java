@@ -37,9 +37,17 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 class BillingServicesTest {
+    private static final UUID CUSTOMER = UUID.randomUUID();
+    private static final UUID PLAN = UUID.randomUUID();
+    private static final UUID METHOD = UUID.randomUUID();
+    private static final UUID TICKET = UUID.randomUUID();
+    private static final UUID CONTRACT = UUID.randomUUID();
+    private static final UUID RENEWAL = UUID.randomUUID();
+    private static final UUID PAYMENT = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2030, 1, 1);
     private static final Clock CLOCK = Clock.fixed(TODAY.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC);
     @Mock
@@ -68,78 +76,78 @@ class BillingServicesTest {
     }
 
     private void storedContract() {
-        when(contracts.findForUpdate(9)).thenReturn(Optional.of(Contract.builder().id(9L).customerId(1).serviceId(2)
-            .methodId(3).startDate(TODAY).endDate(TODAY.plusYears(1)).status(ContractStatus.ACTIVE).build()));
+        when(contracts.findForUpdate(CONTRACT)).thenReturn(Optional.of(Contract.builder().id(CONTRACT).customerId(CUSTOMER).serviceId(PLAN)
+            .methodId(METHOD).startDate(TODAY).endDate(TODAY.plusYears(1)).status(ContractStatus.ACTIVE).build()));
     }
 
     @Test
     void signingConsumesTheSubscriptionTicket() {
-        when(contracts.save(any())).thenReturn(9L);
-        assertThat(contractService.sign(4, new ContractTerms(1, 2, 3, TODAY.plusYears(1)))).isEqualTo(9);
-        verify(tickets).complete(4, TicketType.SUBSCRIPTION, 1);
-        verify(customers).requireActive(1);
-        verify(plans).requireAvailable(2);
-        verify(methods).requireAvailable(3);
+        when(contracts.save(any())).thenReturn(CONTRACT);
+        assertThat(contractService.sign(TICKET, new ContractTerms(CUSTOMER, PLAN, METHOD, TODAY.plusYears(1)))).isEqualTo(CONTRACT);
+        verify(tickets).complete(TICKET, TicketType.SUBSCRIPTION, CUSTOMER);
+        verify(customers).requireActive(CUSTOMER);
+        verify(plans).requireAvailable(PLAN);
+        verify(methods).requireAvailable(METHOD);
     }
 
     @Test
     void invalidTermsNeverTouchTheTicket() {
-        var terms = new ContractTerms(1, 2, 3, TODAY);
-        assertRejected(BillingError.INVALID_END_DATE, () -> contractService.sign(4, terms));
+        var terms = new ContractTerms(CUSTOMER, PLAN, METHOD, TODAY);
+        assertRejected(BillingError.INVALID_END_DATE, () -> contractService.sign(TICKET, terms));
         verifyNoInteractions(tickets, contracts);
     }
 
     @Test
     void planChangeStoresTheReplacedContractAndItsRenewal() {
         storedContract();
-        when(contracts.save(any())).thenReturn(9L, 10L);
-        assertThat(contractService.changePlan(9, 4, 5)).isEqualTo(10);
+        when(contracts.save(any())).thenReturn(CONTRACT, RENEWAL);
+        assertThat(contractService.changePlan(CONTRACT, TICKET, UUID.randomUUID())).isEqualTo(RENEWAL);
         verify(contracts, times(2)).save(saved.capture());
         assertThat(saved.getAllValues()).extracting(Contract::getStatus)
             .containsExactly(ContractStatus.REPLACED, ContractStatus.RENEWED);
-        verify(tickets).complete(4, TicketType.CHANGE_PLAN, 1);
+        verify(tickets).complete(TICKET, TicketType.CHANGE_PLAN, CUSTOMER);
     }
 
     @Test
     void methodChangeAndCancellationUseTheirOwnTicketType() {
         storedContract();
-        contractService.changePaymentMethod(9, 4, 6);
-        contractService.cancel(9, 5);
-        verify(tickets).complete(4, TicketType.CHANGE_METHOD, 1);
-        verify(tickets).complete(5, TicketType.CANCELLATION, 1);
+        contractService.changePaymentMethod(CONTRACT, TICKET, UUID.randomUUID());
+        contractService.cancel(CONTRACT, TICKET);
+        verify(tickets).complete(TICKET, TicketType.CHANGE_METHOD, CUSTOMER);
+        verify(tickets).complete(TICKET, TicketType.CANCELLATION, CUSTOMER);
     }
 
     @Test
     void currentContractIsNotArchived() {
         storedContract();
-        assertRejected(CommonError.ACTIVE_CONTRACT, () -> contractService.archive(9));
-        verify(contracts, never()).retire(9);
+        assertRejected(CommonError.ACTIVE_CONTRACT, () -> contractService.archive(CONTRACT));
+        verify(contracts, never()).retire(CONTRACT);
     }
 
     @Test
     void paymentConsumesItsTicket() {
         storedContract();
-        when(payments.save(new Payment(9, 4, new Money(BigDecimal.TEN)))).thenReturn(11L);
-        assertThat(paymentService.pay(9, 4, BigDecimal.TEN)).isEqualTo(11);
-        verify(tickets).complete(4, TicketType.PAYMENT, 1);
+        when(payments.save(new Payment(CONTRACT, TICKET, new Money(BigDecimal.TEN)))).thenReturn(PAYMENT);
+        assertThat(paymentService.pay(CONTRACT, TICKET, BigDecimal.TEN)).isEqualTo(PAYMENT);
+        verify(tickets).complete(TICKET, TicketType.PAYMENT, CUSTOMER);
     }
 
     @Test
     void invalidAmountNeverTouchesTheTicket() {
         storedContract();
-        assertRejected(CommonError.VALIDATION_FAILED, () -> paymentService.pay(9, 4, BigDecimal.ZERO));
+        assertRejected(CommonError.VALIDATION_FAILED, () -> paymentService.pay(CONTRACT, TICKET, BigDecimal.ZERO));
         verifyNoInteractions(tickets, payments);
     }
 
     @Test
     void catalogInUseIsNotRetired() {
-        when(contracts.existsCurrentForService(2, TODAY)).thenReturn(true);
-        when(contracts.existsCurrentForMethod(3, TODAY)).thenReturn(true);
+        when(contracts.existsCurrentForService(PLAN, TODAY)).thenReturn(true);
+        when(contracts.existsCurrentForMethod(METHOD, TODAY)).thenReturn(true);
         assertRejected(BillingError.CATALOG_IN_USE,
-            () -> new ServicePlanService(plans, contracts, currentUser, CLOCK).retire(2));
+            () -> new ServicePlanService(plans, contracts, currentUser, CLOCK).retire(PLAN));
         assertRejected(BillingError.CATALOG_IN_USE,
-            () -> new PaymentMethodService(methods, contracts, currentUser, CLOCK).retire(3));
-        verify(plans, never()).retire(2);
-        verify(methods, never()).retire(3);
+            () -> new PaymentMethodService(methods, contracts, currentUser, CLOCK).retire(METHOD));
+        verify(plans, never()).retire(PLAN);
+        verify(methods, never()).retire(METHOD);
     }
 }

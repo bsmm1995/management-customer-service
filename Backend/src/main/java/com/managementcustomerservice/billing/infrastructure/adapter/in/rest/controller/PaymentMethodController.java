@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 class PaymentMethodController implements PaymentMethodsApi {
@@ -32,13 +34,13 @@ class PaymentMethodController implements PaymentMethodsApi {
     }
 
     @Override
-    public ResponseEntity<Void> updatePaymentMethod(Long id, PaymentMethodRequestDto request) {
+    public ResponseEntity<Void> updatePaymentMethod(UUID id, PaymentMethodRequestDto request) {
         methods.rename(id, request.getName());
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> deletePaymentMethod(Long id) {
+    public ResponseEntity<Void> deletePaymentMethod(UUID id) {
         methods.retire(id);
         return responses.noContent();
     }

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -29,13 +30,13 @@ class CashRegisterService implements CashRegisterUseCase {
     private final CurrentUserPort currentUser;
 
     @Override
-    public long create(String name) {
+    public UUID create(String name) {
         currentUser.requireAnyRole(Role.ADMIN);
         return registers.save(CashRegister.named(name));
     }
 
     @Override
-    public void rename(long id, String name) {
+    public void rename(UUID id, String name) {
         currentUser.requireAnyRole(Role.ADMIN);
         var register = find(id);
         register.rename(name);
@@ -43,7 +44,7 @@ class CashRegisterService implements CashRegisterUseCase {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         currentUser.requireAnyRole(Role.ADMIN);
         var register = find(id);
         register.ensureCanRetire(occupantOf(register), tickets.hasOpenTicketsForRegister(id));
@@ -53,7 +54,7 @@ class CashRegisterService implements CashRegisterUseCase {
     }
 
     @Override
-    public void assignCashier(long id, long cashierId) {
+    public void assignCashier(UUID id, UUID cashierId) {
         currentUser.requireAnyRole(Role.MANAGER);
         staff.requireActiveCashier(cashierId);
         var register = find(id);
@@ -62,7 +63,7 @@ class CashRegisterService implements CashRegisterUseCase {
     }
 
     @Override
-    public void releaseCashier(long id, long cashierId) {
+    public void releaseCashier(UUID id, UUID cashierId) {
         currentUser.requireAnyRole(Role.MANAGER);
         var register = find(id);
         register.release(cashierId, occupantOf(register), servingCashierAt(id));
@@ -70,7 +71,7 @@ class CashRegisterService implements CashRegisterUseCase {
     }
 
     @Override
-    public void open(long id) {
+    public void open(UUID id) {
         currentUser.requireAnyRole(Role.CASHIER);
         var register = find(id);
         register.open(currentUser.sessionId(), currentUser.id(), occupantOf(register), servingCashierAt(id));
@@ -78,7 +79,7 @@ class CashRegisterService implements CashRegisterUseCase {
     }
 
     @Override
-    public void close(long id) {
+    public void close(UUID id) {
         currentUser.requireAnyRole(Role.CASHIER);
         var register = find(id);
         register.close(currentUser.sessionId(), servingCashierAt(id) != null);
@@ -92,15 +93,15 @@ class CashRegisterService implements CashRegisterUseCase {
         return queries.findRegisters(query, currentUser.id(), currentUser.sessionId());
     }
 
-    private CashRegister find(long id) {
+    private CashRegister find(UUID id) {
         return registers.findForUpdate(id).orElseThrow(BusinessException::notFound);
     }
 
-    private Long occupantOf(CashRegister register) {
+    private UUID occupantOf(CashRegister register) {
         return Optional.ofNullable(register.getSessionId()).flatMap(staff::findSessionOwner).orElse(null);
     }
 
-    private Long servingCashierAt(long registerId) {
+    private UUID servingCashierAt(UUID registerId) {
         return tickets.findServingCashier(registerId).orElse(null);
     }
 }

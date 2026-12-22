@@ -18,7 +18,7 @@ class SessionPersistenceAdapter implements SessionRepositoryPort {
     private final SessionJpaRepository repository;
 
     @Override
-    public void open(UUID id, long accountId, Instant expiresAt) {
+    public void open(UUID id, UUID accountId, Instant expiresAt) {
         repository.saveAndFlush(new SessionEntity(id, accountId, expiresAt));
     }
 
@@ -28,17 +28,17 @@ class SessionPersistenceAdapter implements SessionRepositoryPort {
     }
 
     @Override
-    public void closeAll(long accountId) {
+    public void closeAll(UUID accountId) {
         repository.closeAll(accountId);
     }
 
     @Override
-    public boolean isActive(UUID id, long accountId, Role role, Instant now) {
+    public boolean isActive(UUID id, UUID accountId, Role role, Instant now) {
         return repository.isActive(id, accountId, role, AccountStatus.ACTIVE, now);
     }
 
     @Override
-    public Optional<Long> findOwner(UUID id, Instant now) {
+    public Optional<UUID> findOwner(UUID id, Instant now) {
         return repository.findByIdAndExpiresAtAfter(id, now).map(SessionEntity::getUserId);
     }
 }

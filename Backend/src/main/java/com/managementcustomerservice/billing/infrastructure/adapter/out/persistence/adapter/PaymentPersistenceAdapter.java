@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.Clock;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -25,7 +26,7 @@ class PaymentPersistenceAdapter implements PaymentRepositoryPort {
     private final Clock clock;
 
     @Override
-    public long save(Payment payment) {
+    public UUID save(Payment payment) {
         var entity = new PaymentEntity();
         entity.setContract(contracts.getReferenceById(payment.contractId()));
         entity.setTicketId(payment.ticketId());
@@ -34,7 +35,7 @@ class PaymentPersistenceAdapter implements PaymentRepositoryPort {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         var entity = repository.findForUpdate(id).orElseThrow(BusinessException::notFound);
         entity.retire(clock.instant());
         repository.saveAndFlush(entity);
@@ -44,7 +45,7 @@ class PaymentPersistenceAdapter implements PaymentRepositoryPort {
     public PageResult<PaymentView> search(PageQuery query) {
         var page = Pages.newestFirst(query);
         var payments = query.text().isEmpty() ? repository.findByDeletedAtIsNull(page)
-            : repository.findByContractIdAndDeletedAtIsNull(RecordNumber.parse(query.text()), page);
+            : repository.findByContractNumberAndDeletedAtIsNull(RecordNumber.parse(query.text()), page);
         return Pages.toResult(payments, mapper::toView);
     }
 }

@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -27,20 +28,20 @@ class PaymentMethodService implements PaymentMethodUseCase {
     private final Clock clock;
 
     @Override
-    public long create(String name) {
+    public UUID create(String name) {
         currentUser.requireAnyRole(Role.ADMIN);
         return methods.save(new PaymentMethod(null, name));
     }
 
     @Override
-    public void rename(long id, String name) {
+    public void rename(UUID id, String name) {
         currentUser.requireAnyRole(Role.ADMIN);
         methods.lock(id);
         methods.save(new PaymentMethod(id, name));
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         currentUser.requireAnyRole(Role.ADMIN);
         methods.lock(id);
         BusinessException.require(!contracts.existsCurrentForMethod(id, LocalDate.now(clock)), BillingError.CATALOG_IN_USE);

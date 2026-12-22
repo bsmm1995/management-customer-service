@@ -6,5 +6,5 @@ import java.time.Instant;
 import java.util.UUID;
 
 public interface TokenIssuerPort {
-    String issue(long accountId, Role role, UUID sessionId, Instant issuedAt, Instant expiresAt);
+    String issue(UUID accountId, Role role, UUID sessionId, Instant issuedAt, Instant expiresAt);
 }

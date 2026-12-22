@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 class ServicePlanController implements ServicePlansApi {
@@ -32,13 +34,13 @@ class ServicePlanController implements ServicePlansApi {
     }
 
     @Override
-    public ResponseEntity<Void> updateServicePlan(Long id, ServicePlanRequestDto request) {
+    public ResponseEntity<Void> updateServicePlan(UUID id, ServicePlanRequestDto request) {
         plans.update(id, mapper.toCommand(request));
         return responses.noContent();
     }
 
     @Override
-    public ResponseEntity<Void> deleteServicePlan(Long id) {
+    public ResponseEntity<Void> deleteServicePlan(UUID id) {
         plans.retire(id);
         return responses.noContent();
     }

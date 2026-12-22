@@ -4,8 +4,6 @@ import com.managementcustomerservice.identity.application.port.out.SessionReposi
 import com.managementcustomerservice.shared.domain.model.Role;
 import com.managementcustomerservice.shared.infrastructure.adapter.out.security.TokenClaims;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -19,6 +17,8 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import java.time.Clock;
 import java.util.Base64;
 import java.util.UUID;
@@ -32,7 +32,8 @@ class JwtConfig {
     @Bean
     SecretKey jwtKey(IdentityProperties properties) {
         byte[] secret = Base64.getDecoder().decode(properties.jwtKey());
-        if (secret.length < MIN_KEY_BYTES) throw new IllegalStateException("The JWT key must contain at least 32 bytes");
+        if (secret.length < MIN_KEY_BYTES)
+            throw new IllegalStateException("The JWT key must contain at least 32 bytes");
         return new SecretKeySpec(secret, ALGORITHM);
     }
 
@@ -50,7 +51,7 @@ class JwtConfig {
     }
 
     private static OAuth2TokenValidatorResult validateSession(Jwt token, SessionRepositoryPort sessions, Clock clock) {
-        boolean active = sessions.isActive(UUID.fromString(token.getId()), Long.parseLong(token.getSubject()),
+        boolean active = sessions.isActive(UUID.fromString(token.getId()), UUID.fromString(token.getSubject()),
             Role.valueOf(token.getClaimAsString(TokenClaims.ROLE)), clock.instant());
         return active ? OAuth2TokenValidatorResult.success() : OAuth2TokenValidatorResult.failure(REVOKED);
     }

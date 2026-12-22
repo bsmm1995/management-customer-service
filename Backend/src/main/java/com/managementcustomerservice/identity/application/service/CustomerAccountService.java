@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -21,12 +23,12 @@ class CustomerAccountService implements CustomerAccountUseCase {
     private final CurrentUserPort currentUser;
 
     @Override
-    public long open(String username, String email, String password) {
+    public UUID open(String username, String email, String password) {
         return accounts.save(Account.customer(username, email, passwords.hash(password)));
     }
 
     @Override
-    public void changeAccess(long id, boolean allowed) {
+    public void changeAccess(UUID id, boolean allowed) {
         currentUser.requireAnyRole(Role.CASHIER);
         var account = accounts.findForUpdate(id).orElseThrow(BusinessException::notFound);
         account.changeCustomerAccess(allowed);
@@ -35,7 +37,7 @@ class CustomerAccountService implements CustomerAccountUseCase {
     }
 
     @Override
-    public void retire(long id) {
+    public void retire(UUID id) {
         currentUser.requireAnyRole(Role.CASHIER);
         accounts.findForUpdate(id).orElseThrow(BusinessException::notFound).requireCustomer();
         access.revoke(id);

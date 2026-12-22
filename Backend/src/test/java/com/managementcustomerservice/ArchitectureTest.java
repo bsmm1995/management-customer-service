@@ -2,6 +2,7 @@ package com.managementcustomerservice;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -12,11 +13,13 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 @AnalyzeClasses(packages = "com.managementcustomerservice", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
@@ -64,6 +67,9 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule entitiesHaveTheirPackage = classes().that().areAnnotatedWith(Entity.class)
         .should().resideInAPackage(PERSISTENCE + "entity");
+
+    @ArchTest
+    static final ArchRule identifiersAreUuids = fields().that().areAnnotatedWith(Id.class).should().haveRawType(UUID.class);
 
     @ArchTest
     static final ArchRule repositoriesHaveTheirPackage = classes().that().areAssignableTo(JpaRepository.class)

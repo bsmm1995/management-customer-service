@@ -13,11 +13,12 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface StaffJpaRepository extends JpaRepository<StaffEntity, Long> {
+public interface StaffJpaRepository extends JpaRepository<StaffEntity, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from StaffEntity s where s.id = :id and s.deletedAt is null")
-    Optional<StaffEntity> findForUpdate(long id);
+    Optional<StaffEntity> findForUpdate(UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from StaffEntity s where lower(s.username) = lower(:username) and s.deletedAt is null")
@@ -40,7 +41,7 @@ public interface StaffJpaRepository extends JpaRepository<StaffEntity, Long> {
         select s from StaffEntity s where s.deletedAt is null and s.role in :roles and s.status = :status
         and s.createdBy = :creator and s.username ilike :pattern escape '!'
         """)
-    Page<StaffEntity> findByCreator(Collection<Role> roles, AccountStatus status, long creator, String pattern,
+    Page<StaffEntity> findByCreator(Collection<Role> roles, AccountStatus status, UUID creator, String pattern,
                                     Pageable page);
 
     @Query("""

@@ -1,4 +1,6 @@
 package com.managementcustomerservice.billing.domain.model;
 
-public record Payment(long contractId, long ticketId, Money amount) {
+import java.util.UUID;
+
+public record Payment(UUID contractId, UUID ticketId, Money amount) {
 }

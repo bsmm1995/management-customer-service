@@ -5,18 +5,20 @@ import com.managementcustomerservice.shared.domain.exception.CommonError;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.util.UUID;
+
 @Getter
 @Builder
 public class Customer {
-    private final Long id;
-    private final Long accountId;
+    private final UUID id;
+    private final UUID accountId;
     private CustomerDetails details;
     private CustomerStatus status;
 
     /**
      * The account is null for customers created at the counter.
      */
-    public static Customer register(CustomerDetails details, Long accountId) {
+    public static Customer register(CustomerDetails details, UUID accountId) {
         return builder().accountId(accountId).details(details).status(CustomerStatus.ACTIVE).build();
     }
 

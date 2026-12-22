@@ -2,7 +2,7 @@
   "info": {
     "name": "Customer service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run requests individually against a disposable test database. Set loginUsername and loginPassword in a private local environment. Use operator1 and the initial admin password for the first login. Sign in again when switching roles. Successful creates save IDs in collection variables. Check targets before editing, deleting or cancelling. Set cashierId, registerId and ticketId to match the assignment. The resetToken comes from the reset email. Do not export live credentials or session tokens."
+    "description": "Run requests individually against a disposable test database. Set loginUsername and loginPassword in a private local environment. Use operator1 and the initial admin password for the first login. Sign in again when switching roles. Identifiers are UUIDs. Successful creates save them in collection variables, and the lists of registers, services and payment methods fill the ones that are still empty, so send those lists first. Check targets before editing, deleting or cancelling. Set cashierId, registerId and ticketId to match the assignment. The resetToken comes from the reset email. Do not export live credentials or session tokens."
   },
   "variable": [
     {
@@ -39,7 +39,7 @@
     },
     {
       "key": "registerId",
-      "value": "1"
+      "value": ""
     },
     {
       "key": "ticketId",
@@ -55,19 +55,19 @@
     },
     {
       "key": "serviceId",
-      "value": "1"
+      "value": ""
     },
     {
       "key": "methodId",
-      "value": "1"
+      "value": ""
     },
     {
       "key": "nextServiceId",
-      "value": "2"
+      "value": ""
     },
     {
       "key": "nextMethodId",
-      "value": "2"
+      "value": ""
     },
     {
       "key": "page",
@@ -353,7 +353,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('userId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('userId', pm.response.json().data.id);"
             ]
           }
         }
@@ -474,7 +474,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('customerId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('customerId', pm.response.json().data.id);"
             ]
           }
         }
@@ -537,7 +537,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('customerId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('customerId', pm.response.json().data.id);"
             ]
           }
         }
@@ -694,7 +694,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200 && !pm.collectionVariables.get('registerId')) pm.collectionVariables.set('registerId', pm.response.json().data[0]?.id ?? '');"
             ]
           }
         }
@@ -728,7 +729,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('newRegisterId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('newRegisterId', pm.response.json().data.id);"
             ]
           }
         }
@@ -838,7 +839,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"cashierId\": {{cashierId}}\n}"
+          "raw": "{\n  \"cashierId\": \"{{cashierId}}\"\n}"
         },
         "description": "Assign a cashier to an available slot as manager.\n\n**Roles: manager.**"
       },
@@ -987,7 +988,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"customerId\": {{customerId}},\n  \"type\": \"SUBSCRIPTION\"\n}"
+          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"type\": \"SUBSCRIPTION\"\n}"
         },
         "description": "Issue a ticket at the counter for an existing customer.\n\n**Roles: cashier.**"
       },
@@ -998,7 +999,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('ticketId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('ticketId', pm.response.json().data.id);"
             ]
           }
         }
@@ -1032,7 +1033,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('ticketId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('ticketId', pm.response.json().data.id);"
             ]
           }
         }
@@ -1055,7 +1056,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"registerId\": {{registerId}},\n  \"cashierId\": {{cashierId}}\n}"
+          "raw": "{\n  \"registerId\": \"{{registerId}}\",\n  \"cashierId\": \"{{cashierId}}\"\n}"
         },
         "description": "Assign a waiting ticket to a register and cashier as manager.\n\n**Roles: manager.**"
       },
@@ -1152,7 +1153,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200 && !pm.collectionVariables.get('serviceId')) pm.collectionVariables.set('serviceId', pm.response.json().data[0]?.id ?? '');",
+              "if (pm.response.code === 200 && !pm.collectionVariables.get('nextServiceId')) pm.collectionVariables.set('nextServiceId', pm.response.json().data[1]?.id ?? '');"
             ]
           }
         }
@@ -1186,7 +1189,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('newServiceId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('newServiceId', pm.response.json().data.id);"
             ]
           }
         }
@@ -1273,7 +1276,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200 && !pm.collectionVariables.get('methodId')) pm.collectionVariables.set('methodId', pm.response.json().data[0]?.id ?? '');",
+              "if (pm.response.code === 200 && !pm.collectionVariables.get('nextMethodId')) pm.collectionVariables.set('nextMethodId', pm.response.json().data[1]?.id ?? '');"
             ]
           }
         }
@@ -1307,7 +1312,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('newMethodId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('newMethodId', pm.response.json().data.id);"
             ]
           }
         }
@@ -1417,7 +1422,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"customerId\": {{customerId}},\n  \"serviceId\": {{serviceId}},\n  \"methodId\": {{methodId}},\n  \"endDate\": \"2099-01-01\",\n  \"ticketId\": {{ticketId}}\n}"
+          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"serviceId\": \"{{serviceId}}\",\n  \"methodId\": \"{{methodId}}\",\n  \"endDate\": \"2099-01-01\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
         },
         "description": "Create a subscription and complete its ticket.\n\n**Roles: cashier.**"
       },
@@ -1428,7 +1433,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('contractId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('contractId', pm.response.json().data.id);"
             ]
           }
         }
@@ -1451,7 +1456,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"serviceId\": {{nextServiceId}},\n  \"ticketId\": {{ticketId}}\n}"
+          "raw": "{\n  \"serviceId\": \"{{nextServiceId}}\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
         },
         "description": "Replace a contract while retaining its end date.\n\n**Roles: cashier.**"
       },
@@ -1463,7 +1468,7 @@
             "exec": [
               "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
               "if (pm.response.code === 200) pm.collectionVariables.set('previousContractId', pm.collectionVariables.get('contractId'));",
-              "if (pm.response.code === 200) pm.collectionVariables.set('contractId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 200) pm.collectionVariables.set('contractId', pm.response.json().data.id);"
             ]
           }
         }
@@ -1486,7 +1491,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"methodId\": {{nextMethodId}},\n  \"ticketId\": {{ticketId}}\n}"
+          "raw": "{\n  \"methodId\": \"{{nextMethodId}}\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
         },
         "description": "Update the payment method on a current contract.\n\n**Roles: cashier.**"
       },
@@ -1519,7 +1524,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"ticketId\": {{ticketId}}\n}"
+          "raw": "{\n  \"ticketId\": \"{{ticketId}}\"\n}"
         },
         "description": "End the agreement today and preserve its history.\n\n**Roles: cashier.**"
       },
@@ -1581,7 +1586,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"contractId\": {{contractId}},\n  \"ticketId\": {{ticketId}},\n  \"amount\": 25.75\n}"
+          "raw": "{\n  \"contractId\": \"{{contractId}}\",\n  \"ticketId\": \"{{ticketId}}\",\n  \"amount\": 25.75\n}"
         },
         "description": "Record a payment against a current agreement in USD.\n\n**Roles: cashier.**"
       },
@@ -1592,7 +1597,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('paymentId', String(pm.response.json().data.id));"
+              "if (pm.response.code === 201) pm.collectionVariables.set('paymentId', pm.response.json().data.id);"
             ]
           }
         }

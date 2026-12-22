@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
  * Answers the customer and queue modules about current contracts.
@@ -19,7 +20,7 @@ class ContractStatusAdapter implements CustomerContractPort, TicketContractPort 
     private final Clock clock;
 
     @Override
-    public boolean hasCurrentContract(long customerId) {
+    public boolean hasCurrentContract(UUID customerId) {
         return contracts.existsCurrentForCustomer(customerId, LocalDate.now(clock));
     }
 }

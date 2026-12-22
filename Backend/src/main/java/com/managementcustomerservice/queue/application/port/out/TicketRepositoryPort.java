@@ -5,27 +5,28 @@ import com.managementcustomerservice.queue.domain.model.TicketType;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface TicketRepositoryPort {
-    Optional<Ticket> findForUpdate(long id);
+    Optional<Ticket> findForUpdate(UUID id);
 
     /**
      * Each prefix restarts at one every business day.
      */
     String nextCode(TicketType type, LocalDate businessDay);
 
-    long save(Ticket ticket);
+    UUID save(Ticket ticket);
 
-    void retire(long id);
+    void retire(UUID id);
 
     /**
      * Cashier serving at the register, if any.
      */
-    Optional<Long> findServingCashier(long registerId);
+    Optional<UUID> findServingCashier(UUID registerId);
 
-    boolean hasOpenTicketsForCustomer(long customerId);
+    boolean hasOpenTicketsForCustomer(UUID customerId);
 
-    boolean hasOpenTicketsForCashier(long cashierId);
+    boolean hasOpenTicketsForCashier(UUID cashierId);
 
-    boolean hasOpenTicketsForRegister(long registerId);
+    boolean hasOpenTicketsForRegister(UUID registerId);
 }

@@ -40,12 +40,13 @@ class SecurityAdaptersTest {
     @Test
     void issuedTokenCarriesTheSessionAndRole() {
         var now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        var account = UUID.randomUUID();
         var session = UUID.randomUUID();
         var key = new SecretKeySpec(Base64.getDecoder().decode(KEY), "HmacSHA256");
         String token = new JwtTokenIssuerAdapter(new NimbusJwtEncoder(new ImmutableSecret<>(key)))
-            .issue(5, Role.CASHIER, session, now, now.plusSeconds(60));
+            .issue(account, Role.CASHIER, session, now, now.plusSeconds(60));
         var decoded = NimbusJwtDecoder.withSecretKey(key).build().decode(token);
-        assertThat(decoded.getSubject()).isEqualTo("5");
+        assertThat(decoded.getSubject()).isEqualTo(account.toString());
         assertThat(decoded.getId()).isEqualTo(session.toString());
         assertThat(decoded.getClaimAsString(TokenClaims.ROLE)).isEqualTo("CASHIER");
     }

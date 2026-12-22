@@ -1,6 +1,7 @@
 package com.managementcustomerservice.billing.domain.model;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
-public record ContractTerms(long customerId, long serviceId, long methodId, LocalDate endDate) {
+public record ContractTerms(UUID customerId, UUID serviceId, UUID methodId, LocalDate endDate) {
 }

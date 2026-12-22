@@ -5,25 +5,27 @@ import com.managementcustomerservice.billing.domain.model.ContractTerms;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 
+import java.util.UUID;
+
 /**
  * Every change consumes a ticket of the matching type that the cashier is serving.
  */
 public interface ContractUseCase {
-    long sign(long ticketId, ContractTerms terms);
+    UUID sign(UUID ticketId, ContractTerms terms);
 
     /**
      * Returns the identifier of the renewed contract.
      */
-    long changePlan(long id, long ticketId, long serviceId);
+    UUID changePlan(UUID id, UUID ticketId, UUID serviceId);
 
-    void changePaymentMethod(long id, long ticketId, long methodId);
+    void changePaymentMethod(UUID id, UUID ticketId, UUID methodId);
 
-    void cancel(long id, long ticketId);
+    void cancel(UUID id, UUID ticketId);
 
-    void archive(long id);
+    void archive(UUID id);
 
     /**
      * A null customer includes every contract.
      */
-    PageResult<ContractView> list(PageQuery query, Long customerId);
+    PageResult<ContractView> list(PageQuery query, UUID customerId);
 }

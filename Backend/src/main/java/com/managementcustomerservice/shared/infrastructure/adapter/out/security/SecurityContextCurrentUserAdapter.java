@@ -14,8 +14,8 @@ import java.util.UUID;
 @Component
 class SecurityContextCurrentUserAdapter implements CurrentUserPort {
     @Override
-    public long id() {
-        return Long.parseLong(token().getSubject());
+    public UUID id() {
+        return UUID.fromString(token().getSubject());
     }
 
     @Override
