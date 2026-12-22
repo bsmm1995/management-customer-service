@@ -4,14 +4,16 @@ A Spring MVC backend and Angular console for an Ecuadorian internet provider. A 
 
 - [Requirements and acceptance checklist](docs/requirements.md)
 - [Architecture decisions](docs/adr/README.md)
+- [Decisions about the exercise](docs/decisions.md): how each open point was read and why each addition exists
+- [Snyk evidence](docs/security.md)
 - [OpenAPI contract](docs/openapi.yaml) and [Postman collection](postman/customer-service.postman_collection.json)
 - [PostgreSQL schema](Backend/src/main/resources/db/changelog/001-schema.sql) and [stored functions](Backend/src/main/resources/db/changelog/002-functions-and-triggers.sql)
 - [Index definitions](Backend/src/main/resources/db/changelog/003-indexes.sql) and [query analysis](docs/database/plans.sql)
-- [CSV formats and import behavior](Frontend/README.md)
+- [Excel and CSV import formats](Frontend/README.md)
 
 ## Quick start with Docker
 
-Create an untracked `.env` in the root with the required variables listed below, then run:
+Copy [.env.example](.env.example) to `.env`, replace its sample values and run:
 
 ```powershell
 docker compose up --build --detach --wait
@@ -127,7 +129,8 @@ For the optional PostgreSQL suite, provide a separate local database in `TEST_DB
 
 ## Known limits
 
+- Five failed attempts lock an account for ten minutes, also for its owner. A lock for each address would avoid it at the cost of more state.
 - Rate limits count in the memory of one instance. Use a shared store before adding replicas.
 - Query plans have not been measured with representative volumes. Use the [plan probes](docs/database/plans.sql) before changing indexes.
-- CSV rows are committed one by one, so an import can succeed partially.
+- Imported rows are committed one by one, so an import can succeed partially.
 - Usernames and email addresses stay reserved after an account is retired, to keep the audit trail unambiguous.

@@ -19,4 +19,4 @@ The [database suite](../../Backend/src/test/java/com/managementcustomerservice/i
 
 ## Consequences
 
-Keep deployment and runtime acceptance separate from compilation. Mock tests are not evidence of SMTP delivery, Postman execution, real concurrency or Docker connectivity. The workflow in this checkout is manually dispatched.
+Keep deployment and runtime acceptance separate from compilation. Mock tests are not evidence of SMTP delivery, Postman execution, real concurrency or Docker connectivity. The [Check workflow](../../.github/workflows/check.yml) runs all of them, including the PostgreSQL suite, on pull requests and pushes to main.

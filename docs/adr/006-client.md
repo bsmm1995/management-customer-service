@@ -35,7 +35,7 @@ The interface is built around the numbered ticket. Petrol marks actions, marigol
 
 ## File imports
 
-Choose CSV, one of the two formats allowed by the exercise. The browser validates up to 500 rows and 1 MB, then sends rows in order to the single-record endpoints. This is not an atomic batch, so only failed rows are retried. [File formats](../../Frontend/README.md).
+Accept .xlsx and CSV, the two formats that the exercise names. The browser validates up to 500 rows and 1 MB, then sends rows in order to the single-record endpoints. This is not an atomic batch, so only failed rows are retried. [File formats](../../Frontend/README.md).
 
 ## Consequences
 
