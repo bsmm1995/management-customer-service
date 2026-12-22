@@ -15,9 +15,9 @@ import { PageHeader } from '@shared/ui/page-header';
 const IDENTIFICATION = /^\d{10,13}$/;
 const groups = [personGroup, contactGroup];
 
-const pageOf = (data: Customer[]): ResourcePage<Customer> => ({
+const pageOf = (data: Customer[], timestamp: string): ResourcePage<Customer> => ({
   data,
-  meta: { pagination: { totalElements: data.length } },
+  meta: { timestamp, pagination: { totalElements: data.length } },
 });
 
 @Component({
@@ -62,9 +62,11 @@ export class CustomersPage {
   private load({ page, size, search }: PageRequest): Observable<ResourcePage<Customer>> {
     if (!search || !IDENTIFICATION.test(search)) return this.api.listCustomers(page, size, search);
     return this.api.findCustomerByIdentification({ identification: search }).pipe(
-      map(({ data }) => pageOf([data])),
+      map(({ data, meta }) => pageOf([data], meta.timestamp)),
       catchError((failure: ApiFailure) =>
-        failure.status === 404 ? of(pageOf([])) : throwError(() => failure),
+        failure.status === 404
+          ? of(pageOf([], new Date().toISOString()))
+          : throwError(() => failure),
       ),
     );
   }

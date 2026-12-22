@@ -16,12 +16,12 @@ import { TicketActivity } from '@api/model/ticketActivity';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { MessageModule } from 'primeng/message';
-import { PaginatorModule } from 'primeng/paginator';
 import { SelectModule } from 'primeng/select';
 import { catchError, EMPTY, forkJoin, Subject, switchMap } from 'rxjs';
 import { ApiFailure, describeFailure } from '@core/http/api-failure';
 import { businessDay, formatNumber } from '@shared/formatting/format';
 import { Option } from '@shared/formatting/labels';
+import { DEFAULT_PAGE_SIZE, ListFooter } from '@shared/ui/list-footer';
 import { Metric, MetricStrip } from '@shared/ui/metric-strip';
 import { PageHeader } from '@shared/ui/page-header';
 
@@ -36,8 +36,8 @@ const LAST_30_DAYS = 29;
     ButtonModule,
     DatePickerModule,
     MessageModule,
-    PaginatorModule,
     SelectModule,
+    ListFooter,
     MetricStrip,
     PageHeader,
   ],
@@ -48,7 +48,6 @@ export class DashboardPage implements OnInit {
   private readonly api = inject(DashboardService);
   private readonly destroy = inject(DestroyRef);
   private readonly requests = new Subject<void>();
-  protected readonly size = 10;
   protected readonly format = formatNumber;
   protected readonly periods = [
     { label: 'Hoy', days: 0 },
@@ -64,6 +63,8 @@ export class DashboardPage implements OnInit {
   protected readonly activity = signal<TicketActivity[]>([]);
   protected readonly total = signal(0);
   protected readonly first = signal(0);
+  protected readonly size = signal(DEFAULT_PAGE_SIZE);
+  protected readonly loadedAt = signal('');
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly work = computed<Metric[]>(() => {
@@ -101,6 +102,7 @@ export class DashboardPage implements OnInit {
         this.metrics.set(totals.data);
         this.activity.set(detail.data);
         this.total.set(detail.meta.pagination.totalElements);
+        this.loadedAt.set(detail.meta.timestamp);
       });
     this.selectPeriod(0);
   }
@@ -110,10 +112,10 @@ export class DashboardPage implements OnInit {
     this.error.set('');
     const from = this.from ?? undefined;
     const to = this.to ?? undefined;
-    const page = this.first() / this.size;
+    const page = this.first() / this.size();
     return forkJoin({
       totals: this.api.getDashboardMetrics(from, to),
-      detail: this.api.listTicketActivity(this.group, from, to, page, this.size),
+      detail: this.api.listTicketActivity(this.group, from, to, page, this.size()),
     }).pipe(
       catchError((failure: ApiFailure) => {
         this.loading.set(false);
@@ -137,8 +139,9 @@ export class DashboardPage implements OnInit {
     return (attended / this.highest()) * 100;
   }
 
-  go(first: number) {
+  go(first: number, size = this.size()) {
     this.first.set(first);
+    this.size.set(size);
     this.requests.next();
   }
 }

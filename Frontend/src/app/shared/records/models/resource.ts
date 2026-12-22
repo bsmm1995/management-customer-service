@@ -19,7 +19,7 @@ export interface PageRequest {
 
 export interface ResourcePage<T> {
   data: T[];
-  meta: { pagination: { totalElements: number } };
+  meta: { timestamp: string; pagination: { totalElements: number } };
 }
 
 /** Everything that changes between two lists of records. The first column names the record. */

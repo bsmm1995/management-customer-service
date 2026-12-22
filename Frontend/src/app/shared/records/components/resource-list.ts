@@ -1,4 +1,3 @@
-import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,14 +9,13 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
-import { PaginatorModule } from 'primeng/paginator';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
@@ -31,14 +29,15 @@ import {
   switchMap,
 } from 'rxjs';
 import { ApiFailure, describeFailure, messages } from '@core/http/api-failure';
+import { DEFAULT_PAGE_SIZE, ListFooter } from '@shared/ui/list-footer';
 import { StatusTag } from '@shared/ui/status-tag';
+import { wideScreen } from '@shared/ui/wide-screen';
 import { FileImport } from './file-import';
 import { RecordAction } from '@shared/records/models/record-action';
 import { RecordForm } from './record-form';
 import { Resource } from '@shared/records/models/resource';
 
 const SEARCH_DELAY_MS = 300;
-const TABLE_WIDTH = '(min-width: 992px)';
 
 /** Searchable, paginated list with its operations. It is a table on wide screens and cards on the rest. */
 @Component({
@@ -50,11 +49,11 @@ const TABLE_WIDTH = '(min-width: 992px)';
     InputIconModule,
     InputTextModule,
     MessageModule,
-    PaginatorModule,
     SelectModule,
     SkeletonModule,
     TableModule,
     FileImport,
+    ListFooter,
     RecordForm,
     StatusTag,
   ],
@@ -67,17 +66,12 @@ export class ResourceList<T extends { id: string }> implements OnInit {
   private readonly destroy = inject(DestroyRef);
   private readonly requests = new Subject<void>();
   protected readonly search = new Subject<string>();
-  protected readonly wide = toSignal(
-    inject(BreakpointObserver)
-      .observe(TABLE_WIDTH)
-      .pipe(map(({ matches }) => matches)),
-    { initialValue: true },
-  );
+  protected readonly wide = wideScreen();
   protected readonly rows = signal<T[]>([]);
   protected readonly total = signal(0);
   protected readonly first = signal(0);
-  protected readonly sizes = [10, 25, 50];
-  protected readonly size = signal(this.sizes[0]);
+  protected readonly size = signal(DEFAULT_PAGE_SIZE);
+  protected readonly loadedAt = signal('');
   protected readonly loading = signal(true);
   protected readonly loaded = signal(false);
   protected readonly error = signal('');
@@ -114,6 +108,7 @@ export class ResourceList<T extends { id: string }> implements OnInit {
         this.loaded.set(true);
         this.rows.set(data);
         this.total.set(meta.pagination.totalElements);
+        this.loadedAt.set(meta.timestamp);
         if (!data.length && this.first() > 0) this.go(this.first() - this.size());
       });
     this.go(0);

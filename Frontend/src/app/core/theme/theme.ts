@@ -31,6 +31,8 @@ const ink = {
 };
 
 const CONTROL_RADIUS = '10px';
+/** Same inline space as the PrimeFlex px-3 of the list footer, so both share their edges. */
+const CELL_PADDING = '0.5rem 1rem';
 
 /** Outlined and text buttons keep a 4.5:1 contrast, which the Aura defaults miss. */
 const buttons = (danger: string, dangerHover: string, neutral: string, neutralHover: string) => {
@@ -117,9 +119,11 @@ export const theme = definePreset(Aura, {
     },
     message: messageColors,
     datatable: {
-      headerCell: { color: '{text.muted.color}' },
+      headerCell: { color: '{text.muted.color}', padding: CELL_PADDING },
+      bodyCell: { padding: CELL_PADDING },
       columnTitle: { fontWeight: '500' },
     },
+    paginator: { root: { padding: '0' } },
     tag: {
       colorScheme: {
         light: {

@@ -4,6 +4,8 @@ import { nameField } from '@shared/forms/fields';
 import { Resource } from '@shared/records/models/resource';
 import { ResourceList } from './resource-list';
 
+const timestamp = '2026-12-21T19:30:00Z';
+
 interface Item {
   id: string;
   name: string;
@@ -16,7 +18,7 @@ const resource = (overrides: Partial<Resource<Item>> = {}): Resource<Item> => ({
   load: () =>
     of({
       data: [{ id: 'register-1', name: 'Caja A01' }],
-      meta: { pagination: { totalElements: 1 } },
+      meta: { timestamp, pagination: { totalElements: 1 } },
     }),
   ...overrides,
 });
@@ -34,10 +36,12 @@ describe('resource list', () => {
     const text = (await render(resource({ actions }))).nativeElement.textContent;
     expect(text).toContain('Caja A01');
     expect(text).toContain('Archivar');
+    expect(text).toContain('1–1 de 1');
+    expect(text).toContain('Datos cargados');
   });
 
   it('explains an empty list', async () => {
-    const load = () => of({ data: [], meta: { pagination: { totalElements: 0 } } });
+    const load = () => of({ data: [], meta: { timestamp, pagination: { totalElements: 0 } } });
     const text = (await render(resource({ load }))).nativeElement.textContent;
     expect(text).toContain('Sin registros');
   });

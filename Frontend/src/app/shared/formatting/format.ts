@@ -1,6 +1,7 @@
 export const EMPTY = '—';
 const LOCALE = 'es-EC';
 const BUSINESS_ZONE = 'America/Guayaquil';
+const NO_BREAK_SPACE = '\u00a0';
 const VISIBLE_DIGITS = 4;
 export const DAY_MS = 86_400_000;
 
@@ -18,8 +19,12 @@ export const formatMoney = (amount: number) => usd.format(amount);
 export const formatNumber = (value: number) => whole.format(value);
 /** Calendar dates have no time zone. Formatting them in UTC keeps the day. */
 export const formatDate = (date: string) => calendarDate.format(new Date(date));
-export const formatMoment = (instant: string | null | undefined) =>
-  instant ? moment.format(new Date(instant)) : EMPTY;
+/** Narrow columns may break between the date and the time, never inside the time. */
+export const formatMoment = (instant: string | null | undefined) => {
+  if (!instant) return EMPTY;
+  const [day, ...time] = moment.format(new Date(instant)).split(', ');
+  return [day, ...time.map((part) => part.replace(/\s/g, NO_BREAK_SPACE))].join(', ');
+};
 
 /** Shows only the last digits of a personal identifier in lists. */
 export const maskIdentifier = (value: string) =>

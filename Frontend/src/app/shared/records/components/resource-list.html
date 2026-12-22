@@ -84,18 +84,18 @@
       <p-skeleton height="1.5rem" />
     }
   </div>
-} @else if (loaded() && !rows().length) {
-  <div class="surface-card border-1 surface-border border-round-xl px-4 py-6 text-center">
-    <i class="pi pi-inbox text-4xl text-color-secondary" aria-hidden="true"></i>
-    <h2 class="text-lg mt-3 mb-1">{{ resource().empty.title }}</h2>
-    <p class="m-0 text-color-secondary">{{ resource().empty.hint }}</p>
-  </div>
-} @else if (rows().length) {
+} @else if (loaded()) {
   <div
     class="surface-card border-1 surface-border border-round-xl overflow-hidden"
     [attr.aria-busy]="loading()"
   >
-    @if (wide()) {
+    @if (!rows().length) {
+      <div class="px-4 py-6 text-center">
+        <i class="pi pi-inbox text-4xl text-color-secondary" aria-hidden="true"></i>
+        <h2 class="text-lg mt-3 mb-1">{{ resource().empty.title }}</h2>
+        <p class="m-0 text-color-secondary">{{ resource().empty.hint }}</p>
+      </div>
+    } @else if (wide()) {
       <p-table [value]="items()" [rowHover]="true">
         <ng-template #header>
           <tr>
@@ -185,19 +185,13 @@
         }
       </ul>
     }
-    @if (total() > sizes[0]) {
-      <p-paginator
-        [first]="first()"
-        [rows]="size()"
-        [totalRecords]="total()"
-        [rowsPerPageOptions]="wide() ? sizes : undefined"
-        [showCurrentPageReport]="true"
-        [showPageLinks]="wide()"
-        currentPageReportTemplate="{first}–{last} de {totalRecords}"
-        (onPageChange)="go($event.first ?? 0, $event.rows ?? size())"
-        styleClass="border-top-1 surface-border border-noround"
-      />
-    }
+    <app-list-footer
+      [first]="first()"
+      [size]="size()"
+      [total]="total()"
+      [loadedAt]="loadedAt()"
+      (pageChange)="go($event.first, $event.size)"
+    />
   </div>
 }
 

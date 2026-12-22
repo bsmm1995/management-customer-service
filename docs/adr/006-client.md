@@ -27,7 +27,7 @@ Each form declares typed [fields](../../Frontend/src/app/shared/forms/fields.ts)
 
 ## Lists
 
-[ResourceList](../../Frontend/src/app/shared/records/components/resource-list.ts) provides search, pagination, loading, empty and failed states. It shows a table on wide screens and cards on phones. A feature declares its columns and the actions of each role. All lists use zero-based pages, a default size of 10 and a maximum of 100. The server imposes a stable order and treats wildcard characters literally.
+[ResourceList](../../Frontend/src/app/shared/records/components/resource-list.ts) provides search, pagination, loading, empty and failed states. It shows a table on wide screens and cards on phones. A feature declares its columns and the actions of each role. [ListFooter](../../Frontend/src/app/shared/ui/list-footer.ts) closes every list, and the dashboard detail, with the page controls and the time the data was loaded, taken from `meta.timestamp`. It stays visible when the records fit on one page, so all sections look the same. All lists use zero-based pages, a default size of 10 and a maximum of 100. The server imposes a stable order and treats wildcard characters literally.
 
 ## Visual language
 

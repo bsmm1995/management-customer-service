@@ -52,6 +52,7 @@ export const spanish: Translation = {
     nextPageLabel: 'Página siguiente',
     firstPageLabel: 'Primera página',
     lastPageLabel: 'Última página',
+    rowsPerPageLabel: 'Filas por página',
     pageLabel: 'Página {page}',
   },
 };
