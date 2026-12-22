@@ -5,7 +5,7 @@ import { Resource } from '@shared/records/models/resource';
 import { ResourceList } from './resource-list';
 
 interface Item {
-  id: number;
+  id: string;
   name: string;
 }
 
@@ -14,7 +14,10 @@ const resource = (overrides: Partial<Resource<Item>> = {}): Resource<Item> => ({
   empty: { title: 'Sin registros', hint: 'Crea el primero.' },
   columns: [{ header: 'Nombre', value: (item) => item.name }],
   load: () =>
-    of({ data: [{ id: 1, name: 'Caja A01' }], meta: { pagination: { totalElements: 1 } } }),
+    of({
+      data: [{ id: 'register-1', name: 'Caja A01' }],
+      meta: { pagination: { totalElements: 1 } },
+    }),
   ...overrides,
 });
 

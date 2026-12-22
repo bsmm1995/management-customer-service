@@ -8,8 +8,8 @@ import { fieldsOf } from '@shared/records/models/record-action';
 import { TicketActions } from './ticket-actions';
 
 const ticket: Ticket = {
-  id: 9,
-  customerId: 5,
+  id: 'ticket-9',
+  customerId: 'customer-5',
   customerName: 'María Díaz',
   code: 'PS0001',
   type: 'PAYMENT',
@@ -45,10 +45,14 @@ describe('ticket actions', () => {
   it('reviews the payment and sends it with the ticket being served', () => {
     const [payment] = actions.actionsFor('CASHIER', ticket);
     expect(payment.review).toBe(true);
-    payment.run({ contractId: 2, amount: 19.99 }).subscribe();
+    payment.run({ contractId: 'contract-2', amount: 19.99 }).subscribe();
     const request = http.expectOne('/api/v1/payments');
-    expect(request.request.body).toEqual({ ticketId: 9, contractId: 2, amount: 19.99 });
-    request.flush({ data: { id: 1 } });
+    expect(request.request.body).toEqual({
+      ticketId: 'ticket-9',
+      contractId: 'contract-2',
+      amount: 19.99,
+    });
+    request.flush({ data: { id: 'payment-1' } });
   });
 
   it('offers only current contracts of the customer being served', () => {
@@ -56,14 +60,14 @@ describe('ticket actions', () => {
     const [contract] = fieldsOf(actions.actionsFor('CASHIER', ticket)[0]);
     contract.lookup!('', {}).subscribe((options) => (found = options));
     const request = http.expectOne((r) => r.url === '/api/v1/contracts');
-    expect(request.request.params.get('customerId')).toBe('5');
+    expect(request.request.params.get('customerId')).toBe('customer-5');
     const terms = { serviceName: 'Fibra 100', methodName: 'Efectivo' };
     request.flush({
       data: [
-        { ...terms, id: 2, status: 'RENEWED' },
-        { ...terms, id: 1, status: 'REPLACED' },
+        { ...terms, id: 'contract-2', number: 2, status: 'RENEWED' },
+        { ...terms, id: 'contract-1', number: 1, status: 'REPLACED' },
       ],
     });
-    expect(found).toEqual([{ value: 2, label: 'N.º 2 · Fibra 100 · Efectivo' }]);
+    expect(found).toEqual([{ value: 'contract-2', label: 'N.º 2 · Fibra 100 · Efectivo' }]);
   });
 });

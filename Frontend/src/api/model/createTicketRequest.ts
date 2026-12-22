@@ -17,7 +17,7 @@ export interface CreateTicketRequest {
     /**
      * Customer record.
      */
-    customerId: number;
+    customerId: string;
     type: TicketType;
 }
 export namespace CreateTicketRequest {

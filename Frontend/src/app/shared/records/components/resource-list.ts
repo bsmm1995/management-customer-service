@@ -61,7 +61,7 @@ const TABLE_WIDTH = '(min-width: 992px)';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './resource-list.html',
 })
-export class ResourceList<T extends { id: number }> implements OnInit {
+export class ResourceList<T extends { id: string }> implements OnInit {
   readonly resource = input.required<Resource<T>>();
   readonly changed = output<void>();
   private readonly destroy = inject(DestroyRef);

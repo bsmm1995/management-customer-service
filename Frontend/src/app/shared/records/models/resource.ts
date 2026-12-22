@@ -23,7 +23,7 @@ export interface ResourcePage<T> {
 }
 
 /** Everything that changes between two lists of records. The first column names the record. */
-export interface Resource<T extends { id: number }> {
+export interface Resource<T extends { id: string }> {
   searchLabel: string;
   empty: { title: string; hint: string };
   columns: Column<T>[];

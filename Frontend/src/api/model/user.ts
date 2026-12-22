@@ -18,7 +18,7 @@ export interface User {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
     /**
      * Sign-in name with 8 to 20 letters and digits, at least one of each.
      */

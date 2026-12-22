@@ -16,7 +16,7 @@ export interface ServicePlan {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
     /**
      * Display name.
      */

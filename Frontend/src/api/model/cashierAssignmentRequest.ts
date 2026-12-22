@@ -16,6 +16,6 @@ export interface CashierAssignmentRequest {
     /**
      * Cashier account.
      */
-    cashierId: number;
+    cashierId: string;
 }
 

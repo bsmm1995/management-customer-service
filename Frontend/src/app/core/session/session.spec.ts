@@ -13,7 +13,7 @@ import { SessionStore } from './session.store';
 
 const TOKEN = 'token';
 const admin: Profile = {
-  id: 1,
+  id: 'account-1',
   username: 'operator1',
   email: 'operator1@example.org',
   role: 'ADMIN',

@@ -25,8 +25,8 @@ export class PaymentsPage {
     searchLabel: 'Número de contrato',
     empty: { title: 'No hay pagos', hint: 'Aparecerán al completar un turno de pago.' },
     columns: [
-      { header: 'Pago', value: (payment) => `N.º ${payment.id}` },
-      { header: 'Contrato', value: (payment) => `N.º ${payment.contractId}` },
+      { header: 'Pago', value: (payment) => `N.º ${payment.number}` },
+      { header: 'Contrato', value: (payment) => `N.º ${payment.contractNumber}` },
       { header: 'Fecha', value: (payment) => formatMoment(payment.paidAt) },
       { header: 'Valor', value: (payment) => formatMoney(payment.amount), numeric: true },
     ],

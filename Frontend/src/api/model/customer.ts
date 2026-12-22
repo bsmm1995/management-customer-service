@@ -17,7 +17,7 @@ export interface Customer {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
     /**
      * Given names as shown in the identity document.
      */

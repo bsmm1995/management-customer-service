@@ -55,7 +55,7 @@ describe('access pages', () => {
     page.next();
     const request = http.expectOne('/api/v1/registration');
     expect(request.request.body).toEqual({ ...person, ...contact, ...access });
-    request.flush({ data: { id: 1 } }, { status: 201, statusText: 'Created' });
+    request.flush({ data: { id: 'customer-1' } }, { status: 201, statusText: 'Created' });
     expect(page.done()).toBe(true);
   });
 

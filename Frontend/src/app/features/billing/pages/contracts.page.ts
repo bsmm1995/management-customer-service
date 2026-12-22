@@ -27,7 +27,7 @@ export class ContractsPage {
     searchLabel: 'Número de contrato',
     empty: { title: 'No hay contratos', hint: 'Aparecerán al completar un turno de contratación.' },
     columns: [
-      { header: 'Contrato', value: (contract) => `N.º ${contract.id}` },
+      { header: 'Contrato', value: (contract) => `N.º ${contract.number}` },
       { header: 'Cliente', value: (contract) => contract.customerName },
       { header: 'Plan', value: (contract) => contract.serviceName },
       { header: 'Forma de pago', value: (contract) => contract.methodName },

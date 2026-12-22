@@ -16,6 +16,6 @@ export interface CancelContractRequest {
     /**
      * Ticket in service that authorizes the operation. The operation completes it.
      */
-    ticketId: number;
+    ticketId: string;
 }
 

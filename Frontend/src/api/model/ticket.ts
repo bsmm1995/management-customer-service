@@ -30,11 +30,11 @@ export interface Ticket {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
     /**
      * Customer record.
      */
-    customerId: number;
+    customerId: string;
     /**
      * Two letters for the errand and a daily sequence of four digits.
      */
@@ -44,11 +44,11 @@ export interface Ticket {
     /**
      * Cash register.
      */
-    registerId?: number | null;
+    registerId?: string | null;
     /**
      * Cashier account.
      */
-    cashierId?: number | null;
+    cashierId?: string | null;
 }
 export namespace Ticket {
 }

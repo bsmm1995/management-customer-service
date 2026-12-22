@@ -16,10 +16,10 @@ export interface ChangePaymentMethodRequest {
     /**
      * Payment method.
      */
-    methodId: number;
+    methodId: string;
     /**
      * Ticket in service that authorizes the operation. The operation completes it.
      */
-    ticketId: number;
+    ticketId: string;
 }
 

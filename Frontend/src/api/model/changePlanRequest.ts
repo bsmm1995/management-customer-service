@@ -16,10 +16,10 @@ export interface ChangePlanRequest {
     /**
      * Service plan.
      */
-    serviceId: number;
+    serviceId: string;
     /**
      * Ticket in service that authorizes the operation. The operation completes it.
      */
-    ticketId: number;
+    ticketId: string;
 }
 

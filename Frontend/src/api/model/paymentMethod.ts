@@ -16,7 +16,7 @@ export interface PaymentMethod {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
     /**
      * Display name.
      */

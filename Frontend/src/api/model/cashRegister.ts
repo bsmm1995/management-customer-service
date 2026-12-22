@@ -18,7 +18,7 @@ export interface CashRegister {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
     /**
      * Display name.
      */

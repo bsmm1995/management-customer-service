@@ -16,15 +16,15 @@ export interface CreateContractRequest {
     /**
      * Customer record.
      */
-    customerId: number;
+    customerId: string;
     /**
      * Service plan.
      */
-    serviceId: number;
+    serviceId: string;
     /**
      * Payment method.
      */
-    methodId: number;
+    methodId: string;
     /**
      * Last day of the contract. New contracts need a later day than today.
      */
@@ -32,6 +32,6 @@ export interface CreateContractRequest {
     /**
      * Ticket in service that authorizes the operation. The operation completes it.
      */
-    ticketId: number;
+    ticketId: string;
 }
 

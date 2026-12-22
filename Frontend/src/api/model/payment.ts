@@ -20,11 +20,19 @@ export interface Payment {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
     /**
-     * Current contract of the customer being served.
+     * Number that identifies the payment for people.
      */
-    contractId: number;
+    number: number;
+    /**
+     * Number of the contract. Searches use it.
+     */
+    contractNumber: number;
+    /**
+     * Contract that was paid.
+     */
+    contractId: string;
     /**
      * Amount in USD.
      */

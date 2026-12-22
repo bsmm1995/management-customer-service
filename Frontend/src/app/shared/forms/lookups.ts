@@ -98,7 +98,7 @@ export class Lookups {
   };
 
   /** Current contracts of the customer being served. */
-  contractOf(customerId: number): Field {
+  contractOf(customerId: string): Field {
     return {
       key: 'contractId',
       label: 'Contrato',
@@ -110,7 +110,7 @@ export class Lookups {
               .filter(({ status }) => contractStatuses[status].severity === 'success')
               .map((contract) => ({
                 value: contract.id,
-                label: `N.º ${contract.id} · ${contract.serviceName} · ${contract.methodName}`,
+                label: `N.º ${contract.number} · ${contract.serviceName} · ${contract.methodName}`,
               })),
           ),
         ),

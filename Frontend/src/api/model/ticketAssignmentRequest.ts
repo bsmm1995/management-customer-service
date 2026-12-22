@@ -16,10 +16,10 @@ export interface TicketAssignmentRequest {
     /**
      * Cash register.
      */
-    registerId: number;
+    registerId: string;
     /**
      * Cashier account.
      */
-    cashierId: number;
+    cashierId: string;
 }
 

@@ -20,7 +20,7 @@ import { optionsOf, ticketTypeLabels } from '@shared/formatting/labels';
 import { RecordAction, recordAction } from '@shared/records/models/record-action';
 
 /** Values of the form, which leaves out the ticket and the customer already known. */
-type OnContract<T> = Omit<T, 'ticketId'> & { contractId: number };
+type OnContract<T> = Omit<T, 'ticketId'> & { contractId: string };
 
 const type: Field = {
   key: 'type',

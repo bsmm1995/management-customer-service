@@ -16,6 +16,6 @@ export interface ResourceReference {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
 }
 

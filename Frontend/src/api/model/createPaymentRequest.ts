@@ -16,11 +16,11 @@ export interface CreatePaymentRequest {
     /**
      * Current contract of the customer being served.
      */
-    contractId: number;
+    contractId: string;
     /**
      * Ticket in service that authorizes the operation. The operation completes it.
      */
-    ticketId: number;
+    ticketId: string;
     /**
      * Amount in USD.
      */

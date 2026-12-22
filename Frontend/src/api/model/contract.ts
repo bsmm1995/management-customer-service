@@ -21,19 +21,23 @@ export interface Contract {
     /**
      * Record identifier.
      */
-    id: number;
+    id: string;
+    /**
+     * Number that identifies the contract for people. Searches use it.
+     */
+    number: number;
     /**
      * Customer record.
      */
-    customerId: number;
+    customerId: string;
     /**
      * Service plan.
      */
-    serviceId: number;
+    serviceId: string;
     /**
      * Payment method.
      */
-    methodId: number;
+    methodId: string;
     /**
      * Name of the plan.
      */
