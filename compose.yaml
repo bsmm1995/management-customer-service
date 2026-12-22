@@ -28,8 +28,9 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
-      OTEL_EXPORT_ENABLED: "true"
-      OTEL_ENDPOINT: http://telemetry:4318
+      # Point these at the corporate collector to export metrics and traces.
+      OTEL_EXPORT_ENABLED: ${OTEL_EXPORT_ENABLED:-false}
+      OTEL_ENDPOINT: ${OTEL_ENDPOINT:-http://localhost:4318}
     ports:
       - "127.0.0.1:8081:8080"
     healthcheck:
@@ -59,10 +60,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-  telemetry:
-    image: grafana/otel-lgtm:0.24.0
-    ports:
-      - "127.0.0.1:3001:3000"
   mailpit:
     image: axllent/mailpit:latest
     ports:
