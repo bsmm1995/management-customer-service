@@ -6,10 +6,11 @@ The application keeps bearer credentials in memory. Reloading the browser requir
 PrimeNG 22 requires a PrimeUI license key. Set `PRIMEUI_LICENSE` when building the image. Without it the application works and PrimeNG displays a notice.
 The server supplies menu routes by role. An HTTP 401 clears the active session.
 
-## CSV imports
+## Excel and CSV imports
 
-Use UTF-8 with a header, at most 500 data rows and a maximum file size of 1 MB.
-Quote values containing commas. Identifiers and phone numbers are text, including any leading zeros.
+Use an .xlsx workbook or a UTF-8 .csv file with a header, at most 500 data rows and a maximum size of 1 MB. Only the first sheet of a workbook is read.
+In Excel, format the identification and phone columns as text. Otherwise Excel removes the leading zeros and the row is rejected.
+In CSV, quote values containing commas. Identifiers and phone numbers are text, including any leading zeros.
 
 - Staff (administrator): `username,email,role,password`. Roles are `CASHIER` and `MANAGER`.
 - Customers (cashier): `firstName,lastName,identification,email,phone,address,addressReference`.

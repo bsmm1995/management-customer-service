@@ -1,5 +1,8 @@
 name: Check
 on:
+  push:
+    branches: [ main ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -9,6 +12,21 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19.0-alpine
+        env:
+          POSTGRES_DB: customer_service_test
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: tester
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U tester -d customer_service_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      TEST_DB_URL: jdbc:postgresql://127.0.0.1:5432/customer_service_test
+      TEST_DB_USER: tester
+      TEST_DB_PASSWORD: tester
     steps:
       - uses: actions/checkout@v7
         with:
@@ -17,7 +35,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: ./gradlew build --no-daemon
+      - run: ./gradlew build :Backend:integrationTest --no-daemon
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -31,4 +49,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=high
+      - run: npm run format:check
       - run: npm run check

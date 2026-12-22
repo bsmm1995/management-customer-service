@@ -1,6 +1,7 @@
 services:
   db:
-    image: postgres:19-alpine
+    image: postgres:19.0-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: customer_service
       POSTGRES_USER: ${DB_USER:?Set DB_USER}
@@ -12,7 +13,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+      # The first start creates the data folder, which takes longer on a slow disk.
+      start_period: 120s
   backend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Backend/Dockerfile
@@ -50,18 +54,25 @@ services:
       db:
         condition: service_healthy
   frontend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Frontend/Dockerfile
       args:
         PRIMEUI_LICENSE: ${PRIMEUI_LICENSE:-}
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: [ "CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8080/" ]
+      interval: 10s
+      timeout: 3s
+      retries: 6
     depends_on:
       backend:
         condition: service_healthy
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8025:8025"
 volumes:

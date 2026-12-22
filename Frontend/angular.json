@@ -24,11 +24,8 @@
             "allowedCommonJsDependencies": ["papaparse"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "styles": [
-              "primeicons/primeicons.css",
-              "primeflex/primeflex.min.css",
-              "src/styles.scss"
-            ],
+            "styles": ["primeicons/primeicons.css",
+              "primeflex/primeflex.min.css", "src/styles.scss"],
             "define": {
               "PRIMEUI_LICENSE": "''"
             }
