@@ -1,6 +1,6 @@
 # Requirements and how to check them
 
-Page numbers refer to the exercise. The demo script described in the [README](../README.md) creates an account for each role.
+Page numbers refer to the exercise. The `Start here` folder of the [Postman collection](../postman/customer-service.postman_collection.json) creates an account for each role.
 
 | Page | Requirement | Code | How to check it |
 | --- | --- | --- | --- |

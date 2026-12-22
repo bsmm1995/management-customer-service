@@ -20,13 +20,7 @@ You need Docker with Compose, and ports 8080, 8081 and 8025 free. The first buil
 
 3. Open http://localhost:8080 and sign in with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` of your `.env`.
 
-4. Optional, with Node.js 22 or later: create one account for each role and a sample day of work.
-
-   ```shell
-   node scripts/demo-data.mjs
-   ```
-
-   The usernames and passwords are written to `.env.demo`. Run it once, on an empty installation. After erasing the data, delete `.env.demo` before running it again.
+4. Optional: to get one account for each role, create them in the application or run the `Start here` folder of the [Postman collection](postman/customer-service.postman_collection.json). The usernames and passwords are in the body of its requests.
 
 To stop, run `docker compose down`. Add `--volumes` to erase the data too. The database and the administrator keep the passwords of the first start, so erase the data if you change them in `.env`.
 
