@@ -1,48 +1,85 @@
-# Decisions about the exercise
+# Decisiones sobre el ejercicio
 
-The exercise leaves some points open. This page records how each one was read, what was added and why, so every part of the delivery has a reason. The [architecture decisions](adr/README.md) cover the technical design.
+El ejercicio deja algunos puntos abiertos. Esta página registra cómo se interpretó cada uno, qué se agregó y por qué, para que cada parte de la entrega tenga una razón. Las [decisiones de arquitectura](adr/README.md) cubren el diseño técnico.
 
-## How each open point was read
+## Alcance de la entrega
 
-| Exercise | Decision | Reason |
+Este proyecto es una prueba técnica. No está desplegado en ningún ambiente, no atiende usuarios reales y sus datos son de ejemplo. Se ejecuta con Docker Compose en el computador de quien lo revisa, y todos los puertos se publican solo en `127.0.0.1`.
+
+Ese alcance justifica las simplificaciones de infraestructura que se explican en [Seguridad](#seguridad). No se usó para omitir controles del código: la validación, los permisos y el manejo de contraseñas y sesiones están implementados.
+
+## Cómo se interpretó cada punto abierto
+
+| Ejercicio | Decisión | Razón |
 | --- | --- | --- |
-| Page 3: the address and its reference have 20 to 100 characters | Both limits are kept as written | A shorter reference, such as the name of a park, would be more comfortable. A minimum of 5 was considered and rejected because the exercise states the limit explicitly. |
-| Page 3: the username has 8 to 20 letters and digits, without special characters | An email address is not accepted as a username | The email is a separate field and serves to recover the password. The form explains the difference. |
-| Page 4: bulk load from an Excel file (.xlsx or .csv) | Both formats are accepted | The text allows choosing one, but whoever tests it may try either. The older `.xls` format is not mentioned and is rejected. |
-| Page 3: identification of 10 to 13 digits | Only the length and the digits are checked | The exercise does not ask to verify the check digit, so passports or test numbers keep working. |
-| Page 3: a ticket has two letters and four digits | Numbering restarts every day and stops at 9999 with `DAILY_TICKETS_EXHAUSTED` | A fifth digit would break the requested format. |
-| Page 3: the description of a ticket follows its type, for example `PS0001` | The field is called `code`. Prefixes are `CS` for a subscription, `PS` for a payment, `CP` for a plan change, `CM` for a payment method change and `CA` for a cancellation | They are the five operations of page 2. "Customer service" (`AC`) is only an example there and names no operation. |
-| Page 3: CRUD of tickets | A ticket is updated by assigning, starting and completing it. Its type cannot be edited | The code depends on the type. A mistaken ticket is cancelled and a new one is issued. |
-| Page 2: cashiers register customers | The cashier records the seven fields of the customer, without a username or password | The exercise lists no credentials among them, and a cashier should not know the password of a customer. These customers are served at the counter and have no web access. |
-| Page 3: implement Swagger | Swagger UI loads `docs/openapi.yaml`, written before the code | The same file generates the Spring interfaces and the Angular client, so the documentation cannot describe another API. Generating it from annotations would make the code the source. |
-| Page 3: use at least one stored function | `next_ticket` numbers the tickets and `audit_change` fills the audit columns. Liquibase creates both when the backend starts | Numbering in the database stays correct with simultaneous requests. |
-| Page 5: Postman with the CRUD of each table | Every operation of the API is included. Payments are recorded and voided, but not edited | Editing an amount would hide what was charged. The menu, sessions, counters and password resets have no maintenance because the application manages them. |
-| Page 2: the cashier registers payments, without further rules | A payment covers one or more whole months of the price agreed in the contract | Without this rule any amount would settle a ticket. |
+| Página 3: la dirección y su referencia tienen de 20 a 100 caracteres | Se mantienen ambos límites como están escritos | Una referencia más corta, como el nombre de un parque, sería más cómoda. Se evaluó un mínimo de 5 y se descartó porque el ejercicio indica el límite de forma explícita. |
+| Página 3: el usuario tiene de 8 a 20 letras y números, sin caracteres especiales | No se acepta un correo como nombre de usuario | El correo es un campo aparte y sirve para recuperar la contraseña. El formulario explica la diferencia. |
+| Página 4: carga masiva desde un archivo de Excel (.xlsx o .csv) | Se aceptan los dos formatos | El texto permite elegir uno, pero quien lo pruebe puede intentar con cualquiera. El formato antiguo `.xls` no se menciona y se rechaza. |
+| Página 3: identificación de 10 a 13 dígitos | Solo se validan la longitud y los dígitos | El ejercicio no pide comprobar el dígito verificador, así que se pueden usar números de prueba. |
+| Página 3: un turno tiene dos letras y cuatro números | La numeración se reinicia cada día y termina en 9999 con `DAILY_TICKETS_EXHAUSTED` | Un quinto dígito rompería el formato pedido. |
+| Página 3: la descripción del turno depende de su tipo, por ejemplo `PS0001` | El campo se llama `code`. Los prefijos son `CS` para contratación, `PS` para pago, `CP` para cambio de plan, `CM` para cambio de forma de pago y `CA` para cancelación | Son las cinco operaciones de la página 2. "Atención al cliente" (`AC`) aparece solo como ejemplo y no nombra ninguna operación. |
+| Página 3: CRUD de turnos | Un turno se actualiza al asignarlo, iniciarlo y completarlo. Su tipo no se puede editar | El código depende del tipo. Un turno equivocado se cancela y se emite otro. |
+| Página 2: los cajeros registran clientes | El cajero registra los siete campos del cliente, sin usuario ni contraseña | El ejercicio no incluye credenciales entre ellos, y un cajero no debería conocer la contraseña de un cliente. Estos clientes se atienden en ventanilla y no tienen acceso web. |
+| Página 3: implementar Swagger | Swagger UI carga `docs/openapi.yaml`, escrito antes que el código | El mismo archivo genera las interfaces de Spring y el cliente de Angular, así que la documentación no puede describir otra API. Generarlo desde anotaciones convertiría al código en la fuente. |
+| Página 3: usar al menos una función almacenada | `next_ticket` numera los turnos y `audit_change` llena las columnas de auditoría. Liquibase crea ambas cuando arranca el backend | Numerar en la base de datos sigue siendo correcto con solicitudes simultáneas. |
+| Página 5: Postman con el CRUD de cada tabla | Se incluyen todas las operaciones de la API. Los pagos se registran y se anulan, pero no se editan | Editar un valor ocultaría lo que se cobró. El menú, las sesiones, los contadores y las recuperaciones de contraseña no tienen mantenimiento porque los administra la aplicación. |
+| Página 2: el cajero registra pagos, sin más reglas | Un pago cubre uno o más meses completos del precio acordado en el contrato | Sin esta regla, cualquier valor cerraría un turno. |
 
-## Statuses, types and roles without their own tables
+## Estados, tipos y roles sin tablas propias
 
-The example schema has the tables `userstatus`, `statuscontract`, `attentionstatus`, `attentiontype` and `rol`. The exercise allows changing it, and one question decided each case: can an administrator add a value without changing the code?
+El esquema de ejemplo tiene las tablas `userstatus`, `statuscontract`, `attentionstatus`, `attentiontype` y `rol`. El ejercicio permite cambiarlo, y una pregunta decidió cada caso: ¿puede un administrador agregar un valor sin cambiar el código?
 
-| Values | Storage | Reason |
+| Valores | Almacenamiento | Razón |
 | --- | --- | --- |
-| Payment methods | Table `methods` | The administrator creates them from the console, and no rule depends on a particular one. |
-| Roles, account, ticket and contract statuses, ticket types | Java enum and a column with a `CHECK` | Each value has rules in the code. A new row would do nothing until somebody programs its behavior. |
+| Formas de pago | Tabla `methods` | El administrador las crea desde la consola y ninguna regla depende de una en particular. |
+| Roles, estados de cuenta, turno y contrato, y tipos de turno | Enum de Java y una columna con `CHECK` | Cada valor tiene reglas en el código. Una fila nueva no haría nada hasta que alguien programe su comportamiento. |
 
-A single catalog table for all of them was rejected. A simple foreign key to it would accept a ticket status in a contract, and it would tie the identity, queue and billing modules to the same table.
+Se descartó una sola tabla de catálogo para todos. Una clave foránea simple hacia ella aceptaría un estado de turno en un contrato, y ataría los módulos de identidad, turnos y facturación a la misma tabla.
 
-The cost is that a new status needs a migration and a deployment. If permissions become configurable, roles should move to their own table.
+El costo es que un estado nuevo necesita una migración y un despliegue. Si los permisos llegan a ser configurables, los roles deberían pasar a su propia tabla.
 
-The `device` table became the `equipment` text of each plan, because the exercise lists the equipment as information of the service and nothing else refers to it. `turn` and `attention` became `tickets`, because each ticket is served once. Payments belong to a contract instead of a customer, so a customer with several contracts knows which one was paid.
+La tabla `device` pasó a ser el texto `equipment` de cada plan, porque el ejercicio presenta los equipos como información del servicio y nada más se refiere a ellos. `turn` y `attention` pasaron a ser `tickets`, porque cada turno se atiende una sola vez. Los pagos pertenecen a un contrato y no a un cliente, así que un cliente con varios contratos sabe cuál pagó.
 
-## What was added without being requested
+## Lo que se agregó sin que se pidiera
 
-| Addition | Reason |
+| Agregado | Razón |
 | --- | --- |
-| Agreed price stored in each contract | Editing a plan would otherwise change what existing customers signed. |
-| Email of the customer copied to the login | A corrected address would otherwise never receive the recovery link. |
-| Mailpit container | Password recovery needs a mailbox, and this one works without an external account. |
-| Request limits and a temporary lock after five failures | They stop password guessing on a public login. |
+| Precio acordado guardado en cada contrato | Sin él, editar un plan cambiaría lo que firmaron los clientes actuales. |
+| Correo del cliente copiado a su cuenta de acceso | Sin esto, una dirección corregida nunca recibiría el enlace de recuperación. |
+| Contenedor de Mailpit | Recuperar la contraseña necesita un buzón, y este funciona sin una cuenta externa. |
+| Límite de solicitudes y bloqueo temporal tras cinco fallos | Frenan los intentos de adivinar contraseñas en un inicio de sesión público. |
 
-## What was considered and left out
+## Seguridad
 
-Privacy consent, a separate database role, a change history table, a forced password change for new staff and an identification check were evaluated and left out. They are reasonable in production, but the exercise does not ask for them and they made the solution harder to explain.
+### Lo que está implementado
+
+- **Inyección SQL:** los valores que escribe el usuario siempre viajan como parámetros. Ninguna consulta los concatena.
+- **Inyección de scripts:** Angular escapa los textos, y la política de seguridad de contenido de nginx solo permite scripts del mismo origen.
+- **Permisos:** la API comprueba el rol en cada operación restringida. Un cliente solo ve sus propios turnos.
+- **Entradas y salidas:** el contrato valida los campos y rechaza los desconocidos. MapStruct hace fallar la compilación si un campo de destino queda sin asignar.
+- **Contraseñas y sesiones:** las contraseñas se guardan con PBKDF2, y las sesiones vencen a los 30 minutos y se pueden revocar.
+
+### OAuth 2.0
+
+El ejercicio pide inicio de sesión y menciona JWT como opcional. No pide OAuth. La aplicación usa autenticación propia con JWT y sesiones revocables. Spring valida los tokens Bearer con su módulo de servidor de recursos de OAuth 2.0, pero no hay un servidor de autorización, ni Authorization Code con PKCE, ni OpenID Connect.
+
+Un proveedor de identidad como Keycloak agregaría otro servicio sin aportar nada a una sola aplicación con sus propios usuarios. Tendría sentido con inicio de sesión único o con aplicaciones de terceros.
+
+### Lo que se simplificó por ser una prueba técnica
+
+Son riesgos conocidos y aceptados dentro del [alcance](#alcance-de-la-entrega). La última columna indica qué habría que hacer antes de desplegar la aplicación.
+
+| Simplificación | Por qué se acepta aquí | Antes de un despliegue real |
+| --- | --- | --- |
+| La aplicación usa el usuario que crea la imagen de PostgreSQL, que es superusuario | La base solo contiene datos de ejemplo y Compose no publica su puerto. Un solo usuario mantiene simple el arranque. | Un rol para las migraciones y otro para la aplicación, sin privilegios de superusuario. |
+| No hay HTTPS | El tráfico no sale del computador, y un certificado local obligaría al revisor a aceptarlo. | TLS en el proxy de entrada y la cabecera HSTS. |
+| El correo se envía sin autenticación ni TLS | Mailpit captura los mensajes y no los entrega a nadie. | Un servidor SMTP con credenciales y STARTTLS obligatorio. |
+| `.env.example` trae credenciales que funcionan | Permiten revisar la aplicación sin configurarla. El archivo advierte que son públicas. | Secretos propios de cada ambiente, guardados en un gestor de secretos. |
+| El backend y el frontend se ejecutan sin root, pero Compose no limita sus capacidades, su memoria ni la escritura en disco | No comparten el equipo con otras cargas de producción. | Sistema de archivos de solo lectura, sin capacidades y con límites de recursos. |
+| El cajero puede cambiar el correo de un cliente, y ese correo recibe el enlace de recuperación | Corregir datos es parte de su trabajo. El cambio cierra las sesiones del cliente y registra quién lo hizo. | Avisar al correo anterior y confirmar el nuevo. |
+| Cinco intentos fallidos bloquean la cuenta diez minutos, también para su dueño | Es una protección simple y el bloqueo termina solo. | Combinar la cuenta y la dirección de origen, o pedir un segundo factor. |
+| El análisis automático de dependencias cubre solo npm | La [evidencia de Snyk](security.md) indica ese límite. | Analizar también Gradle y las imágenes en cada cambio. |
+
+## Lo que se evaluó y se dejó fuera
+
+Se evaluaron y se dejaron fuera el consentimiento de privacidad, una tabla con el historial de cambios, el cambio obligatorio de contraseña para el personal nuevo y la comprobación de la identificación. Son razonables en producción, pero el ejercicio no los pide y hacían la solución más difícil de explicar.

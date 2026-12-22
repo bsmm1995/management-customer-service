@@ -1,48 +1,48 @@
-# ADR 001 · Modular hexagonal backend with Spring MVC
+# ADR 001 · Backend hexagonal modular con Spring MVC
 
-**Status** Accepted
+**Estado** Aceptado
 
-## Context
+## Contexto
 
-Public registration creates an account, a customer and a subscription ticket. Failure to issue the ticket must roll back the entire registration. The exercise requires JPA or Hibernate and separate containers for the backend and frontend.
+El registro público crea una cuenta, un cliente y un turno de contratación. Si falla la emisión del turno, se debe revertir todo el registro. El ejercicio exige JPA o Hibernate y contenedores separados para el backend y el frontend.
 
-## Decision
+## Decisión
 
-Package Angular and the Spring Boot API separately. Run the backend as one process divided into modules: `identity`, `customer`, `queue`, `billing` and `reporting`. `shared` holds what every module needs.
+Empaquetar Angular y la API de Spring Boot por separado. Ejecutar el backend como un solo proceso dividido en módulos: `identity`, `customer`, `queue`, `billing` y `reporting`. `shared` contiene lo que necesitan todos.
 
-Every module has the same three layers.
+Cada módulo tiene las mismas tres capas.
 
-| Package | Holds | May depend on |
+| Paquete | Contiene | Puede depender de |
 | --- | --- | --- |
-| `domain/model`, `domain/exception` | Aggregates, value objects, rules and error catalogs | Java and Lombok |
-| `application/port/in` | One interface for each group of use cases | Domain |
-| `application/port/out` | Interfaces that the use cases need from the outside | Domain |
-| `application/service` | Package-private use cases | Domain and ports |
-| `application/dto/command`, `application/dto/query`, `application/dto/view` | Input of an operation, criteria of a read and read models | Domain |
-| `infrastructure/adapter/in/rest/controller` | Controllers that implement the generated OpenAPI interfaces | Input ports |
-| `infrastructure/adapter/in/rest/mapper` | MapStruct mappers between the contract and the application | Commands, views and domain |
-| `infrastructure/adapter/out/persistence/adapter` | JPA and SQL implementations of the output ports | Output ports |
-| `infrastructure/adapter/out/persistence/entity` | JPA entities | Domain values |
-| `infrastructure/adapter/out/persistence/mapper` | MapStruct mappers between entities and the domain | Domain and views |
-| `infrastructure/adapter/out/persistence/repository` | Spring Data repositories | Entities |
-| `infrastructure/adapter/out/mail`, `infrastructure/adapter/out/security` | Mail, password and token implementations of the output ports | Output ports |
-| `infrastructure/adapter/out/integration` | Adapters that serve an output port of another module | Both modules |
-| `infrastructure/config` | Spring configuration and typed properties | Any layer of the module |
+| `domain/model`, `domain/exception` | Agregados, objetos de valor, reglas y catálogos de errores | Java y Lombok |
+| `application/port/in` | Una interfaz por cada grupo de casos de uso | Dominio |
+| `application/port/out` | Interfaces que los casos de uso necesitan del exterior | Dominio |
+| `application/service` | Casos de uso privados del paquete | Dominio y puertos |
+| `application/dto/command`, `application/dto/query`, `application/dto/view` | Entrada de una operación, criterios de una lectura y modelos de lectura | Dominio |
+| `infrastructure/adapter/in/rest/controller` | Controladores que implementan las interfaces generadas de OpenAPI | Puertos de entrada |
+| `infrastructure/adapter/in/rest/mapper` | Mappers de MapStruct entre el contrato y la aplicación | Comandos, vistas y dominio |
+| `infrastructure/adapter/out/persistence/adapter` | Implementaciones en JPA y SQL de los puertos de salida | Puertos de salida |
+| `infrastructure/adapter/out/persistence/entity` | Entidades JPA | Valores del dominio |
+| `infrastructure/adapter/out/persistence/mapper` | Mappers de MapStruct entre las entidades y el dominio | Dominio y vistas |
+| `infrastructure/adapter/out/persistence/repository` | Repositorios de Spring Data | Entidades |
+| `infrastructure/adapter/out/mail`, `infrastructure/adapter/out/security` | Implementaciones de correo, contraseñas y tokens de los puertos de salida | Puertos de salida |
+| `infrastructure/adapter/out/integration` | Adaptadores que atienden un puerto de salida de otro módulo | Ambos módulos |
+| `infrastructure/config` | Configuración de Spring y propiedades con tipo | Cualquier capa del módulo |
 
-A module only has the folders it needs. `shared` splits its HTTP adapter into `error`, `filter`, `response` and `trace`, and its persistence support into `audit`, `entity` and `query`.
+Un módulo solo tiene las carpetas que necesita. `shared` divide su adaptador HTTP en `error`, `filter`, `response` y `trace`, y su soporte de persistencia en `audit`, `entity` y `query`.
 
-Domain aggregates and JPA entities are separate classes. Entities, repositories and mappers are public because Java has no visibility between sibling packages. An architecture rule keeps them inside `persistence`, while the adapters stay package-private. Spring's `@Service` and `@Transactional` are accepted in the application layer because a use case is the transaction boundary.
+Los agregados del dominio y las entidades JPA son clases separadas. Las entidades, los repositorios y los mappers son públicos porque Java no tiene visibilidad entre paquetes hermanos. Una regla de arquitectura los mantiene dentro de `persistence`, mientras los adaptadores siguen siendo privados del paquete. Se aceptan `@Service` y `@Transactional` de Spring en la capa de aplicación porque un caso de uso es el límite de la transacción.
 
-Modules call each other through input ports. When a call would close a cycle, the caller declares an output port and the other module implements it in `infrastructure/adapter/out/integration`. [ContractStatusAdapter](../../Backend/src/main/java/com/managementcustomerservice/billing/infrastructure/adapter/out/integration/ContractStatusAdapter.java) is one example.
+Los módulos se llaman entre sí por los puertos de entrada. Cuando una llamada cerraría un ciclo, quien llama declara un puerto de salida y el otro módulo lo implementa en `infrastructure/adapter/out/integration`. [ContractStatusAdapter](../../Backend/src/main/java/com/managementcustomerservice/billing/infrastructure/adapter/out/integration/ContractStatusAdapter.java) es un ejemplo.
 
-Domain errors carry a [kind](../../Backend/src/main/java/com/managementcustomerservice/shared/domain/exception/ErrorKind.java), such as conflict or not found, and no HTTP status. The [exception handler](../../Backend/src/main/java/com/managementcustomerservice/shared/infrastructure/adapter/in/rest/error/GlobalExceptionHandler.java) translates the kind into an HTTP status and the shared error envelope.
+Los errores del dominio llevan un [tipo](../../Backend/src/main/java/com/managementcustomerservice/shared/domain/exception/ErrorKind.java), como conflicto o no encontrado, y ningún estado HTTP. El [manejador de excepciones](../../Backend/src/main/java/com/managementcustomerservice/shared/infrastructure/adapter/in/rest/error/GlobalExceptionHandler.java) traduce el tipo a un estado HTTP y al sobre de error compartido.
 
-## Alternatives
+## Alternativas
 
-JPA makes blocking calls, which Spring MVC accommodates directly with virtual threads. WebFlux would require isolating those calls from event loop threads. Running each module as a service would require coordinating failures across processes.
+JPA hace llamadas bloqueantes, que Spring MVC admite directamente con hilos virtuales. WebFlux obligaría a aislar esas llamadas de los hilos del bucle de eventos. Ejecutar cada módulo como un servicio obligaría a coordinar fallos entre procesos.
 
-## Consequences and verification
+## Consecuencias y verificación
 
-The backend scales and ships as one unit. Separate entities and aggregates cost one mapper for each module, which MapStruct generates.
+El backend escala y se entrega como una unidad. Separar entidades y agregados cuesta un mapper por módulo, que MapStruct genera.
 
-[ArchitectureTest](../../Backend/src/test/java/com/managementcustomerservice/ArchitectureTest.java) enforces the layers, the folder of each kind of class, the package-private services and adapters, and the absence of cycles. [ErrorCatalogTest](../../Backend/src/test/java/com/managementcustomerservice/shared/domain/exception/ErrorCatalogTest.java) checks the error codes. Force a duplicate identification during registration and verify that neither a new account nor an extra ticket remains.
+[ArchitectureTest](../../Backend/src/test/java/com/managementcustomerservice/ArchitectureTest.java) hace cumplir las capas, la carpeta de cada tipo de clase, los servicios y adaptadores privados del paquete y la ausencia de ciclos. [ErrorCatalogTest](../../Backend/src/test/java/com/managementcustomerservice/shared/domain/exception/ErrorCatalogTest.java) comprueba los códigos de error. Para probarlo a mano, repite una identificación durante el registro y verifica que no quede una cuenta nueva ni un turno adicional.

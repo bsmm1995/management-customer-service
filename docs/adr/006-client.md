@@ -1,42 +1,42 @@
-# ADR 006 · Angular structure, forms and visual language
+# ADR 006 · Estructura de Angular, formularios y lenguaje visual
 
-**Status** Accepted
+**Estado** Aceptado
 
-## Structure
+## Estructura
 
-| Folder | Holds |
+| Carpeta | Contiene |
 | --- | --- |
-| [`core`](../../Frontend/src/app/core) | Session, guards, interceptor, failure messages, theme and navigation |
-| [`layout`](../../Frontend/src/app/layout) | Public and signed-in page frames |
-| [`shared`](../../Frontend/src/app/shared) | Forms, record lists, labels, formats and small visual components |
-| [`features`](../../Frontend/src/app/features) | One folder for each business area, loaded on demand |
+| [`core`](../../Frontend/src/app/core) | Sesión, guards, interceptor, mensajes de error, tema y navegación |
+| [`layout`](../../Frontend/src/app/layout) | Marcos de las páginas públicas y de las que requieren sesión |
+| [`shared`](../../Frontend/src/app/shared) | Formularios, listas de registros, etiquetas, formatos y componentes visuales pequeños |
+| [`features`](../../Frontend/src/app/features) | Una carpeta por cada área de negocio, cargada bajo demanda |
 
-Every feature keeps its routed screens in `pages` and the parts they use in `components`.
+Cada área guarda sus pantallas con ruta en `pages` y las partes que usan en `components`.
 
-Services and models come from the generated client. Components are standalone, use signals and `OnPush`, and keep requests out of templates. Guards and menus guide navigation. The API decides permissions.
+Los servicios y modelos vienen del cliente generado. Los componentes son independientes, usan signals y `OnPush`, y mantienen las solicitudes fuera de las plantillas. Los guards y los menús guían la navegación. La API decide los permisos.
 
-Keep English names in code, documentation, addresses and API messages. Visible text uses Ecuadorian Spanish. Failure messages come from the stable `code` of a problem. The token lives in memory, so a browser reload signs out.
+El código, las direcciones, los mensajes de la API y las guías de uso están en inglés. Las decisiones y el texto visible están en español. Los mensajes de error salen del `code` estable de cada problema. El token vive en memoria, así que recargar el navegador cierra la sesión.
 
-## Forms
+## Formularios
 
-Each form declares typed [fields](../../Frontend/src/app/shared/forms/fields.ts) with the same limits as the contract. An error appears under its field, and submitting moves the focus to the first one. Problems returned by the API are placed on the field they name.
+Cada formulario declara [campos](../../Frontend/src/app/shared/forms/fields.ts) con tipo y con los mismos límites del contrato. El error aparece debajo de su campo, y al enviar, el foco pasa al primero. Los problemas que devuelve la API se colocan en el campo que nombran.
 
-- Registration has three steps with a live ticket beside it. Each step validates before the next one opens.
-- Contract and payment operations show a summary before they are sent.
-- Selectors search on the server, so users never type identifiers.
+- El registro tiene tres pasos con un turno en vivo al lado. Cada paso se valida antes de abrir el siguiente.
+- Las operaciones de contratos y pagos muestran un resumen antes de enviarse.
+- Los selectores buscan en el servidor, así que los usuarios nunca escriben identificadores.
 
-## Lists
+## Listas
 
-[ResourceList](../../Frontend/src/app/shared/records/components/resource-list.ts) provides search, pagination, loading, empty and failed states. It shows a table on wide screens and cards on phones. A feature declares its columns and the actions of each role. [ListFooter](../../Frontend/src/app/shared/ui/list-footer.ts) closes every list, and the dashboard detail, with the page controls and the time the data was loaded, taken from `meta.timestamp`. It stays visible when the records fit on one page, so all sections look the same. All lists use zero-based pages, a default size of 10 and a maximum of 100. The server imposes a stable order and treats wildcard characters literally.
+[ResourceList](../../Frontend/src/app/shared/records/components/resource-list.ts) ofrece búsqueda, paginación y los estados de carga, vacío y error. Muestra una tabla en pantallas anchas y tarjetas en teléfonos. Cada área declara sus columnas y las acciones de cada rol. [ListFooter](../../Frontend/src/app/shared/ui/list-footer.ts) cierra cada lista, y el detalle del dashboard, con los controles de página y la hora en que se cargaron los datos, tomada de `meta.timestamp`. Permanece visible cuando los registros caben en una página, para que todas las secciones se vean igual. Todas las listas usan páginas desde cero, un tamaño inicial de 10 y un máximo de 100. El servidor impone un orden estable y trata los comodines como texto literal.
 
-## Visual language
+## Lenguaje visual
 
-The interface is built around the numbered ticket. Petrol marks actions, marigold is reserved for the ticket, and amounts and codes use tabular figures. Tokens live in the [PrimeNG preset](../../Frontend/src/app/core/theme/theme.ts), with light and dark values. PrimeFlex provides layout. [styles.scss](../../Frontend/src/styles.scss) holds only what neither provides. Fonts are served from the application so that the content security policy can stay strict.
+La interfaz se construye alrededor del turno numerado. El petróleo marca las acciones, el caléndula se reserva para el turno, y los valores y códigos usan cifras tabulares. Los tokens están en el [preset de PrimeNG](../../Frontend/src/app/core/theme/theme.ts), con valores claros y oscuros. PrimeFlex resuelve la distribución. [styles.scss](../../Frontend/src/styles.scss) contiene solo lo que ninguno de los dos ofrece. Las fuentes se sirven desde la aplicación para mantener estricta la política de seguridad de contenido.
 
-## File imports
+## Importación de archivos
 
-The browser reads .xlsx and CSV files of up to 500 rows and 1 MB and sends the rows one by one to the endpoints that create a single record. An import can therefore succeed in part, and only the failed rows need another try. See the [file formats](../../Frontend/README.md).
+El navegador lee archivos .xlsx y CSV de hasta 500 filas y 1 MB, y envía las filas una por una a los endpoints que crean un solo registro. Por eso una importación puede completarse en parte, y solo hay que repetir las filas fallidas. Revisa los [formatos de archivo](../../Frontend/README.md).
 
-## Consequences
+## Consecuencias
 
-Adding a section requires a database menu entry, a label, a route and backend authorization. PrimeNG 22 needs a license key to hide its notice.
+Agregar una sección exige una entrada de menú en la base de datos, una etiqueta, una ruta y autorización en el backend. PrimeNG 22 necesita una clave de licencia para ocultar su aviso.

@@ -1,21 +1,21 @@
-# ADR 002 · Shared HTTP contract
+# ADR 002 · Contrato HTTP compartido
 
-**Status** Accepted
+**Estado** Aceptado
 
-## Context
+## Contexto
 
-The exercise requires consistent responses, Swagger documentation and a Postman collection. Writing the Java and TypeScript types by hand would let them drift apart.
+El ejercicio exige respuestas consistentes, documentación en Swagger y una colección de Postman. Escribir a mano los tipos de Java y TypeScript permitiría que se separen con el tiempo.
 
-## Decision
+## Decisión
 
-Define paths, operations, schemas, limits and security in [OpenAPI](../openapi.yaml) first. [Gradle tasks](../../Backend/build.gradle.kts) generate Spring interfaces and models and the Angular client. Controllers implement the generated interfaces, which carry the Bean Validation rules of the contract. Unknown request properties are rejected. Each operation names the roles that can run it. Update the [Postman collection](../../postman/customer-service.postman_collection.json) when operations change.
+Definir primero en [OpenAPI](../openapi.yaml) las rutas, operaciones, esquemas, límites y seguridad. Las [tareas de Gradle](../../Backend/build.gradle.kts) generan las interfaces y los modelos de Spring y el cliente de Angular. Los controladores implementan las interfaces generadas, que llevan las reglas de Bean Validation del contrato. Se rechazan las propiedades desconocidas. Cada operación nombra los roles que pueden ejecutarla. La [colección de Postman](../../postman/customer-service.postman_collection.json) se actualiza cuando cambian las operaciones.
 
-Every response body has `meta` with the request identifier and the time. Successful ones add `data` and failed ones add `error`. The members of `error` follow RFC 9457. The media type is `application/json`, because `application/problem+json` requires those members at the root. Failures raised by Spring Security, Tomcat and nginx use the same envelope.
+Todo cuerpo de respuesta tiene `meta` con el identificador de la solicitud y la hora. Las respuestas exitosas agregan `data` y las fallidas agregan `error`. Los miembros de `error` siguen el RFC 9457. El tipo de contenido es `application/json`, porque `application/problem+json` exige esos miembros en la raíz. Los fallos de Spring Security, Tomcat y nginx usan el mismo sobre.
 
-Deriving the contract from Java annotations would make frontend developers wait for controller changes before obtaining new signatures.
+Derivar el contrato de anotaciones de Java haría que el frontend espere cambios en los controladores para obtener las nuevas firmas.
 
-## Consequences and verification
+## Consecuencias y verificación
 
-A change in the contract can break both projects, which is the point: the compiler finds it. From the repository root, regenerate and compile with `./gradlew :Backend:openApiGenerate :Backend:angularClient :Backend:compileJava`. With frontend dependencies installed, run `npm run check`.
+Un cambio en el contrato puede romper ambos proyectos, y ese es el objetivo: el compilador lo encuentra. Desde la raíz del repositorio, regenera y compila con `./gradlew :Backend:openApiGenerate :Backend:angularClient :Backend:compileJava`. Con las dependencias del frontend instaladas, ejecuta `npm run check`.
 
-Compiling does not prove that a response body follows the contract, so the HTTP tests compare them.
+Compilar no demuestra que el cuerpo de una respuesta cumpla el contrato, así que las pruebas HTTP los comparan.

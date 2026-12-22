@@ -1,13 +1,13 @@
-# Architecture decisions
+# Decisiones de arquitectura
 
-Why the application is built this way. The decisions about the exercise itself are in [decisions.md](../decisions.md).
+Por qué la aplicación está construida así. Las decisiones sobre el ejercicio y su alcance están en [decisions.md](../decisions.md).
 
-| ADR | Decision | Primary reason |
+| ADR | Decisión | Razón principal |
 | --- | --- | --- |
-| [001](001-architecture.md) | Modular hexagonal backend with Spring MVC | Keep rules independent and registration within one transaction |
-| [002](002-contract.md) | Shared OpenAPI contract | Coordinate Spring, Angular and Postman |
-| [003](003-persistence.md) | PostgreSQL with JPA, SQL and Liquibase | Prevent duplicate numbers and concurrent service at a register |
-| [004](004-authentication.md) | Spring Security with JWT and revocable sessions | Enforce identity and permissions in the API |
-| [005](005-workflows.md) | Ticket lifecycle and contract history | Keep settlement atomic and preserve prior agreements |
-| [006](006-client.md) | Angular structure, forms and visual language | Share forms and lists, and keep each area separate |
-| [007](007-observability.md) | Actuator and OpenTelemetry | Follow a request through metrics, traces and logs |
+| [001](001-architecture.md) | Backend hexagonal modular con Spring MVC | Mantener las reglas independientes y el registro en una sola transacción |
+| [002](002-contract.md) | Contrato OpenAPI compartido | Coordinar Spring, Angular y Postman |
+| [003](003-persistence.md) | PostgreSQL con JPA, SQL y Liquibase | Evitar números duplicados y atenciones simultáneas en una caja |
+| [004](004-authentication.md) | Spring Security con JWT y sesiones revocables | Exigir identidad y permisos en la API |
+| [005](005-workflows.md) | Ciclo de vida del turno e historial de contratos | Cerrar cada operación de forma atómica y conservar los acuerdos anteriores |
+| [006](006-client.md) | Estructura de Angular, formularios y lenguaje visual | Compartir formularios y listas, y mantener separada cada área |
+| [007](007-observability.md) | Actuator y OpenTelemetry | Seguir una solicitud por métricas, trazas y registros |

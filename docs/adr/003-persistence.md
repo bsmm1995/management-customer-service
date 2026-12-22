@@ -1,24 +1,24 @@
-# ADR 003 · Persistence and concurrency in PostgreSQL
+# ADR 003 · Persistencia y concurrencia en PostgreSQL
 
-**Status** Accepted
+**Estado** Aceptado
 
-## Context
+## Contexto
 
-Two operators can request the same ticket type simultaneously or try to start service at the same register. Reading the current maximum to compute the next number would let two transactions choose the same value.
+Dos operadores pueden pedir a la vez el mismo tipo de turno o intentar iniciar una atención en la misma caja. Leer el máximo actual para calcular el siguiente número permitiría que dos transacciones elijan el mismo valor.
 
-## Decision
+## Decisión
 
-Version the schema with [Liquibase changesets](../../Backend/src/main/resources/db/changelog). Hibernate only validates it. Use JPA for aggregates, with row locks when a rule depends on current state. Use SQL for joined lists, aggregated reports and ticket numbering. Both participate in the same transaction.
+Versionar el esquema con [changesets de Liquibase](../../Backend/src/main/resources/db/changelog). Hibernate solo lo valida. Usar JPA para los agregados, con bloqueos de fila cuando una regla depende del estado actual. Usar SQL para las listas con uniones, los reportes agregados y la numeración de turnos. Ambos participan en la misma transacción.
 
-- Every table with its own identity uses a `uuid` primary key. Version 7 identifiers start with the creation time, so indexes grow at the end and sorting by identifier lists the newest records first. Hibernate generates them, and `uuidv7()` covers rows inserted with SQL. Sessions use random identifiers because the token carries them.
-- Contracts and payments also have a sequential `number`, because people read it and search by it. It never identifies a record in the API.
-- [Functions and triggers](../../Backend/src/main/resources/db/changelog/002-functions-and-triggers.sql) define `next_ticket`. It inserts or increments a counter by prefix and business date and returns the code in one statement. The business day follows `America/Guayaquil`.
-- [Indexes](../../Backend/src/main/resources/db/changelog/003-indexes.sql) use partial unique indexes to limit each register and cashier to one ticket in progress. Soft-deleted tickets are excluded.
+- Toda tabla con identidad propia usa una clave primaria `uuid`. Los identificadores de la versión 7 empiezan con la hora de creación, así que los índices crecen al final y ordenar por identificador muestra primero los registros más recientes. Hibernate los genera, y `uuidv7()` cubre las filas insertadas con SQL. Las sesiones usan identificadores aleatorios porque el token los lleva.
+- Los contratos y los pagos también tienen un `number` secuencial, porque las personas lo leen y buscan por él. Nunca identifica un registro en la API.
+- Las [funciones y triggers](../../Backend/src/main/resources/db/changelog/002-functions-and-triggers.sql) definen `next_ticket`. Inserta o incrementa un contador por prefijo y fecha, y devuelve el código en una sola sentencia. El día sigue la zona `America/Guayaquil`.
+- Los [índices](../../Backend/src/main/resources/db/changelog/003-indexes.sql) únicos parciales limitan cada caja y cada cajero a un turno en atención. Los turnos con borrado lógico se excluyen.
 
-## Consequences and verification
+## Consecuencias y verificación
 
-Identifiers cannot be guessed by counting, but version 7 reveals when a record was created. Permissions never depend on an identifier being secret. The native `uuidv7()` function needs PostgreSQL 18 or later.
+Los identificadores no se pueden adivinar contando, pero la versión 7 revela cuándo se creó un registro. Los permisos nunca dependen de que un identificador sea secreto. La función nativa `uuidv7()` necesita PostgreSQL 18 o posterior.
 
-Requests for the same prefix and day contend on one row. This depends on PostgreSQL and coordinates multiple API instances. An in-memory lock would cover only one instance.
+Las solicitudes del mismo prefijo y día compiten por una fila. Esto depende de PostgreSQL y coordina varias instancias de la API. Un bloqueo en memoria cubriría una sola instancia.
 
-[PostgresIntegrationTest](../../Backend/src/test/java/com/managementcustomerservice/integration/PostgresIntegrationTest.java) requests tickets from several transactions at once and checks that no code repeats.
+[PostgresIntegrationTest](../../Backend/src/test/java/com/managementcustomerservice/integration/PostgresIntegrationTest.java) pide turnos desde varias transacciones a la vez y comprueba que ningún código se repita.

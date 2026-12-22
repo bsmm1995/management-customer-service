@@ -1,31 +1,31 @@
-# ADR 005 · Counter service and contract history
+# ADR 005 · Atención en ventanilla e historial de contratos
 
-**Status** Accepted
+**Estado** Aceptado
 
-## Decision
+## Decisión
 
-Everything a cashier does for a customer starts from a ticket. Being assigned to a register, having opened it and serving a ticket are three different things, and each one is checked separately.
+Todo lo que un cajero hace por un cliente empieza con un turno. Estar asignado a una caja, haberla abierto y atender un turno son tres cosas distintas, y cada una se comprueba por separado.
 
-| Actor | Operations and limits |
+| Actor | Operaciones y límites |
 | --- | --- |
-| Administrator | Creates active staff, approves pending accounts, edits or blocks staff, maintains registers, plans and payment methods, views the dashboard, voids payments and archives terminated contracts. |
-| Manager | Proposes staff, sees own pending requests, searches active cashiers, assigns register slots and routes waiting tickets. |
-| Cashier | Maintains customers, opens an assigned register, starts an assigned ticket and completes the corresponding billing operation. |
-| Customer | Self-registers with a subscription ticket, sees personal tickets and requests further services. |
+| Administrador | Crea personal activo, aprueba cuentas pendientes, edita o bloquea personal, mantiene cajas, planes y formas de pago, consulta el dashboard, anula pagos y archiva contratos terminados. |
+| Gestor | Propone personal, ve sus propias solicitudes pendientes, busca cajeros activos, asigna los puestos de las cajas y dirige los turnos en espera. |
+| Cajero | Mantiene clientes, abre una caja asignada, inicia un turno asignado y completa la operación de facturación correspondiente. |
+| Cliente | Se registra con un turno de contratación, ve sus turnos y solicita otros servicios. |
 
-Self-registration and the counter issue tickets through [TicketIssuanceUseCase](../../Backend/src/main/java/com/managementcustomerservice/queue/application/port/in/TicketIssuanceUseCase.java). An account created at the counter can have no linked login. An identification stays unique even after the customer is retired. Suspending is reversible and retiring hides the record. Neither is allowed with unfinished tickets, and retiring also requires having no current contract.
+El registro propio y la ventanilla emiten turnos con [TicketIssuanceUseCase](../../Backend/src/main/java/com/managementcustomerservice/queue/application/port/in/TicketIssuanceUseCase.java). Un cliente creado en ventanilla puede no tener una cuenta de acceso. Una identificación sigue siendo única incluso después de dar de baja al cliente. Suspender es reversible y dar de baja oculta el registro. Ninguna de las dos se permite con turnos sin terminar, y dar de baja exige además no tener un contrato vigente.
 
-## State transitions
+## Transiciones de estado
 
-- A register has two places for cashiers and one session at a time. Opening it locks its row and checks the assignment, the previous session and any unfinished ticket. The same cashier may take over a register left open by their own earlier session, because reloading the browser discards the token.
-- A ticket moves from WAITING to IN_PROGRESS to COMPLETED. A manager may retire a waiting ticket. Each prefix has its own counter, with up to 9,999 codes per day. Prefixes are defined in [TicketType](../../Backend/src/main/java/com/managementcustomerservice/queue/domain/model/TicketType.java).
-- [ContractService](../../Backend/src/main/java/com/managementcustomerservice/billing/application/service/ContractService.java) and [PaymentService](../../Backend/src/main/java/com/managementcustomerservice/billing/application/service/PaymentService.java) check the actor. [TicketCompletionUseCase](../../Backend/src/main/java/com/managementcustomerservice/queue/application/port/in/TicketCompletionUseCase.java) matches ticket, customer, cashier, session and operation. Completing the ticket and recording the result share a transaction. A later failure must roll both changes back.
-- Subscription creates ACTIVE. A change of plan marks the previous row REPLACED and inserts RENEWED linked by previous_id, retaining the end date and payment method. A payment method change updates the current row. Cancellation sets CANCELLED and the Ecuador business date. Each payment has one unique ticket and an amount in USD that covers whole months of the price stored in the contract.
+- Una caja tiene dos puestos para cajeros y una sesión a la vez. Abrirla bloquea su fila y comprueba la asignación, la sesión anterior y cualquier turno sin terminar. El mismo cajero puede retomar una caja que dejó abierta en una sesión anterior, porque recargar el navegador descarta el token.
+- Un turno pasa de WAITING a IN_PROGRESS y a COMPLETED. Un gestor puede retirar un turno en espera. Cada prefijo tiene su propio contador, con hasta 9.999 códigos por día. Los prefijos están definidos en [TicketType](../../Backend/src/main/java/com/managementcustomerservice/queue/domain/model/TicketType.java).
+- [ContractService](../../Backend/src/main/java/com/managementcustomerservice/billing/application/service/ContractService.java) y [PaymentService](../../Backend/src/main/java/com/managementcustomerservice/billing/application/service/PaymentService.java) comprueban el actor. [TicketCompletionUseCase](../../Backend/src/main/java/com/managementcustomerservice/queue/application/port/in/TicketCompletionUseCase.java) hace coincidir turno, cliente, cajero, sesión y operación. Completar el turno y registrar el resultado comparten una transacción. Un fallo posterior debe revertir ambos cambios.
+- La contratación crea ACTIVE. Un cambio de plan marca la fila anterior como REPLACED e inserta RENEWED enlazada por previous_id, y conserva la fecha de fin y la forma de pago. Un cambio de forma de pago actualiza la fila actual. La cancelación registra CANCELLED y la fecha de Ecuador. Cada pago tiene un turno único y un valor en USD que cubre meses completos del precio guardado en el contrato.
 
-## Limits of the model
+## Límites del modelo
 
-Service plans and payment methods start with seeded values. An item used by a current contract cannot be retired. Payments carry no card data and issue no invoice. A customer can have several contracts. No job closes expired contracts. They stop being current because every rule compares the end date with today.
+Los planes y las formas de pago empiezan con valores iniciales. No se puede dar de baja un elemento que usa un contrato vigente. Los pagos no llevan datos de tarjetas ni emiten factura. Un cliente puede tener varios contratos. Ningún proceso cierra los contratos vencidos. Dejan de estar vigentes porque cada regla compara la fecha de fin con la de hoy.
 
-## Verification
+## Verificación
 
-The [requirements page](../requirements.md) describes how to try each step. The integration tests check that a second cashier cannot open a register that is in use.
+La [página de requisitos](../requirements.md) describe cómo probar cada paso. Las pruebas de integración comprueban que un segundo cajero no pueda abrir una caja en uso.

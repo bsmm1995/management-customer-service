@@ -53,8 +53,8 @@ To use Postman, import the [collection](postman/customer-service.postman_collect
 | Postman collection | [customer-service.postman_collection.json](postman/customer-service.postman_collection.json) |
 | API contract | [openapi.yaml](docs/openapi.yaml) |
 | Each requirement and how to check it | [requirements.md](docs/requirements.md) |
-| How the open points were read, and what was added | [decisions.md](docs/decisions.md) |
-| Technical decisions | [Architecture decisions](docs/adr/README.md) |
+| How the open points were read, what was added and which security limits were accepted (in Spanish) | [decisions.md](docs/decisions.md) |
+| Technical decisions (in Spanish) | [Architecture decisions](docs/adr/README.md) |
 | Import file formats | [Frontend/README.md](Frontend/README.md) |
 | Dependency analysis | [security.md](docs/security.md) |
 
@@ -157,6 +157,8 @@ $env:TEST_DB_USER = '<user>'; $env:TEST_DB_PASSWORD = '<password>'
 The [Check workflow](.github/workflows/check.yml) runs the build, both suites and the frontend checks on every push to `main`.
 
 ## Known limits
+
+This is a technical exercise that runs on the computer of the reviewer and is not deployed anywhere. The [security section](docs/decisions.md#seguridad) of the decisions explains what was simplified for that reason, and what a real deployment would need.
 
 - Five failed attempts lock an account for ten minutes, also for its owner. A lock for each address would avoid it at the cost of more state.
 - Rate limits count in the memory of one instance. Use a shared store before adding replicas.

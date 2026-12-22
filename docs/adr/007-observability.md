@@ -1,20 +1,20 @@
-# ADR 007 · Actuator and OpenTelemetry
+# ADR 007 · Actuator y OpenTelemetry
 
-**Status** Accepted
+**Estado** Aceptado
 
-## Context
+## Contexto
 
-Operators need to know whether the service is ready, how it performs and what happened to one request. Dashboards and collectors belong to the corporate platform, not to this repository.
+Quien opera el servicio necesita saber si está listo, cómo rinde y qué pasó con una solicitud. Los tableros y los colectores pertenecen a la plataforma corporativa, no a este repositorio.
 
-## Decision
+## Decisión
 
-- Actuator exposes `health`, `info`, `metrics` and `prometheus` without a token, because scrapers and probes hold no account. Health hides its details. `liquibase` describes the schema, so it requires an administrator token.
-- The web proxy does not publish Actuator. Compose exposes it only on the loopback address. In a shared environment, restrict its port to the monitoring network.
-- Micrometer records metrics and traces and exports them through OTLP. `OTEL_EXPORT_ENABLED` turns the export on and `OTEL_ENDPOINT` names the collector. Export is off by default.
-- Every response carries `X-Request-Id`, and its body repeats the value in `meta.requestId`. Every log line of the request prints it together with the trace identifier.
-- One line closes each request with its method, route template, status, error code and duration. The real path is left out because it may carry personal data.
-- Mail does not affect health, because an outage only delays password resets.
+- Actuator expone `health`, `info`, `metrics` y `prometheus` sin token, porque los recolectores y las sondas no tienen una cuenta. `health` oculta sus detalles. `liquibase` describe el esquema, así que exige el token de un administrador.
+- El proxy web no publica Actuator. Compose lo expone solo en la dirección local. En un ambiente compartido, su puerto se debe restringir a la red de monitoreo.
+- Micrometer registra métricas y trazas y las exporta por OTLP. `OTEL_EXPORT_ENABLED` activa la exportación y `OTEL_ENDPOINT` nombra el colector. La exportación está apagada por defecto.
+- Toda respuesta lleva `X-Request-Id`, y su cuerpo repite el valor en `meta.requestId`. Cada línea de registro de la solicitud lo muestra junto con el identificador de la traza.
+- Una línea cierra cada solicitud con su método, plantilla de ruta, estado, código de error y duración. La ruta real se omite porque puede llevar datos personales.
+- El correo no afecta a `health`, porque una caída solo retrasa la recuperación de contraseñas.
 
-## Consequences and verification
+## Consecuencias y verificación
 
-Lower `TRACE_SAMPLING` under real load. Open `/actuator/metrics` without a token and expect 200, and `/actuator/liquibase` and expect 401. Provoke an error, copy `meta.requestId` and find it in `docker compose logs backend`.
+Con carga real conviene bajar `TRACE_SAMPLING`. Abre `/actuator/metrics` sin token y espera 200, y `/actuator/liquibase` y espera 401. Provoca un error, copia `meta.requestId` y búscalo en `docker compose logs backend`.
