@@ -30,8 +30,9 @@ info:
 
     ## Errors
 
-    Failures use `application/problem+json` as defined by RFC 9457. `code` is stable and safe to branch on.
-    `errors` lists the rejected fields. Quote `requestId` when you report a problem.
+    Failures wrap the problem in `error` and add the same `meta` as successful responses. The members of `error`
+    follow RFC 9457. `error.code` is stable and safe to branch on. `error.errors` lists the rejected fields.
+    Quote `meta.requestId` when you report a problem. The server writes it in every log line of the request.
 
     | Status | Codes |
     | --- | --- |
@@ -40,7 +41,11 @@ info:
     | 403 | `ACCESS_DENIED` |
     | 404 | `RESOURCE_NOT_FOUND` |
     | 409 | `CONFLICT`, `OPEN_TICKETS`, `ACTIVE_CONTRACT`, `CONTRACT_REQUIRED`, `CONTRACT_NOT_CURRENT`, `CATALOG_IN_USE`, `SAME_SERVICE`, `SAME_PAYMENT_METHOD`, `INVALID_ACCOUNT_STATE`, `CASHIER_UNAVAILABLE`, `CASHIER_ALREADY_ASSIGNED`, `CASHIER_NOT_ASSIGNED`, `CASH_REGISTER_CAPACITY_EXCEEDED`, `CASH_REGISTER_ALREADY_IN_USE`, `CASH_REGISTER_NOT_OPEN`, `SERVICE_IN_PROGRESS`, `TICKET_NOT_WAITING`, `TICKET_MISMATCH` |
+    | 405, 406, 415 | `METHOD_NOT_ALLOWED`, `NOT_ACCEPTABLE`, `UNSUPPORTED_MEDIA_TYPE` |
+    | 413 | `PAYLOAD_TOO_LARGE` |
     | 422 | `INVALID_END_DATE` |
+    | 429 | `TOO_MANY_REQUESTS` |
+    | 500, 503 | `INTERNAL_SERVER_ERROR`, `SERVICE_UNAVAILABLE` |
 servers:
   - url: /
     description: Same origin that serves this document.
@@ -2301,126 +2306,143 @@ components:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:validation-failed
-            title: Bad Request
-            status: 400
-            detail: Check the submitted fields.
-            instance: /api/v1/resource
-            code: VALIDATION_FAILED
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:validation-failed
+              title: Bad Request
+              status: 400
+              detail: Check the submitted fields.
+              instance: /api/v1/resource
+              code: VALIDATION_FAILED
+              errors:
+                - field: email
+                  message: Check the field format and length.
     UNAUTHORIZED:
       description: Missing, expired or revoked credentials.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:unauthorized
-            title: Unauthorized
-            status: 401
-            detail: Authentication is required.
-            instance: /api/v1/resource
-            code: UNAUTHORIZED
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:unauthorized
+              title: Unauthorized
+              status: 401
+              detail: Authentication is required.
+              instance: /api/v1/resource
+              code: UNAUTHORIZED
     ACCESS_DENIED:
       description: The role cannot perform this operation.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:access-denied
-            title: Forbidden
-            status: 403
-            detail: Access denied.
-            instance: /api/v1/resource
-            code: ACCESS_DENIED
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:access-denied
+              title: Forbidden
+              status: 403
+              detail: Access denied.
+              instance: /api/v1/resource
+              code: ACCESS_DENIED
     RESOURCE_NOT_FOUND:
       description: The resource does not exist or was retired.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:resource-not-found
-            title: Not Found
-            status: 404
-            detail: Resource not found.
-            instance: /api/v1/resource
-            code: RESOURCE_NOT_FOUND
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:resource-not-found
+              title: Not Found
+              status: 404
+              detail: Resource not found.
+              instance: /api/v1/resource
+              code: RESOURCE_NOT_FOUND
     CONFLICT:
       description: The current state does not allow the operation. The code identifies the violated rule.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:conflict
-            title: Conflict
-            status: 409
-            detail: The resource already exists or changed state.
-            instance: /api/v1/resource
-            code: CONFLICT
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:conflict
+              title: Conflict
+              status: 409
+              detail: The resource already exists or changed state.
+              instance: /api/v1/resource
+              code: CONFLICT
     PAYLOAD_TOO_LARGE:
       description: The body exceeds the accepted size.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:payload-too-large
-            title: Content Too Large
-            status: 413
-            detail: The request body is too large.
-            instance: /api/v1/resource
-            code: PAYLOAD_TOO_LARGE
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:payload-too-large
+              title: Content Too Large
+              status: 413
+              detail: The request body is too large.
+              instance: /api/v1/resource
+              code: PAYLOAD_TOO_LARGE
     INVALID_END_DATE:
       description: The dates violate a business rule.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:invalid-end-date
-            title: Unprocessable Content
-            status: 422
-            detail: The end date must be after today.
-            instance: /api/v1/resource
-            code: INVALID_END_DATE
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:invalid-end-date
+              title: Unprocessable Content
+              status: 422
+              detail: The end date must be after today.
+              instance: /api/v1/resource
+              code: INVALID_END_DATE
     TOO_MANY_REQUESTS:
       description: The client exceeded the request limit.
       headers:
@@ -2432,36 +2454,40 @@ components:
             type: integer
             minimum: 1
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:too-many-requests
-            title: Too Many Requests
-            status: 429
-            detail: Too many requests. Try again later.
-            instance: /api/v1/resource
-            code: TOO_MANY_REQUESTS
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:too-many-requests
+              title: Too Many Requests
+              status: 429
+              detail: Too many requests. Try again later.
+              instance: /api/v1/resource
+              code: TOO_MANY_REQUESTS
     INTERNAL_SERVER_ERROR:
       description: Unexpected failure without internal details.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/Problem'
+            $ref: '#/components/schemas/ProblemResponse'
           example:
-            type: urn:problem:customer-service:internal-server-error
-            title: Internal Server Error
-            status: 500
-            detail: Internal server error.
-            instance: /api/v1/resource
-            code: INTERNAL_SERVER_ERROR
-            requestId: 550e8400-e29b-41d4-a716-446655440000
-            timestamp: '2026-12-21T19:30:00Z'
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:internal-server-error
+              title: Internal Server Error
+              status: 500
+              detail: Internal server error.
+              instance: /api/v1/resource
+              code: INTERNAL_SERVER_ERROR
   schemas:
     Role:
       type: string
@@ -2609,7 +2635,7 @@ components:
           $ref: '#/components/schemas/Pagination'
     Problem:
       type: object
-      description: RFC 9457 problem details (obsoletes RFC 7807) with a stable code and the request identifier.
+      description: Problem with the members of RFC 9457 and a stable code.
       additionalProperties: false
       required:
         - type
@@ -2618,8 +2644,6 @@ components:
         - detail
         - instance
         - code
-        - requestId
-        - timestamp
       properties:
         type:
           type: string
@@ -2648,20 +2672,24 @@ components:
           maxLength: 80
           pattern: ^[A-Z_]+$
           description: Stable code from the error catalog.
-        requestId:
-          description: Identifier of the request, for support.
-          type: string
-          format: uuid
-        timestamp:
-          description: When the response was created, in UTC.
-          type: string
-          format: date-time
         errors:
           type: array
           maxItems: 100
           description: Rejected fields.
           items:
             $ref: '#/components/schemas/FieldViolation'
+    ProblemResponse:
+      description: Failed response. It has the metadata of a successful one and an error in place of the data.
+      type: object
+      additionalProperties: false
+      required:
+        - meta
+        - error
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMetadata'
+        error:
+          $ref: '#/components/schemas/Problem'
     FieldViolation:
       description: Reason why a field was rejected.
       type: object
