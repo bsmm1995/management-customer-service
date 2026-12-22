@@ -111,7 +111,7 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Open [the console](http://localhost:4200) or [Swagger UI](http://localhost:8081/docs.html). The development proxy forwards API requests to port 8081, so start the API with `SERVER_PORT=8081`. Password reset messages need a local mail server such as Mailpit on port 1025.
+Open [the console](http://localhost:4200) or [Swagger UI](http://localhost:8081/docs.html). The development proxy forwards API requests to port 8081, so start the API with `SERVER_PORT=8081`. The Compose backend uses the same port, so run `docker compose stop` first. Password reset messages need a local mail server such as Mailpit on port 1025.
 
 ## Observability
 
