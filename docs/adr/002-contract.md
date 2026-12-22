@@ -8,7 +8,7 @@ El ejercicio exige respuestas consistentes, documentación en Swagger y una cole
 
 ## Decisión
 
-Definir primero en [OpenAPI](../openapi.yaml) las rutas, operaciones, esquemas, límites y seguridad. Las [tareas de Gradle](../../Backend/build.gradle.kts) generan las interfaces y los modelos de Spring y el cliente de Angular. Los controladores implementan las interfaces generadas, que llevan las reglas de Bean Validation del contrato. Se rechazan las propiedades desconocidas. Cada operación nombra los roles que pueden ejecutarla. La [colección de Postman](../../postman/customer-service.postman_collection.json) se actualiza cuando cambian las operaciones.
+Definir primero en [OpenAPI](../openapi.yaml) las rutas, operaciones, esquemas, límites y seguridad. Las [tareas de Gradle](../../Backend/build.gradle.kts) generan las interfaces y los modelos de Spring y el cliente de Angular. Los controladores implementan las interfaces generadas, que llevan las reglas de Bean Validation del contrato. Se rechazan las propiedades desconocidas. Cada operación nombra los roles que pueden ejecutarla. La [colección de Postman](../postman/customer-service.postman_collection.json) se actualiza cuando cambian las operaciones.
 
 Todo cuerpo de respuesta tiene `meta` con el identificador de la solicitud y la hora. Las respuestas exitosas agregan `data` y las fallidas agregan `error`. Los miembros de `error` siguen el RFC 9457. El tipo de contenido es `application/json`, porque `application/problem+json` exige esos miembros en la raíz. Los fallos de Spring Security, Tomcat y nginx usan el mismo sobre.
 

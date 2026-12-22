@@ -1,6 +1,6 @@
 # Requirements and how to check them
 
-Page numbers refer to the exercise. The `Start here` folder of the [Postman collection](../postman/customer-service.postman_collection.json) creates an account for each role.
+Page numbers refer to the exercise. The `Start here` folder of the [Postman collection](postman/customer-service.postman_collection.json) creates an account for each role.
 
 | Page | Requirement | Code | How to check it |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Page numbers refer to the exercise. The `Start here` folder of the [Postman coll
 | 4–5 | Login, recovery, role menu and protected routes | [Angular application](../Frontend/src/app), [ADR 004](adr/004-authentication.md) | Compare the menu of the four roles, then type the address of a section that belongs to another role. Reset a password with the message that arrives in Mailpit. |
 | 4 | Welcome and dashboard | [Home](../Frontend/src/app/features/home), [dashboard](../Frontend/src/app/features/dashboard) | Compare the totals of the cashier, the manager and the administrator. Only the administrator sees the dashboard. |
 | 4–5 | Bulk import | [Record lists and imports](../Frontend/src/app/shared/records) | Import staff as administrator and customers as cashier, with an .xlsx and a .csv file. Include a wrong row to see how it is reported. The [formats](../Frontend/README.md) list the columns. |
-| 3, 5 | Swagger, Docker and Postman | [Compose](../compose.yaml), [collection](../postman/customer-service.postman_collection.json) | Follow the [README](../README.md) and open `/docs.html`. |
+| 3, 5 | Swagger, Docker and Postman | [Compose](../compose.yaml), [collection](postman/customer-service.postman_collection.json) | Follow the [README](../README.md) and open `/docs.html`. |
 
 ## Using the Postman collection
 

@@ -22,7 +22,7 @@ You need Docker with Compose, and ports 8080, 8081 and 8025 free. The first buil
 
 3. Open http://localhost:8080 and sign in with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` of your `.env`.
 
-4. Optional: to get one account for each role, create them in the application or run the `Start here` folder of the [Postman collection](postman/customer-service.postman_collection.json). The usernames and passwords are in the body of its requests.
+4. Optional: to get one account for each role, create them in the application or run the `Start here` folder of the [Postman collection](docs/postman/customer-service.postman_collection.json). The usernames and passwords are in the body of its requests.
 
 To stop, run `docker compose down`. Add `--volumes` to erase the data too. The database and the administrator keep the passwords of the first start, so erase the data if you change them in `.env`.
 
@@ -36,7 +36,7 @@ To stop, run `docker compose down`. Add `--volumes` to erase the data too. The d
 
 Every port is published on the loopback address only.
 
-To use Postman, import the [collection](postman/customer-service.postman_collection.json) and run its `Start here` folder. It creates a sample account per role, signs in with all of them and fills the variables, so any other request can be sent. The administrator password in the body of the sign-in request is the one of `.env.example`. If your `.env` has another `ADMIN_PASSWORD`, change it there.
+To use Postman, import the [collection](docs/postman/customer-service.postman_collection.json) and run its `Start here` folder. It creates a sample account per role, signs in with all of them and fills the variables, so any other request can be sent. The administrator password in the body of the sign-in request is the one of `.env.example`. If your `.env` has another `ADMIN_PASSWORD`, change it there.
 
 ## Where to find each deliverable
 
@@ -46,7 +46,7 @@ To use Postman, import the [collection](postman/customer-service.postman_collect
 | Containers | [compose.yaml](compose.yaml) |
 | Stored functions and triggers | [002-functions-and-triggers.sql](Backend/src/main/resources/db/changelog/002-functions-and-triggers.sql), with the current `next_ticket` in [005-contract-price.sql](Backend/src/main/resources/db/changelog/005-contract-price.sql) |
 | Database schema | [001-schema.sql](Backend/src/main/resources/db/changelog/001-schema.sql) and the later changesets in the same folder |
-| Postman collection | [customer-service.postman_collection.json](postman/customer-service.postman_collection.json) |
+| Postman collection | [customer-service.postman_collection.json](docs/postman/customer-service.postman_collection.json) |
 | API contract | [openapi.yaml](docs/openapi.yaml) |
 | Each requirement and how to check it | [requirements.md](docs/requirements.md) |
 | How the open points were read, what was added and which security limits were accepted (in Spanish) | [decisions.md](docs/decisions.md) |

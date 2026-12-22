@@ -1,6 +1,6 @@
 # Snyk evidence
 
-![Result of snyk test for the npm dependencies, without vulnerable paths](../img/Evidencia-snyk.png)
+![Result of snyk test for the npm dependencies, without vulnerable paths](img/Evidencia-snyk.png)
 
 The screenshot shows `snyk test` on the npm dependencies of the web application (`package-lock.json`). It found no vulnerable paths.
 
