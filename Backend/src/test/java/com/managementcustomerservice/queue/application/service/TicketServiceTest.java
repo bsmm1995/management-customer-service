@@ -20,7 +20,6 @@ import com.managementcustomerservice.queue.domain.model.Ticket;
 import com.managementcustomerservice.queue.domain.model.TicketStatus;
 import com.managementcustomerservice.queue.domain.model.TicketType;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

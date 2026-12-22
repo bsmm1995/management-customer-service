@@ -1,6 +1,6 @@
 package com.managementcustomerservice.customer.application.port.in;
 
-import com.managementcustomerservice.customer.application.dto.CustomerView;
+import com.managementcustomerservice.customer.application.dto.view.CustomerView;
 import com.managementcustomerservice.customer.domain.model.CustomerDetails;
 import com.managementcustomerservice.customer.domain.model.CustomerStatus;
 import com.managementcustomerservice.shared.application.dto.PageQuery;

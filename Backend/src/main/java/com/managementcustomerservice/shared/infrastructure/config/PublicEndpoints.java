@@ -2,7 +2,6 @@ package com.managementcustomerservice.shared.infrastructure.config;
 
 import com.managementcustomerservice.generated.api.AuthenticationApi;
 import com.managementcustomerservice.generated.api.CustomersApi;
-
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

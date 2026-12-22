@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.managementcustomerservice.shared.domain.model.Role;
 import com.managementcustomerservice.shared.infrastructure.adapter.out.security.TokenClaims;
-
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
@@ -15,7 +15,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.UUID;
-import javax.crypto.spec.SecretKeySpec;
 
 class SecurityAdaptersTest {
     private static final String KEY = Base64.getEncoder().encodeToString("sample-signing-key-with-32-bytes".getBytes(StandardCharsets.UTF_8));

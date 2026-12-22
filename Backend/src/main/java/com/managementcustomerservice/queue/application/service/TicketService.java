@@ -1,8 +1,8 @@
 package com.managementcustomerservice.queue.application.service;
 
 import com.managementcustomerservice.identity.application.port.in.StaffDirectoryUseCase;
-import com.managementcustomerservice.queue.application.dto.TicketView;
-import com.managementcustomerservice.queue.application.dto.TicketViewer;
+import com.managementcustomerservice.queue.application.dto.query.TicketViewer;
+import com.managementcustomerservice.queue.application.dto.view.TicketView;
 import com.managementcustomerservice.queue.application.port.in.TicketCompletionUseCase;
 import com.managementcustomerservice.queue.application.port.in.TicketIssuanceUseCase;
 import com.managementcustomerservice.queue.application.port.in.TicketUseCase;
@@ -20,7 +20,6 @@ import com.managementcustomerservice.shared.application.dto.PageResult;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

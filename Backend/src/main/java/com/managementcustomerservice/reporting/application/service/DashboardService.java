@@ -1,7 +1,7 @@
 package com.managementcustomerservice.reporting.application.service;
 
-import com.managementcustomerservice.reporting.application.dto.DashboardMetricsView;
-import com.managementcustomerservice.reporting.application.dto.TicketActivityView;
+import com.managementcustomerservice.reporting.application.dto.view.DashboardMetricsView;
+import com.managementcustomerservice.reporting.application.dto.view.TicketActivityView;
 import com.managementcustomerservice.reporting.application.port.in.DashboardUseCase;
 import com.managementcustomerservice.reporting.application.port.out.DashboardQueryPort;
 import com.managementcustomerservice.reporting.domain.model.ActivityGroup;
@@ -10,7 +10,6 @@ import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -20,7 +20,6 @@ import com.managementcustomerservice.shared.application.port.out.CurrentUserPort
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

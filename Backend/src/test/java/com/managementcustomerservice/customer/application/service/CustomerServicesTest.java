@@ -9,7 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.managementcustomerservice.customer.application.dto.RegisterCustomerCommand;
+import com.managementcustomerservice.customer.application.dto.command.RegisterCustomerCommand;
 import com.managementcustomerservice.customer.application.port.out.CustomerContractPort;
 import com.managementcustomerservice.customer.application.port.out.CustomerRepositoryPort;
 import com.managementcustomerservice.customer.domain.model.Customer;
@@ -23,7 +23,6 @@ import com.managementcustomerservice.shared.application.port.out.CurrentUserPort
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

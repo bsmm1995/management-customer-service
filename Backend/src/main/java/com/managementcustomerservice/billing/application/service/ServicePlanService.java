@@ -1,6 +1,6 @@
 package com.managementcustomerservice.billing.application.service;
 
-import com.managementcustomerservice.billing.application.dto.ServicePlanCommand;
+import com.managementcustomerservice.billing.application.dto.command.ServicePlanCommand;
 import com.managementcustomerservice.billing.application.port.in.ServicePlanUseCase;
 import com.managementcustomerservice.billing.application.port.out.ContractRepositoryPort;
 import com.managementcustomerservice.billing.application.port.out.ServicePlanRepositoryPort;
@@ -11,7 +11,6 @@ import com.managementcustomerservice.shared.application.dto.PageResult;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

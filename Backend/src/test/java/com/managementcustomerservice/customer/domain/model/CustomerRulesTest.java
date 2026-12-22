@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.managementcustomerservice.shared.domain.exception.CommonError;
-
 import org.junit.jupiter.api.Test;
 
 class CustomerRulesTest {

@@ -5,7 +5,6 @@ import com.managementcustomerservice.identity.application.port.out.PasswordHashe
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.identity.domain.model.AccountStatus;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

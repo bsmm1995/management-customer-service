@@ -1,6 +1,6 @@
 package com.managementcustomerservice.customer.application.port.in;
 
-import com.managementcustomerservice.customer.application.dto.RegisterCustomerCommand;
+import com.managementcustomerservice.customer.application.dto.command.RegisterCustomerCommand;
 
 public interface CustomerRegistrationUseCase {
     /**

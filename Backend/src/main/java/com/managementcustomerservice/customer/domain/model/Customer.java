@@ -2,7 +2,6 @@ package com.managementcustomerservice.customer.domain.model;
 
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
-
 import lombok.Builder;
 import lombok.Getter;
 

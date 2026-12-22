@@ -3,7 +3,6 @@ package com.managementcustomerservice.identity.infrastructure.adapter.out.securi
 import com.managementcustomerservice.identity.application.port.out.TokenIssuerPort;
 import com.managementcustomerservice.shared.domain.model.Role;
 import com.managementcustomerservice.shared.infrastructure.adapter.out.security.TokenClaims;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;

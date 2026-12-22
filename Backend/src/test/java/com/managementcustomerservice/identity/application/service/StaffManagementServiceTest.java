@@ -8,8 +8,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.managementcustomerservice.identity.application.dto.CreateStaffCommand;
-import com.managementcustomerservice.identity.application.dto.UpdateStaffCommand;
+import com.managementcustomerservice.identity.application.dto.command.CreateStaffCommand;
+import com.managementcustomerservice.identity.application.dto.command.UpdateStaffCommand;
 import com.managementcustomerservice.identity.application.port.out.AccountRepositoryPort;
 import com.managementcustomerservice.identity.application.port.out.CashierWorkPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordHasherPort;
@@ -21,7 +21,6 @@ import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

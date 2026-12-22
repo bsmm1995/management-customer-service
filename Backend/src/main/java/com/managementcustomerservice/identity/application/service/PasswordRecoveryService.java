@@ -11,7 +11,6 @@ import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.identity.domain.model.PasswordReset;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

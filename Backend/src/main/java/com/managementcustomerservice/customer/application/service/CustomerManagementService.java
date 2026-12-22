@@ -1,6 +1,6 @@
 package com.managementcustomerservice.customer.application.service;
 
-import com.managementcustomerservice.customer.application.dto.CustomerView;
+import com.managementcustomerservice.customer.application.dto.view.CustomerView;
 import com.managementcustomerservice.customer.application.port.in.CustomerManagementUseCase;
 import com.managementcustomerservice.customer.application.port.out.CustomerContractPort;
 import com.managementcustomerservice.customer.application.port.out.CustomerRepositoryPort;
@@ -14,7 +14,6 @@ import com.managementcustomerservice.shared.application.dto.PageResult;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -2,7 +2,6 @@ package com.managementcustomerservice.identity.domain.exception;
 
 import com.managementcustomerservice.shared.domain.exception.ErrorCode;
 import com.managementcustomerservice.shared.domain.exception.ErrorKind;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;

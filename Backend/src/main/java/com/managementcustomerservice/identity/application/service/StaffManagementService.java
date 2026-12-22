@@ -1,9 +1,9 @@
 package com.managementcustomerservice.identity.application.service;
 
-import com.managementcustomerservice.identity.application.dto.CashierView;
-import com.managementcustomerservice.identity.application.dto.CreateStaffCommand;
-import com.managementcustomerservice.identity.application.dto.UpdateStaffCommand;
-import com.managementcustomerservice.identity.application.dto.UserView;
+import com.managementcustomerservice.identity.application.dto.command.CreateStaffCommand;
+import com.managementcustomerservice.identity.application.dto.command.UpdateStaffCommand;
+import com.managementcustomerservice.identity.application.dto.view.CashierView;
+import com.managementcustomerservice.identity.application.dto.view.UserView;
 import com.managementcustomerservice.identity.application.port.in.StaffManagementUseCase;
 import com.managementcustomerservice.identity.application.port.out.AccountRepositoryPort;
 import com.managementcustomerservice.identity.application.port.out.CashierWorkPort;
@@ -15,7 +15,6 @@ import com.managementcustomerservice.shared.application.port.out.CurrentUserPort
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

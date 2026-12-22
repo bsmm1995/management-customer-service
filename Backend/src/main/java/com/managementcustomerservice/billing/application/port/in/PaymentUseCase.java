@@ -1,6 +1,6 @@
 package com.managementcustomerservice.billing.application.port.in;
 
-import com.managementcustomerservice.billing.application.dto.PaymentView;
+import com.managementcustomerservice.billing.application.dto.view.PaymentView;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 

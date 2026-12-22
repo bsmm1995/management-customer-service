@@ -1,6 +1,6 @@
 package com.managementcustomerservice.queue.application.port.in;
 
-import com.managementcustomerservice.queue.application.dto.CashRegisterView;
+import com.managementcustomerservice.queue.application.dto.view.CashRegisterView;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 

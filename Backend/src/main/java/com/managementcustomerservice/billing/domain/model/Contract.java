@@ -3,7 +3,6 @@ package com.managementcustomerservice.billing.domain.model;
 import com.managementcustomerservice.billing.domain.exception.BillingError;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
-
 import lombok.Builder;
 import lombok.Getter;
 

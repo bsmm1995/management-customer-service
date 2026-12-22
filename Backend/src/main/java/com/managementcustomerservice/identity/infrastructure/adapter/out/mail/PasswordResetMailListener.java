@@ -1,7 +1,6 @@
 package com.managementcustomerservice.identity.infrastructure.adapter.out.mail;
 
 import com.managementcustomerservice.identity.infrastructure.config.IdentityProperties;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.MailException;

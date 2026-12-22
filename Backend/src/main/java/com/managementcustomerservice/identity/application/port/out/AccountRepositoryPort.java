@@ -1,7 +1,7 @@
 package com.managementcustomerservice.identity.application.port.out;
 
-import com.managementcustomerservice.identity.application.dto.CashierView;
-import com.managementcustomerservice.identity.application.dto.UserView;
+import com.managementcustomerservice.identity.application.dto.view.CashierView;
+import com.managementcustomerservice.identity.application.dto.view.UserView;
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;

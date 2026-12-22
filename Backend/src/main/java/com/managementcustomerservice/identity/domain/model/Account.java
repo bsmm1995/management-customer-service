@@ -4,7 +4,6 @@ import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.model.Role;
-
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;

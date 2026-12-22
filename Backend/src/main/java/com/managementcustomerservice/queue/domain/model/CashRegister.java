@@ -3,7 +3,6 @@ package com.managementcustomerservice.queue.domain.model;
 import com.managementcustomerservice.queue.domain.exception.QueueError;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
 import com.managementcustomerservice.shared.domain.exception.CommonError;
-
 import lombok.Builder;
 import lombok.Getter;
 

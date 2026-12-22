@@ -1,8 +1,8 @@
 package com.managementcustomerservice.queue.application.port.out;
 
-import com.managementcustomerservice.queue.application.dto.CashRegisterView;
-import com.managementcustomerservice.queue.application.dto.TicketView;
-import com.managementcustomerservice.queue.application.dto.TicketViewer;
+import com.managementcustomerservice.queue.application.dto.query.TicketViewer;
+import com.managementcustomerservice.queue.application.dto.view.CashRegisterView;
+import com.managementcustomerservice.queue.application.dto.view.TicketView;
 import com.managementcustomerservice.queue.domain.model.TicketStatus;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;

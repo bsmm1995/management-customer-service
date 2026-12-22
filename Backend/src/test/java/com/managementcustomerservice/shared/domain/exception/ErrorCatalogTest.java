@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.managementcustomerservice.billing.domain.exception.BillingError;
 import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.queue.domain.exception.QueueError;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.stream.Stream;

@@ -1,9 +1,9 @@
 package com.managementcustomerservice.identity.application.port.in;
 
-import com.managementcustomerservice.identity.application.dto.CashierView;
-import com.managementcustomerservice.identity.application.dto.CreateStaffCommand;
-import com.managementcustomerservice.identity.application.dto.UpdateStaffCommand;
-import com.managementcustomerservice.identity.application.dto.UserView;
+import com.managementcustomerservice.identity.application.dto.command.CreateStaffCommand;
+import com.managementcustomerservice.identity.application.dto.command.UpdateStaffCommand;
+import com.managementcustomerservice.identity.application.dto.view.CashierView;
+import com.managementcustomerservice.identity.application.dto.view.UserView;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;
 

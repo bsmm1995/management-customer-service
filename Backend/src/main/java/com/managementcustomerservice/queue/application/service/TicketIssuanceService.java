@@ -8,7 +8,6 @@ import com.managementcustomerservice.queue.domain.exception.QueueError;
 import com.managementcustomerservice.queue.domain.model.Ticket;
 import com.managementcustomerservice.queue.domain.model.TicketType;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

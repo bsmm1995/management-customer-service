@@ -3,8 +3,9 @@ package com.managementcustomerservice.identity.infrastructure.config;
 import com.managementcustomerservice.identity.application.port.out.SessionRepositoryPort;
 import com.managementcustomerservice.shared.domain.model.Role;
 import com.managementcustomerservice.shared.infrastructure.adapter.out.security.TokenClaims;
-
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -21,8 +22,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import java.time.Clock;
 import java.util.Base64;
 import java.util.UUID;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 
 @Configuration(proxyBeanMethods = false)
 class JwtConfig {

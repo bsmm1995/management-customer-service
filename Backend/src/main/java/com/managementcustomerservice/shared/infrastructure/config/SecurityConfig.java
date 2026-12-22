@@ -2,9 +2,8 @@ package com.managementcustomerservice.shared.infrastructure.config;
 
 import com.managementcustomerservice.shared.domain.exception.CommonError;
 import com.managementcustomerservice.shared.domain.model.Role;
-import com.managementcustomerservice.shared.infrastructure.adapter.in.rest.ProblemWriter;
+import com.managementcustomerservice.shared.infrastructure.adapter.in.rest.error.ProblemWriter;
 import com.managementcustomerservice.shared.infrastructure.adapter.out.security.TokenClaims;
-
 import jakarta.servlet.DispatcherType;
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;

@@ -1,6 +1,6 @@
 package com.managementcustomerservice.identity.application.service;
 
-import com.managementcustomerservice.identity.application.dto.IssuedToken;
+import com.managementcustomerservice.identity.application.dto.view.IssuedToken;
 import com.managementcustomerservice.identity.application.port.in.AuthenticationUseCase;
 import com.managementcustomerservice.identity.application.port.out.AccountRepositoryPort;
 import com.managementcustomerservice.identity.application.port.out.PasswordHasherPort;
@@ -10,7 +10,6 @@ import com.managementcustomerservice.identity.domain.exception.IdentityError;
 import com.managementcustomerservice.identity.domain.model.Account;
 import com.managementcustomerservice.shared.application.port.out.CurrentUserPort;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

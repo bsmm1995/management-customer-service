@@ -1,6 +1,6 @@
 package com.managementcustomerservice.billing.application.port.in;
 
-import com.managementcustomerservice.billing.application.dto.ContractView;
+import com.managementcustomerservice.billing.application.dto.view.ContractView;
 import com.managementcustomerservice.billing.domain.model.ContractTerms;
 import com.managementcustomerservice.shared.application.dto.PageQuery;
 import com.managementcustomerservice.shared.application.dto.PageResult;

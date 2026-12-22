@@ -1,6 +1,6 @@
 package com.managementcustomerservice.queue.application.port.in;
 
-import com.managementcustomerservice.queue.application.dto.TicketView;
+import com.managementcustomerservice.queue.application.dto.view.TicketView;
 import com.managementcustomerservice.queue.domain.model.TicketStatus;
 import com.managementcustomerservice.queue.domain.model.TicketType;
 import com.managementcustomerservice.shared.application.dto.PageQuery;

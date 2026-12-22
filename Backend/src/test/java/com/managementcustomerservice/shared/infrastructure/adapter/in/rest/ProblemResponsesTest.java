@@ -35,7 +35,6 @@ import com.managementcustomerservice.queue.application.port.in.CashRegisterUseCa
 import com.managementcustomerservice.queue.application.port.in.TicketUseCase;
 import com.managementcustomerservice.reporting.application.port.in.DashboardUseCase;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
-
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.Test;
