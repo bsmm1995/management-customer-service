@@ -2,20 +2,12 @@
   "info": {
     "name": "Customer service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Import it and run the Start here folder: it creates the sample accounts, signs in with every role and fills the variables. Then send any request of the other folders, which follow the tags of the API contract. Each request already uses the token of a role that can run it.\n\nThe first request uses operator1 and the sample ADMIN_PASSWORD of .env.example. If your .env has another password, set it as the current value of loginPassword and do not export it. The sample accounts use samplePassword.\n\nCreated records use new names every time, so requests can be repeated. The email of forgot arrives at Mailpit, http://localhost:8025. Copy the token of its link to resetToken before sending reset. Use only a local test database."
+    "description": "Import it and run the Start here folder: it creates the sample accounts, signs in with every role and fills the variables. Then send any request of the other folders, which follow the tags of the API contract. Each request already uses the token of a role that can run it.\n\nThe credentials are written in the body of each sign-in request. The administrator is operator1 with the ADMIN_PASSWORD of .env.example. If your .env has another one, change it in that body. The other sample accounts use Sample123.\n\nCreated records use new names every time, so requests can be repeated. The email of forgot arrives at Mailpit, http://localhost:8025. Copy the token of its link to resetToken before sending reset. Use only a local test database."
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:8080/api/v1"
-    },
-    {
-      "key": "loginUsername",
-      "value": "operator1"
-    },
-    {
-      "key": "loginPassword",
-      "value": "LocalReview2026"
     },
     {
       "key": "resetToken",
@@ -122,26 +114,6 @@
       "value": ""
     },
     {
-      "key": "managerUsername",
-      "value": "demomanager1"
-    },
-    {
-      "key": "cashierUsername",
-      "value": "democashier1"
-    },
-    {
-      "key": "customerUsername",
-      "value": "democustomer1"
-    },
-    {
-      "key": "samplePassword",
-      "value": "Sample123"
-    },
-    {
-      "key": "registerName",
-      "value": "Demo register"
-    },
-    {
       "key": "identification",
       "value": ""
     },
@@ -172,24 +144,11 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{{loginPayload}}"
+              "raw": "{\n  \"username\": \"operator1\",\n  \"password\": \"Cs97f4a6d7ffd9b7bbdd7K\"\n}"
             },
             "description": "Validate credentials and issue a short-lived bearer token.\n\n**Public.**"
           },
           "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const username = pm.variables.get('loginUsername');",
-                  "const password = pm.variables.get('loginPassword');",
-                  "pm.collectionVariables.set('adminToken', '');",
-                  "if (!username || !password) throw new Error('Set loginUsername and loginPassword in the collection variables or in the selected environment.');",
-                  "pm.variables.set('loginPayload', JSON.stringify({username, password}));"
-                ]
-              }
-            },
             {
               "listen": "test",
               "script": {
@@ -219,7 +178,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{managerUsername}}\",\n  \"email\": \"{{managerUsername}}@example.org\",\n  \"role\": \"MANAGER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"username\": \"demomanager1\",\n  \"email\": \"demomanager1@example.org\",\n  \"role\": \"MANAGER\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Sample manager. A 409 means that it already exists from an earlier run."
           },
@@ -252,7 +211,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{cashierUsername}}\",\n  \"email\": \"{{cashierUsername}}@example.org\",\n  \"role\": \"CASHIER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"username\": \"democashier1\",\n  \"email\": \"democashier1@example.org\",\n  \"role\": \"CASHIER\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Sample cashier. A 409 means that it already exists from an earlier run."
           },
@@ -281,7 +240,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{$timestamp}}\",\n  \"email\": \"{{customerUsername}}@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"{{customerUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{$timestamp}}\",\n  \"email\": \"democustomer1@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"democustomer1\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Sample customer with web access. A 409 means that it already exists from an earlier run."
           },
@@ -310,7 +269,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{managerUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"username\": \"demomanager1\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Stores managerToken."
           },
@@ -340,7 +299,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{cashierUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"username\": \"democashier1\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Stores cashierToken."
           },
@@ -370,7 +329,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{customerUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"username\": \"democustomer1\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Stores customerToken."
           },
@@ -434,7 +393,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"{{registerName}}\"\n}"
+              "raw": "{\n  \"name\": \"Demo register\"\n}"
             },
             "description": "Sample register. A 409 means that it already exists from an earlier run."
           },
@@ -454,7 +413,7 @@
           "name": "10. Load the register",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/registers?search={{registerName}}",
+            "url": "{{baseUrl}}/registers?search=Demo%20register",
             "header": [
               {
                 "key": "Content-Type",
@@ -667,24 +626,11 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{{loginPayload}}"
+              "raw": "{\n  \"username\": \"operator1\",\n  \"password\": \"Cs97f4a6d7ffd9b7bbdd7K\"\n}"
             },
             "description": "Validate credentials and issue a short-lived bearer token.\n\n**Public.**"
           },
           "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const username = pm.variables.get('loginUsername');",
-                  "const password = pm.variables.get('loginPassword');",
-                  "pm.collectionVariables.set('adminToken', '');",
-                  "if (!username || !password) throw new Error('Set loginUsername and loginPassword in the collection variables or in the selected environment.');",
-                  "pm.variables.set('loginPayload', JSON.stringify({username, password}));"
-                ]
-              }
-            },
             {
               "listen": "test",
               "script": {
@@ -739,7 +685,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Consume a reset token and invalidate previous sessions.\n\n**Public.**"
           },
@@ -901,7 +847,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"user{{$timestamp}}\",\n  \"email\": \"{{userEmail}}\",\n  \"role\": \"CASHIER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"username\": \"user{{$timestamp}}\",\n  \"email\": \"{{userEmail}}\",\n  \"role\": \"CASHIER\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Administrators create active staff. Manager requests require approval.\n\n**Roles: administrator, manager.**"
           },
@@ -977,7 +923,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"user{{$timestamp}}\",\n  \"email\": \"{{userEmail}}\",\n  \"role\": \"CASHIER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"username\": \"user{{$timestamp}}\",\n  \"email\": \"{{userEmail}}\",\n  \"role\": \"CASHIER\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "A manager requests a staff account. Send approve afterwards to activate it as administrator.\n\n**Roles: manager.**"
           },
@@ -1109,7 +1055,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{$timestamp}}\",\n  \"email\": \"client{{$timestamp}}@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"client{{$timestamp}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{$timestamp}}\",\n  \"email\": \"client{{$timestamp}}@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"client{{$timestamp}}\",\n  \"password\": \"Sample123\"\n}"
             },
             "description": "Create a customer login and the mandatory subscription ticket atomically.\n\n**Public.**"
           },

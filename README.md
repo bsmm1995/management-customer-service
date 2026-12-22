@@ -40,7 +40,7 @@ To stop, run `docker compose down`. Add `--volumes` to erase the data too. The d
 
 Every port is published on the loopback address only.
 
-To use Postman, import the [collection](postman/customer-service.postman_collection.json) and run its `Start here` folder. It creates a sample account per role, signs in with all of them and fills the variables, so any other request can be sent. It uses the sample administrator password. If your `.env` has another `ADMIN_PASSWORD`, set it in the `loginPassword` variable.
+To use Postman, import the [collection](postman/customer-service.postman_collection.json) and run its `Start here` folder. It creates a sample account per role, signs in with all of them and fills the variables, so any other request can be sent. The administrator password in the body of the sign-in request is the one of `.env.example`. If your `.env` has another `ADMIN_PASSWORD`, change it there.
 
 ## Where to find each deliverable
 
