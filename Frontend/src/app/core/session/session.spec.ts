@@ -52,10 +52,13 @@ describe('session', () => {
     session.profile.set(admin);
   }
 
-  it('sends people without a session to the login page', async () => {
-    await harness.navigateByUrl('/payments');
-    expect(url()).toBe('/login');
-  });
+  it.each(['/', '/payments', '/unknown'])(
+    'sends people without a session from %s to the login page',
+    async (address) => {
+      await harness.navigateByUrl(address);
+      expect(url()).toBe('/login');
+    },
+  );
 
   it('loads the profile and the menu with the new token', () => {
     TestBed.inject(SessionService)

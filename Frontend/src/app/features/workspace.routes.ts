@@ -3,7 +3,6 @@ import { menuGuard } from '@core/session/session.guards';
 
 /** The path of each section matches the menu entry that the server returns for the role. */
 export const workspaceRoutes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
   {
     path: 'home',
     title: 'Inicio',
