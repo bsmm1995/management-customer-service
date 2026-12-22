@@ -18,7 +18,7 @@ You need Docker with Compose, and ports 8080, 8081 and 8025 free. The first buil
    docker compose up --build --detach --wait
    ```
 
-3. Open http://localhost:8080 and sign in as `operator1` with the `ADMIN_PASSWORD` of your `.env`.
+3. Open http://localhost:8080 and sign in with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` of your `.env`.
 
 4. Optional, with Node.js 22 or later: create one account for each role and a sample day of work.
 
@@ -78,21 +78,21 @@ docs/openapi.yaml  contract that generates the Spring interfaces and the Angular
 
 ## Configuration
 
-Compose reads these variables from `.env`. To run the backend without Docker, export them in the terminal before starting Gradle.
+Compose reads these variables from `.env`. [.env.example](.env.example) lists all of them with working values, so a review on your own computer needs no changes. To run the backend without Docker, export them in the terminal before starting Gradle.
 
-| Variable | Value |
-| --- | --- |
-| DB_USER, DB_PASSWORD | PostgreSQL role and password for a dedicated database |
-| ADMIN_EMAIL | Administrator recovery address |
-| ADMIN_PASSWORD | 12–30 characters including an uppercase letter and a digit |
-| JWT_KEY | Base64 of at least 32 random bytes. Use a separate secret per installation. |
-| DB_URL | Defaults to `jdbc:postgresql://localhost:5432/customer_service` outside Compose |
-| SMTP_HOST, SMTP_PORT | Local mail catcher, defaults to localhost and 1025 |
-| PRIMEUI_LICENSE | Optional PrimeUI key, applied when the web image is built. PrimeNG 22 shows a license notice without one. |
-| ADMIN_USERNAME | Initial administrator, `operator1` by default |
-| OTEL_EXPORT_ENABLED, OTEL_ENDPOINT | OTLP export of metrics and traces. Off by default. Point the endpoint at the corporate collector. |
-| TRACE_SAMPLING | Fraction of requests traced, 1.0 by default |
-| PUBLIC_URL | URL used in password reset emails. Defaults to the Angular development server locally and the web proxy in Compose. |
+| Variable | Required | Value |
+| --- | --- | --- |
+| DB_USER, DB_PASSWORD | Yes | PostgreSQL role and password for a dedicated database |
+| ADMIN_USERNAME | No | Initial administrator, 8–20 letters and digits with at least one of each. `operator1` by default |
+| ADMIN_EMAIL | Yes | Administrator recovery address |
+| ADMIN_PASSWORD | Yes | 12–30 characters including an uppercase letter and a digit |
+| JWT_KEY | Yes | Base64 of at least 32 random bytes. Use a separate secret per installation. |
+| PUBLIC_URL | No | URL used in password reset emails. Defaults to the web proxy in Compose and to the Angular development server outside it. |
+| SMTP_HOST, SMTP_PORT | No | Mail server. Defaults to Mailpit in Compose and to `localhost` and `1025` outside it. |
+| PRIMEUI_LICENSE | No | PrimeUI key, applied when the web image is built. PrimeNG 22 shows a license notice without one. |
+| OTEL_EXPORT_ENABLED, OTEL_ENDPOINT | No | OTLP export of metrics and traces. Off by default. Point the endpoint at the corporate collector. |
+| TRACE_SAMPLING | No | Fraction of requests traced, 1.0 by default |
+| DB_URL | No | Only outside Compose. Defaults to `jdbc:postgresql://localhost:5432/customer_service` |
 
 Generate a key of your own with `openssl rand -base64 32`, which Git for Windows also includes.
 
