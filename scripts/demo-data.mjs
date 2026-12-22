@@ -2,9 +2,9 @@
  * Creates one account per role and a small working day through the public API.
  * Passwords are random. They are written to .env.demo, which Git ignores.
  */
-import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { parseEnv } from "node:util";
+import {randomBytes} from "node:crypto";
+import {existsSync, readFileSync, writeFileSync} from "node:fs";
+import {parseEnv} from "node:util";
 
 const API = `${process.env.API_URL ?? "http://localhost:8080"}/api/v1`;
 const ENV_FILE = ".env";
@@ -26,8 +26,8 @@ async function call(token, method, path, body) {
   const response = await fetch(`${API}${path}`, {
     method,
     headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...(body && { "Content-Type": "application/json" }),
+      ...(token && {Authorization: `Bearer ${token}`}),
+      ...(body && {"Content-Type": "application/json"}),
     },
     body: body && JSON.stringify(body),
   });
@@ -39,8 +39,8 @@ async function call(token, method, path, body) {
 
 const listOf = (token, path) => call(token, "GET", path);
 
-const signIn = async ({ username, password }) =>
-  (await call("", "POST", "/auth/login", { username, password })).token;
+const signIn = async ({username, password}) =>
+  (await call("", "POST", "/auth/login", {username, password})).token;
 
 const customer = (
   firstName,
@@ -63,15 +63,15 @@ const admin = {
   username: env.ADMIN_USERNAME ?? "operator1",
   password: env.ADMIN_PASSWORD,
 };
-const manager = { username: "gestor2026", password: password() };
-const cashier = { username: "cajero2026", password: password() };
-const client = { username: "cliente2026", password: password() };
+const manager = {username: "gestor2026", password: password()};
+const cashier = {username: "cajero2026", password: password()};
+const client = {username: "cliente2026", password: password()};
 
 const adminToken = await signIn(admin);
 for (const [account, role] of [
   [manager, "MANAGER"],
   [cashier, "CASHIER"],
-  [{ username: "cajero2027", password: password() }, "CASHIER"],
+  [{username: "cajero2027", password: password()}, "CASHIER"],
 ])
   await call(adminToken, "POST", "/users", {
     ...account,
@@ -143,14 +143,14 @@ for (const person of people)
   await call(cashierToken, "POST", "/customers", person);
 const customers = await listOf(cashierToken, "/customers");
 const [marco, elena] = people.map(
-  ({ identification }) =>
+  ({identification}) =>
     customers.find((found) => found.identification === identification).id,
 );
 const plans = await listOf(cashierToken, "/services");
 const methods = await listOf(cashierToken, "/payment-methods");
 
 async function serve(customerId, type) {
-  await call(cashierToken, "POST", "/tickets", { customerId, type });
+  await call(cashierToken, "POST", "/tickets", {customerId, type});
   const tickets = await listOf(managerToken, "/tickets");
   const ticket = tickets.find(
     (found) => found.customerId === customerId && found.status === "WAITING",

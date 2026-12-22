@@ -1,8 +1,12 @@
 {
   "name": "management-customer-service",
   "private": true,
-  "workspaces": ["Frontend"],
-  "engines": { "node": ">=26.15.1 <27" },
+  "workspaces": [
+    "Frontend"
+  ],
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
   "packageManager": "npm@11.21.3",
   "scripts": {
     "start": "npm start -w web",
