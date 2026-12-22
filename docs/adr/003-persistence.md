@@ -21,4 +21,4 @@ Identifiers cannot be guessed by counting, but version 7 reveals when a record w
 
 Requests for the same prefix and day contend on one row. This depends on PostgreSQL and coordinates multiple API instances. An in-memory lock would cover only one instance.
 
-Use independent PostgreSQL transactions to verify that concurrent requests receive distinct codes and that only one service can start at a register. Repeat with one cashier and two registers. After the first service ends, a new one should be able to start.
+[PostgresIntegrationTest](../../Backend/src/test/java/com/managementcustomerservice/integration/PostgresIntegrationTest.java) requests tickets from several transactions at once and checks that no code repeats.

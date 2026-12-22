@@ -35,8 +35,8 @@ The interface is built around the numbered ticket. Petrol marks actions, marigol
 
 ## File imports
 
-Accept .xlsx and CSV, the two formats that the exercise names. The browser validates up to 500 rows and 1 MB, then sends rows in order to the single-record endpoints. This is not an atomic batch, so only failed rows are retried. [File formats](../../Frontend/README.md).
+The browser reads .xlsx and CSV files of up to 500 rows and 1 MB and sends the rows one by one to the endpoints that create a single record. An import can therefore succeed in part, and only the failed rows need another try. See the [file formats](../../Frontend/README.md).
 
 ## Consequences
 
-Adding a section requires a database menu entry, a label, a route and backend authorization. PrimeNG 22 needs a license key to hide its notice. After a visual change, check contrast in both schemes, keyboard focus and a 360 px viewport.
+Adding a section requires a database menu entry, a label, a route and backend authorization. PrimeNG 22 needs a license key to hide its notice.

@@ -1,4 +1,4 @@
-# ADR 008 · Actuator and OpenTelemetry
+# ADR 007 · Actuator and OpenTelemetry
 
 **Status** Accepted
 

@@ -1,41 +1,62 @@
 # Customer service
 
-A Spring MVC backend and Angular console for an Ecuadorian internet provider. A manager assigns staff and tickets to registers. A cashier opens an exclusive session, starts a ticket and completes it by recording the corresponding business operation. Customer registration issues the first subscription ticket in the same database transaction.
+Counter service for an internet provider in Ecuador: staff and customer accounts, cash registers, tickets, contracts and payments. The backend uses Java 25 and Spring Boot, the web application uses Angular and PrimeNG, and the data lives in PostgreSQL.
 
-- [Requirements and acceptance checklist](docs/requirements.md)
-- [Architecture decisions](docs/adr/README.md)
-- [Decisions about the exercise](docs/decisions.md): how each open point was read and why each addition exists
-- [Snyk evidence](docs/security.md)
-- [OpenAPI contract](docs/openapi.yaml) and [Postman collection](postman/customer-service.postman_collection.json)
-- [PostgreSQL schema](Backend/src/main/resources/db/changelog/001-schema.sql) and [stored functions](Backend/src/main/resources/db/changelog/002-functions-and-triggers.sql)
-- [Index definitions](Backend/src/main/resources/db/changelog/003-indexes.sql) and [query analysis](docs/database/plans.sql)
-- [Excel and CSV import formats](Frontend/README.md)
+## Quick start
 
-## Quick start with Docker
+You need Docker with Compose, and ports 8080, 8081 and 8025 free. The first build downloads its dependencies and takes several minutes.
 
-Copy [.env.example](.env.example) to `.env`, replace its sample values and run:
+1. Copy the sample configuration. Its values work without changes on your own computer.
 
-```powershell
-docker compose up --build --detach --wait
-```
+   ```shell
+   cp .env.example .env
+   ```
 
-```powershell
-npm.cmd run demo
-```
+2. Build and start everything.
 
-The second command creates one account for each role and a sample day through the API. It writes the generated names and passwords to `.env.demo`, which Git ignores. Run it once on an empty installation.
+   ```shell
+   docker compose up --build --detach --wait
+   ```
+
+3. Open http://localhost:8080 and sign in as `operator1` with the `ADMIN_PASSWORD` of your `.env`.
+
+4. Optional, with Node.js 22 or later: create one account for each role and a sample day of work.
+
+   ```shell
+   node scripts/demo-data.mjs
+   ```
+
+   The usernames and passwords are written to `.env.demo`. Run it once, on an empty installation.
+
+To stop, run `docker compose down`. Add `--volumes` to erase the data too. The database and the administrator keep the passwords of the first start, so erase the data if you change them in `.env`.
 
 | Address | What it serves |
 | --- | --- |
 | http://localhost:8080 | Web application |
 | http://localhost:8080/docs.html | Swagger UI, with the contract at `/openapi.yaml` |
 | http://localhost:8080/api/v1 | API through the web proxy |
-| http://localhost:8081 | API and Actuator without the proxy |
-| http://localhost:8081/actuator/health | Health with liveness and readiness probes |
-| http://localhost:8081/actuator/metrics | Metrics, also in Prometheus format at `/actuator/prometheus` |
-| http://localhost:8025 | Mailpit, which receives the password reset messages |
+| http://localhost:8025 | Mailpit, the mailbox that receives the password reset messages |
+| http://localhost:8081 | API without the proxy, with `/actuator/health` and `/actuator/metrics` |
 
-Every port is published on the loopback address only. Use synthetic data.
+Every port is published on the loopback address only.
+
+To use Postman, import the [collection](postman/customer-service.postman_collection.json), set `loginUsername` and `loginPassword`, and send `login` first. It stores the token for the other requests.
+
+## Where to find each deliverable
+
+| Deliverable | Location |
+| --- | --- |
+| Backend and frontend | [Backend](Backend), [Frontend](Frontend) |
+| Containers | [compose.yaml](compose.yaml) |
+| Stored functions and triggers | [002-functions-and-triggers.sql](Backend/src/main/resources/db/changelog/002-functions-and-triggers.sql), with the current `next_ticket` in [005-contract-price.sql](Backend/src/main/resources/db/changelog/005-contract-price.sql) |
+| Database schema | [001-schema.sql](Backend/src/main/resources/db/changelog/001-schema.sql) and the later changesets in the same folder |
+| Postman collection | [customer-service.postman_collection.json](postman/customer-service.postman_collection.json) |
+| API contract | [openapi.yaml](docs/openapi.yaml) |
+| Each requirement and how to check it | [requirements.md](docs/requirements.md) |
+| How the open points were read, and what was added | [decisions.md](docs/decisions.md) |
+| Technical decisions | [Architecture decisions](docs/adr/README.md) |
+| Import file formats | [Frontend/README.md](Frontend/README.md) |
+| Dependency analysis | [security.md](docs/security.md) |
 
 ## Structure
 
@@ -57,7 +78,7 @@ docs/openapi.yaml  contract that generates the Spring interfaces and the Angular
 
 ## Configuration
 
-Read secrets from the process environment. Compose can also load an untracked root `.env`. For local development, export the same values before starting Gradle. The initial account is `operator1`. Changing the environment later does not reset its password.
+Compose reads these variables from `.env`. To run the backend without Docker, export them in the terminal before starting Gradle.
 
 | Variable | Value |
 | --- | --- |
@@ -73,11 +94,11 @@ Read secrets from the process environment. Compose can also load an untracked ro
 | TRACE_SAMPLING | Fraction of requests traced, 1.0 by default |
 | PUBLIC_URL | URL used in password reset emails. Defaults to the Angular development server locally and the web proxy in Compose. |
 
-Generate a development key in PowerShell 7 with `$env:JWT_KEY = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
+Generate a key of your own with `openssl rand -base64 32`, which Git for Windows also includes.
 
 ## Local development
 
-Use JDK 25, Node.js 26.15.1 and npm 11. The Gradle wrapper pins the build tool. Prepare an empty PostgreSQL database named `customer_service` with permission to create the `pg_trgm` extension. Liquibase runs before Hibernate validates the schema. Keep applied changesets immutable.
+Use JDK 25, Node.js 26.15.1 and npm 11. The Gradle wrapper pins the build tool. Prepare an empty PostgreSQL database named `customer_service` with permission to create the `pg_trgm` extension. Liquibase creates the tables when the backend starts.
 
 From the repository root, use separate terminals for the API and UI.
 
@@ -90,7 +111,7 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Open [the console](http://localhost:4200) or [Swagger UI](http://localhost:8081/docs.html). The development proxy forwards API requests to port 8081, so start the API with `SERVER_PORT=8081`. Use a local SMTP catcher to inspect reset links.
+Open [the console](http://localhost:4200) or [Swagger UI](http://localhost:8081/docs.html). The development proxy forwards API requests to port 8081, so start the API with `SERVER_PORT=8081`. Password reset messages need a local mail server such as Mailpit on port 1025.
 
 ## Observability
 
@@ -102,7 +123,7 @@ Every response has an `X-Request-Id` header, and bodies repeat it in `meta.reque
 docker compose logs backend | Select-String "<requestId>"
 ```
 
-To export metrics and traces through OpenTelemetry, set `OTEL_EXPORT_ENABLED=true` and `OTEL_ENDPOINT` to the address of your collector. [ADR 008](docs/adr/008-observability.md) records the decision.
+To export metrics and traces through OpenTelemetry, set `OTEL_EXPORT_ENABLED=true` and `OTEL_ENDPOINT` to the address of your collector. [ADR 007](docs/adr/007-observability.md) records the decision.
 
 ## Walkthrough
 
@@ -113,7 +134,7 @@ To export metrics and traces through OpenTelemetry, set `OTEL_EXPORT_ENABLED=tru
 5. Request another ticket for a payment, plan replacement, method change or cancellation. A replacement preserves the original end date. Finish work before closing the register.
 6. After reloading the browser, sign in again and use Retomar caja to recover the register left open by the earlier session.
 
-Business dates use America/Guayaquil. API timestamps are UTC. Search parameters are `page`, `size` and optional `search`. Exact customer identification uses a request body. Send the response request ID when reporting errors.
+Business dates use America/Guayaquil and API timestamps are UTC.
 
 ## Verification
 
@@ -123,14 +144,24 @@ Business dates use America/Guayaquil. API timestamps are UTC. Search parameters 
 npm.cmd run check
 ```
 
-The default tests run without a database, listener or Docker. PIT targets domain rules. JaCoCo excludes the classes that OpenAPI and MapStruct generate. Regenerate the Angular client after changing the contract with `.\gradlew.bat :Backend:angularClient`. Java interfaces are generated during compilation.
+These run without a database or Docker, so Testcontainers was left out. PIT runs mutation tests on the domain rules. Regenerate the Angular client after changing the contract with `.\gradlew.bat :Backend:angularClient`. Java interfaces are generated during compilation.
 
-For the optional PostgreSQL suite, provide a separate local database in `TEST_DB_URL` (for example `jdbc:postgresql://127.0.0.1:5432/customer_service_test`), `TEST_DB_USER` and `TEST_DB_PASSWORD`. Run `.\gradlew.bat :Backend:integrationTest` against an already running test instance. This applies the changesets, increments the numbering sequence and leaves synthetic records in that database. Run `jacocoTestReport` afterwards to include it in the coverage report. It never starts PostgreSQL or containers.
+The integration tests need PostgreSQL and a separate database that must be called `customer_service_test`, because they leave records in it:
+
+```powershell
+$env:TEST_DB_URL = 'jdbc:postgresql://127.0.0.1:5432/customer_service_test'
+$env:TEST_DB_USER = '<user>'; $env:TEST_DB_PASSWORD = '<password>'
+.\gradlew.bat :Backend:integrationTest
+```
+
+The [Check workflow](.github/workflows/check.yml) runs the build, both suites and the frontend checks on every push to `main`.
 
 ## Known limits
 
 - Five failed attempts lock an account for ten minutes, also for its owner. A lock for each address would avoid it at the cost of more state.
 - Rate limits count in the memory of one instance. Use a shared store before adding replicas.
 - Query plans have not been measured with representative volumes. Use the [plan probes](docs/database/plans.sql) before changing indexes.
+- A ticket in progress can only be completed, not cancelled. If the customer leaves, the cashier has to finish the operation before closing the register.
+- Expired sessions stay in the table. They no longer give access, and only signing out or revoking them deletes the rows.
 - Imported rows are committed one by one, so an import can succeed partially.
 - Usernames and email addresses stay reserved after an account is retired, to keep the audit trail unambiguous.

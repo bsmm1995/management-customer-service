@@ -1,6 +1,6 @@
 # Architecture decisions
 
-Each record documents a design choice for the technical exercise. Acceptance records the design decision. Functional coverage is verified separately.
+Why the application is built this way. The decisions about the exercise itself are in [decisions.md](../decisions.md).
 
 | ADR | Decision | Primary reason |
 | --- | --- | --- |
@@ -10,7 +10,4 @@ Each record documents a design choice for the technical exercise. Acceptance rec
 | [004](004-authentication.md) | Spring Security with JWT and revocable sessions | Enforce identity and permissions in the API |
 | [005](005-workflows.md) | Ticket lifecycle and contract history | Keep settlement atomic and preserve prior agreements |
 | [006](006-client.md) | Angular structure, forms and visual language | Share forms and lists, and keep each area separate |
-| [007](007-verification.md) | Server-free verification | Separate fast checks from runtime acceptance |
-| [008](008-observability.md) | Actuator and OpenTelemetry | Follow a request through metrics, traces and logs |
-
-When a decision changes, add a new record explaining why. Mark the previous one as superseded and link the two records to preserve the context.
+| [007](007-observability.md) | Actuator and OpenTelemetry | Follow a request through metrics, traces and logs |

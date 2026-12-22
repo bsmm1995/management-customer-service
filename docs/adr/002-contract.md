@@ -4,7 +4,7 @@
 
 ## Context
 
-The exercise requires consistent responses, Swagger documentation and a Postman collection. Manually maintaining Java and TypeScript signatures allows the two clients of the contract to drift apart.
+The exercise requires consistent responses, Swagger documentation and a Postman collection. Writing the Java and TypeScript types by hand would let them drift apart.
 
 ## Decision
 
@@ -16,6 +16,6 @@ Deriving the contract from Java annotations would make frontend developers wait 
 
 ## Consequences and verification
 
-Contract changes can affect both projects. Avoid manual edits to generated code. From the repository root, regenerate and compile with `./gradlew :Backend:openApiGenerate :Backend:angularClient :Backend:compileJava`. With frontend dependencies installed, run `npm run check`.
+A change in the contract can break both projects, which is the point: the compiler finds it. From the repository root, regenerate and compile with `./gradlew :Backend:openApiGenerate :Backend:angularClient :Backend:compileJava`. With frontend dependencies installed, run `npm run check`.
 
-Compilation alone cannot validate response bodies. Compare fields, status codes and request identifiers against the contract in HTTP tests. In particular, distinguish invalid credentials (401) from insufficient permissions (403).
+Compiling does not prove that a response body follows the contract, so the HTTP tests compare them.
