@@ -13,6 +13,7 @@ import java.net.URI;
 @Validated
 @ConfigurationProperties("app.identity")
 public record IdentityProperties(@NotBlank String jwtKey, @NotNull URI publicUrl,
+                                 @Email @NotBlank String mailSender,
                                  @Valid @NotNull Administrator administrator) {
     /**
      * The first account needs a stronger password than the public policy requires.

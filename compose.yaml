@@ -33,6 +33,7 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-support@example.org}
       # Point these at the corporate collector to export metrics and traces.
       OTEL_EXPORT_ENABLED: ${OTEL_EXPORT_ENABLED:-false}
       OTEL_ENDPOINT: ${OTEL_ENDPOINT:-http://localhost:4318}

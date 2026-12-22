@@ -17,7 +17,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Component
 @RequiredArgsConstructor
 class PasswordResetMailListener {
-    private static final String SENDER = "support@example.org";
     private static final String SUBJECT = "Restablecer contraseña";
     private static final String BODY = """
         Recibimos una solicitud para restablecer tu contraseña. El enlace vence en 15 minutos:
@@ -34,7 +33,7 @@ class PasswordResetMailListener {
     void send(PasswordResetRequested request) {
         var message = new SimpleMailMessage();
         message.setTo(request.email());
-        message.setFrom(SENDER);
+        message.setFrom(properties.mailSender());
         message.setSubject(SUBJECT);
         message.setText(BODY.formatted(properties.publicUrl(), request.token()));
         try {

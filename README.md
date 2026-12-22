@@ -18,6 +18,8 @@ You need Docker with Compose, and ports 8080, 8081 and 8025 free. The first buil
    docker compose up --build --detach --wait
    ```
 
+   If it reports that the backend is unhealthy, run `docker compose logs backend`. The message `password authentication failed` means that the database of an earlier installation is still there with another password. Run `docker compose down --volumes`, which erases its data, and repeat this step.
+
 3. Open http://localhost:8080 and sign in with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` of your `.env`.
 
 4. Optional: to get one account for each role, create them in the application or run the `Start here` folder of the [Postman collection](postman/customer-service.postman_collection.json). The usernames and passwords are in the body of its requests.
@@ -49,7 +51,7 @@ To use Postman, import the [collection](postman/customer-service.postman_collect
 | Each requirement and how to check it | [requirements.md](docs/requirements.md) |
 | How the open points were read, what was added and which security limits were accepted (in Spanish) | [decisions.md](docs/decisions.md) |
 | Technical decisions (in Spanish) | [Architecture decisions](docs/adr/README.md) |
-| Import file formats | [Frontend/README.md](Frontend/README.md) |
+| Import file formats and sample files | [Frontend/README.md](Frontend/README.md), [docs/samples](docs/samples) |
 | Dependency analysis | [security.md](docs/security.md) |
 
 ## Structure
@@ -83,6 +85,7 @@ Compose reads these variables from `.env`. [.env.example](.env.example) lists al
 | JWT_KEY | Yes | Base64 of at least 32 random bytes. Use a separate secret per installation. |
 | PUBLIC_URL | No | URL used in password reset emails. Defaults to the web proxy in Compose and to the Angular development server outside it. |
 | SMTP_HOST, SMTP_PORT | No | Mail server. Defaults to Mailpit in Compose and to `localhost` and `1025` outside it. |
+| MAIL_FROM | No | Sender of the password reset emails, `support@example.org` by default |
 | PRIMEUI_LICENSE | No | PrimeUI key, applied when the web image is built. PrimeNG 22 shows a license notice without one. |
 | OTEL_EXPORT_ENABLED, OTEL_ENDPOINT | No | OTLP export of metrics and traces. Off by default. Point the endpoint at the corporate collector. |
 | TRACE_SAMPLING | No | Fraction of requests traced, 1.0 by default |

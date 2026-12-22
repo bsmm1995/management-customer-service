@@ -47,6 +47,8 @@ La tabla `device` pasó a ser el texto `equipment` de cada plan, porque el ejerc
 | Precio acordado guardado en cada contrato | Sin él, editar un plan cambiaría lo que firmaron los clientes actuales. |
 | Correo del cliente copiado a su cuenta de acceso | Sin esto, una dirección corregida nunca recibiría el enlace de recuperación. |
 | Contenedor de Mailpit | Recuperar la contraseña necesita un buzón, y este funciona sin una cuenta externa. |
+| Tres cajas, tres planes y tres formas de pago al crear la base | Sin un plan y una forma de pago no se puede contratar. El administrador puede editarlos o darlos de baja. |
+| Archivos de ejemplo para la carga masiva en `docs/samples` | Permiten probar la importación sin preparar un archivo. Son documentación y la aplicación no los usa. |
 | Límite de solicitudes y bloqueo temporal tras cinco fallos | Frenan los intentos de adivinar contraseñas en un inicio de sesión público. |
 
 ## Seguridad

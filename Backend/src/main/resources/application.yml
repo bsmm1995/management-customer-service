@@ -68,6 +68,7 @@ app:
   identity:
     jwt-key: ${JWT_KEY}
     public-url: ${PUBLIC_URL:http://localhost:4200}
+    mail-sender: ${MAIL_FROM:support@example.org}
     administrator:
       username: ${ADMIN_USERNAME:operator1}
       password: ${ADMIN_PASSWORD}
