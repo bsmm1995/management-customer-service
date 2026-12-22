@@ -49,8 +49,8 @@ class ProblemFactory {
     }
 
     private static CommonError commonErrorOf(HttpStatusCode status) {
-        return Arrays.stream(new CommonError[] {CommonError.UNAUTHORIZED, CommonError.ACCESS_DENIED,
-            CommonError.RESOURCE_NOT_FOUND, CommonError.CONFLICT})
+        return Arrays.stream(new CommonError[]{CommonError.UNAUTHORIZED, CommonError.ACCESS_DENIED,
+                CommonError.RESOURCE_NOT_FOUND, CommonError.CONFLICT})
             .filter(error -> statusOf(error.kind()).isSameCodeAs(status)).findFirst()
             .orElse(CommonError.VALIDATION_FAILED);
     }

@@ -12,13 +12,15 @@ import java.net.URI;
 
 @Validated
 @ConfigurationProperties("app.identity")
-public record IdentityProperties(@NotBlank String jwtKey, @NotNull URI publicUrl, @Valid @NotNull Administrator administrator) {
+public record IdentityProperties(@NotBlank String jwtKey, @NotNull URI publicUrl,
+                                 @Valid @NotNull Administrator administrator) {
     /**
      * The first account needs a stronger password than the public policy requires.
      */
-    public record Administrator(@Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z0-9]{8,20}$") @NotNull String username,
-                                @Pattern(regexp = "^(?=.*[A-Z])(?=.*\\d).{12,30}$") @NotNull String password,
-                                @Email @NotBlank String email) {
+    public record Administrator(
+        @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z0-9]{8,20}$") @NotNull String username,
+        @Pattern(regexp = "^(?=.*[A-Z])(?=.*\\d).{12,30}$") @NotNull String password,
+        @Email @NotBlank String email) {
         @Override
         public String toString() {
             return "Administrator[username=" + username + "]";

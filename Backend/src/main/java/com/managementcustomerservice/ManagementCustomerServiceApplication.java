@@ -8,7 +8,7 @@ import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoCon
 @ConfigurationPropertiesScan
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 public class ManagementCustomerServiceApplication {
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(ManagementCustomerServiceApplication.class, args);
     }
 }
