@@ -32,7 +32,7 @@ import {
 } from 'rxjs';
 import { ApiFailure, describeFailure, messages } from '@core/http/api-failure';
 import { StatusTag } from '@shared/ui/status-tag';
-import { CsvImport } from './csv-import';
+import { FileImport } from './file-import';
 import { RecordAction } from '@shared/records/models/record-action';
 import { RecordForm } from './record-form';
 import { Resource } from '@shared/records/models/resource';
@@ -54,7 +54,7 @@ const TABLE_WIDTH = '(min-width: 992px)';
     SelectModule,
     SkeletonModule,
     TableModule,
-    CsvImport,
+    FileImport,
     RecordForm,
     StatusTag,
   ],

@@ -35,6 +35,7 @@ import com.managementcustomerservice.queue.application.port.in.CashRegisterUseCa
 import com.managementcustomerservice.queue.application.port.in.TicketUseCase;
 import com.managementcustomerservice.reporting.application.port.in.DashboardUseCase;
 import com.managementcustomerservice.shared.domain.exception.BusinessException;
+import com.managementcustomerservice.shared.domain.exception.ErrorKind;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.net.URI;
+import java.sql.SQLException;
 import java.util.UUID;
 
 @ExtendWith(OutputCaptureExtension.class)
@@ -151,10 +154,12 @@ class ProblemResponsesTest {
 
     @Test
     void databaseConflictsAndFailuresHideTheirCause() throws Exception {
-        doThrow(new DataIntegrityViolationException("secret constraint")).doThrow(new IllegalStateException("secret state"))
-            .when(contracts).archive(CONTRACT_ID);
-        mvc.perform(delete(CONTRACT).with(jwt())).andExpect(status().isConflict())
-            .andExpect(content().string(not(containsString("secret"))));
+        doThrow(violation("23505")).doThrow(violation("22021")).doThrow(violation("23514"))
+            .doThrow(new IllegalStateException("secret state")).when(contracts).archive(CONTRACT_ID);
+        for (int expected : new int[] {409, 400, 500}) {
+            mvc.perform(delete(CONTRACT).with(jwt())).andExpect(status().is(expected))
+                .andExpect(content().string(not(containsString("secret"))));
+        }
         mvc.perform(delete(CONTRACT).with(jwt())).andExpect(status().isInternalServerError())
             .andExpect(jsonPath("$.error.code").value("INTERNAL_SERVER_ERROR"))
             .andExpect(content().string(not(containsString("secret"))));
@@ -165,7 +170,24 @@ class ProblemResponsesTest {
     void businessFailuresFollowTheirKind(BillingError error) throws Exception {
         doThrow(new BusinessException(error)).when(contracts).archive(CONTRACT_ID);
         mvc.perform(delete(CONTRACT).with(jwt()))
-            .andExpect(status().is(error == BillingError.INVALID_END_DATE ? 422 : 409))
+            .andExpect(status().is(error.kind() == ErrorKind.UNPROCESSABLE ? 422 : 409))
             .andExpect(jsonPath("$.error.code").value(error.name())).andExpect(jsonPath("$.error.detail").value(error.message()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/v1/auth/%6Cogin", "/api/v1/%61uth/login"})
+    void anotherSpellingOfTheAddressSharesTheLimit(String spelling) throws Exception {
+        when(authentication.login(any(), any())).thenThrow(new BusinessException(IdentityError.INVALID_CREDENTIALS));
+        String body = "{\"username\":\"operator1\",\"password\":\"Sample123\"}";
+        String client = "10.0.4." + spelling.indexOf('%');
+        for (int i = 0; i < 3; i++) mvc.perform(login(client, body)).andExpect(status().isUnauthorized());
+        mvc.perform(post(URI.create(spelling)).contentType("application/json").content(body).with(request -> {
+            request.setRemoteAddr(client);
+            return request;
+        })).andExpect(status().isTooManyRequests());
+    }
+
+    private static DataIntegrityViolationException violation(String state) {
+        return new DataIntegrityViolationException("secret constraint", new SQLException("secret cause", state));
     }
 }

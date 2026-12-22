@@ -77,7 +77,7 @@ export class ResetPasswordPage {
 
   /** The token travels in the fragment, which browsers never send, and leaves the address bar at once. */
   private takeToken(): string {
-    const { location, history } = inject(DOCUMENT).defaultView!;
+    const { location, history } = inject(DOCUMENT).defaultView ?? window;
     const token = location.hash.slice(1);
     if (token) history.replaceState(history.state, '', location.pathname);
     return TOKEN.test(token) ? token : '';

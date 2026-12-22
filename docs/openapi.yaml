@@ -40,10 +40,10 @@ info:
     | 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS` |
     | 403 | `ACCESS_DENIED` |
     | 404 | `RESOURCE_NOT_FOUND` |
-    | 409 | `CONFLICT`, `OPEN_TICKETS`, `ACTIVE_CONTRACT`, `CONTRACT_REQUIRED`, `CONTRACT_NOT_CURRENT`, `CATALOG_IN_USE`, `SAME_SERVICE`, `SAME_PAYMENT_METHOD`, `INVALID_ACCOUNT_STATE`, `CASHIER_UNAVAILABLE`, `CASHIER_ALREADY_ASSIGNED`, `CASHIER_NOT_ASSIGNED`, `CASH_REGISTER_CAPACITY_EXCEEDED`, `CASH_REGISTER_ALREADY_IN_USE`, `CASH_REGISTER_NOT_OPEN`, `SERVICE_IN_PROGRESS`, `TICKET_NOT_WAITING`, `TICKET_MISMATCH` |
+    | 409 | `CONFLICT`, `OPEN_TICKETS`, `ACTIVE_CONTRACT`, `CONTRACT_REQUIRED`, `CONTRACT_NOT_CURRENT`, `CATALOG_IN_USE`, `SAME_SERVICE`, `SAME_PAYMENT_METHOD`, `INVALID_ACCOUNT_STATE`, `CASHIER_UNAVAILABLE`, `CASHIER_ALREADY_ASSIGNED`, `CASHIER_NOT_ASSIGNED`, `CASH_REGISTER_CAPACITY_EXCEEDED`, `CASH_REGISTER_ALREADY_IN_USE`, `CASH_REGISTER_NOT_OPEN`, `SERVICE_IN_PROGRESS`, `TICKET_NOT_WAITING`, `TICKET_MISMATCH`, `DAILY_TICKETS_EXHAUSTED` |
     | 405, 406, 415 | `METHOD_NOT_ALLOWED`, `NOT_ACCEPTABLE`, `UNSUPPORTED_MEDIA_TYPE` |
     | 413 | `PAYLOAD_TOO_LARGE` |
-    | 422 | `INVALID_END_DATE` |
+    | 422 | `INVALID_END_DATE`, `AMOUNT_MISMATCH` |
     | 429 | `TOO_MANY_REQUESTS` |
     | 500, 503 | `INTERNAL_SERVER_ERROR`, `SERVICE_UNAVAILABLE` |
 servers:
@@ -1490,6 +1490,7 @@ paths:
                     methodId: 01980000-0000-7000-8000-000000000009
                     serviceName: Fiber 100
                     methodName: CASH
+                    monthlyPrice: 19.99
                     startDate: '2026-12-21'
                     endDate: '2028-01-01'
                     status: ACTIVE
@@ -3493,6 +3494,7 @@ components:
         - methodId
         - serviceName
         - methodName
+        - monthlyPrice
         - startDate
         - endDate
         - status
@@ -3528,6 +3530,12 @@ components:
           type: string
           minLength: 1
           maxLength: 80
+        monthlyPrice:
+          description: Price agreed when signing, in US dollars. Later changes to the plan do not alter it.
+          type: number
+          minimum: 0.01
+          maximum: 9999999.99
+          multipleOf: 0.01
         methodName:
           description: Name of the payment method.
           type: string

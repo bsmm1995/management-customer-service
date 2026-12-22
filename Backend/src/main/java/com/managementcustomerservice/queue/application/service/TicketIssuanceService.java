@@ -31,7 +31,9 @@ class TicketIssuanceService implements TicketIssuanceUseCase {
         BusinessException.require(!type.requiresContract() || contracts.hasCurrentContract(customerId),
             QueueError.CONTRACT_REQUIRED);
         var today = LocalDate.now(clock);
-        return tickets.save(Ticket.issue(customerId, type, tickets.nextCode(type, today), today));
+        String code = tickets.nextCode(type, today)
+            .orElseThrow(() -> new BusinessException(QueueError.DAILY_TICKETS_EXHAUSTED));
+        return tickets.save(Ticket.issue(customerId, type, code, today));
     }
 
     @Override

@@ -23,6 +23,7 @@ const TOMORROW_MS = 86_400_000;
     PasswordModule,
     SelectModule,
   ],
+  // The state of a reactive control is not a signal, so touching it would not refresh an OnPush view.
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './field-control.html',
   host: { class: 'flex flex-column gap-2' },

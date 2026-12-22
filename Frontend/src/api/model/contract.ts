@@ -43,6 +43,10 @@ export interface Contract {
      */
     serviceName: string;
     /**
+     * Price agreed when signing, in US dollars. Later changes to the plan do not alter it.
+     */
+    monthlyPrice: number;
+    /**
      * Name of the payment method.
      */
     methodName: string;

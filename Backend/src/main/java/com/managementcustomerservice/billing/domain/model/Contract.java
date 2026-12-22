@@ -17,24 +17,29 @@ public class Contract {
     private final UUID serviceId;
     private UUID methodId;
     private final UUID previousId;
+    /**
+     * Agreed when signing. Later changes to the plan do not reach it.
+     */
+    private final Money monthlyPrice;
     private final LocalDate startDate;
     private LocalDate endDate;
     private ContractStatus status;
 
-    public static Contract sign(ContractTerms terms, LocalDate today) {
+    public static Contract sign(ContractTerms terms, Money price, LocalDate today) {
         BusinessException.require(terms.endDate().isAfter(today), BillingError.INVALID_END_DATE);
         return builder().customerId(terms.customerId()).serviceId(terms.serviceId()).methodId(terms.methodId())
+            .monthlyPrice(price)
             .startDate(today).endDate(terms.endDate()).status(ContractStatus.ACTIVE).build();
     }
 
     /**
      * Closes this contract and returns its renewal, which keeps the original end date.
      */
-    public Contract renewWith(UUID newServiceId, LocalDate today) {
+    public Contract renewWith(UUID newServiceId, Money price, LocalDate today) {
         requireCurrent(today);
         BusinessException.require(!newServiceId.equals(serviceId), BillingError.SAME_SERVICE);
         status = ContractStatus.REPLACED;
-        return builder().customerId(customerId).serviceId(newServiceId).methodId(methodId).previousId(id)
+        return builder().customerId(customerId).serviceId(newServiceId).methodId(methodId).previousId(id).monthlyPrice(price)
             .startDate(today).endDate(endDate).status(ContractStatus.RENEWED).build();
     }
 
@@ -56,6 +61,11 @@ public class Contract {
 
     public void requireCurrent(LocalDate today) {
         BusinessException.require(isCurrent(today), BillingError.CONTRACT_NOT_CURRENT);
+    }
+
+    public void requirePayable(Money amount, LocalDate today) {
+        requireCurrent(today);
+        BusinessException.require(amount.isMultipleOf(monthlyPrice), BillingError.AMOUNT_MISMATCH);
     }
 
     private boolean isCurrent(LocalDate today) {

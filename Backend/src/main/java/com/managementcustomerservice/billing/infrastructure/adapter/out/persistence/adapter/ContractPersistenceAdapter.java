@@ -30,7 +30,8 @@ class ContractPersistenceAdapter implements ContractRepositoryPort {
     private static final Set<ContractStatus> CURRENT = Arrays.stream(ContractStatus.values())
         .filter(ContractStatus::isCurrent).collect(Collectors.toUnmodifiableSet());
     private static final String SEARCH = """
-        select k.id,k.number,k.customer_id,c.first_name || ' ' || c.last_name customer_name,k.service_id,p.name service_name,
+        select k.id,k.number,k.customer_id,c.first_name || ' ' || c.last_name customer_name,
+            k.service_id,p.name service_name,k.monthly_price,
         k.method_id,m.name method_name,k.start_date,k.end_date,k.status from contracts k
         join customers c on c.id=k.customer_id join services p on p.id=k.service_id join methods m on m.id=k.method_id
         where k.deleted_at is null and k.number=coalesce(cast(:number as bigint),k.number)

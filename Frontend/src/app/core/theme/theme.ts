@@ -64,6 +64,16 @@ const buttons = (danger: string, dangerHover: string, neutral: string, neutralHo
   };
 };
 
+/** The default messages miss the 4.5:1 contrast on their tinted background. */
+const messageColors = Object.fromEntries(
+  Object.entries({ info: 'blue', success: 'green', warn: 'yellow', error: 'red' }).map(
+    ([severity, hue]) => {
+      const color = `light-dark({${hue}.800}, {${hue}.300})`;
+      return [severity, { color, outlined: { color }, simple: { color } }];
+    },
+  ),
+);
+
 /**
  * Petrol for actions and cool slate for surfaces. The marigold of the paper ticket lives in
  * styles.scss because it never marks an action.
@@ -105,6 +115,7 @@ export const theme = definePreset(Aura, {
         dark: buttons('{red.300}', '{red.950}', '{surface.100}', '{surface.800}'),
       },
     },
+    message: messageColors,
     datatable: {
       headerCell: { color: '{text.muted.color}' },
       columnTitle: { fontWeight: '500' },

@@ -31,8 +31,8 @@ class TicketPersistenceAdapter implements TicketRepositoryPort {
     }
 
     @Override
-    public String nextCode(TicketType type, LocalDate businessDay) {
-        return repository.nextCode(type.getPrefix(), businessDay);
+    public Optional<String> nextCode(TicketType type, LocalDate businessDay) {
+        return Optional.ofNullable(repository.nextCode(type.getPrefix(), businessDay));
     }
 
     @Override

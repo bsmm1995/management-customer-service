@@ -10,7 +10,7 @@ public interface ServicePlanRepositoryPort {
     /**
      * Keeps the plan from being retired while a contract starts to reference it.
      */
-    void requireAvailable(UUID id);
+    ServicePlan requireAvailable(UUID id);
 
     void lock(UUID id);
 

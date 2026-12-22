@@ -224,6 +224,12 @@ class CustomerServiceFlowIntegrationTest {
 
         ticket = attend(manager, cashier, register, cashierId, customer, "PAYMENT");
         rejected(cashier, "DELETE", "/registers/" + register + "/session", 409, "SERVICE_IN_PROGRESS", null);
+        rejected(cashier, "POST", "/payments", 422, "AMOUNT_MISMATCH", Map.of("contractId", first, "ticketId", ticket, "amount", 5));
+        var dearer = new HashMap<>(plan("Flow " + SUFFIX));
+        dearer.put("price", 25);
+        change("operator1", "PUT", "/services/" + plan, dearer);
+        assertThat(call(cashier, "GET", "/contracts?customerId=" + customer, 200, null).get(0).get("monthlyPrice").asDouble())
+            .isEqualTo(19.99);
         UUID payment = create(cashier, "/payments", Map.of("contractId", first, "ticketId", ticket, "amount", 19.99));
         rejected(cashier, "POST", "/payments", 409, "TICKET_MISMATCH", Map.of("contractId", first, "ticketId", ticket, "amount", 19.99));
         long number = call(cashier, "GET", "/contracts?customerId=" + customer, 200, null).get(0).get("number").asLong();
@@ -300,6 +306,25 @@ class CustomerServiceFlowIntegrationTest {
         assertThat(call(username, "GET", "/profile", 200, null).get("waiting").asLong()).isOne();
         rejected(username, "GET", "/customers", 403, "ACCESS_DENIED", null);
         rejected(null, "POST", "/registration", 409, "CONFLICT", registration(username));
+    }
+
+    @Test
+    void customerEmailAndRecoveryAddressChangeTogether() throws Exception {
+        String username = "moved" + SUFFIX;
+        var details = new HashMap<>(registration(username));
+        details.put("identification", ("5" + SUFFIX + "0000000000").substring(0, 10));
+        UUID customer = create(null, "/registration", details);
+        String cashier = staff("CASHIER", "editor");
+        details.keySet().removeAll(List.of("username", "password"));
+        details.put("email", "new" + username + "@example.org");
+        change(cashier, "PUT", "/customers/" + customer, details);
+        login(username);
+        assertThat(call(username, "GET", "/profile", 200, null).get("email").asString()).isEqualTo("new" + username + "@example.org");
+    }
+
+    @Test
+    void impossibleDatesAreNotReportedAsAConflict() throws Exception {
+        rejected("operator1", "GET", "/dashboard?from=2030-01-01&to=%2B999999-12-31", 400, "VALIDATION_FAILED", null);
     }
 
     @Test

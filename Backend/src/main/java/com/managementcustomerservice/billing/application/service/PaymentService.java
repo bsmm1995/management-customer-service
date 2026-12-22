@@ -36,8 +36,8 @@ class PaymentService implements PaymentUseCase {
     public UUID pay(UUID contractId, UUID ticketId, BigDecimal amount) {
         currentUser.requireAnyRole(Role.CASHIER);
         var contract = contracts.findForUpdate(contractId).orElseThrow(BusinessException::notFound);
-        contract.requireCurrent(LocalDate.now(clock));
         var payment = new Payment(contractId, ticketId, new Money(amount));
+        contract.requirePayable(payment.amount(), LocalDate.now(clock));
         tickets.complete(ticketId, TicketType.PAYMENT, contract.getCustomerId());
         return payments.save(payment);
     }

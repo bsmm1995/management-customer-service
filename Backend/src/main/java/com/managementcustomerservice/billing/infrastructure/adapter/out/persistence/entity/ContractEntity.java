@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -33,6 +34,8 @@ public class ContractEntity extends AuditableEntity {
     @JoinColumn(name = "method_id")
     private PaymentMethodEntity method;
     private UUID previousId;
+    @Column(precision = 9, scale = 2)
+    private BigDecimal monthlyPrice;
     private LocalDate startDate;
     private LocalDate endDate;
     @Enumerated(EnumType.STRING)

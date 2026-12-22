@@ -3,6 +3,7 @@ package com.managementcustomerservice.queue.infrastructure.adapter.out.persisten
 import com.managementcustomerservice.queue.domain.model.TicketStatus;
 import com.managementcustomerservice.queue.infrastructure.adapter.out.persistence.entity.TicketEntity;
 import jakarta.persistence.LockModeType;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -18,7 +19,7 @@ public interface TicketJpaRepository extends JpaRepository<TicketEntity, UUID> {
     Optional<TicketEntity> findForUpdate(UUID id);
 
     @Query(value = "select next_ticket(:prefix, :businessDay)", nativeQuery = true)
-    String nextCode(String prefix, LocalDate businessDay);
+    @Nullable String nextCode(String prefix, LocalDate businessDay);
 
     Optional<TicketEntity> findByRegisterIdAndStatusAndDeletedAtIsNull(UUID registerId, TicketStatus status);
 

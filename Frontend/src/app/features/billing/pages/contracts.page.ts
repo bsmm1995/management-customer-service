@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ContractsService } from '@api/api/contracts.service';
 import { Contract } from '@api/model/contract';
 import { SessionStore } from '@core/session/session.store';
-import { formatDate } from '@shared/formatting/format';
+import { formatDate, formatMoney } from '@shared/formatting/format';
 import { contractStatuses } from '@shared/formatting/labels';
 import { RecordAction } from '@shared/records/models/record-action';
 import { Resource } from '@shared/records/models/resource';
@@ -30,6 +30,11 @@ export class ContractsPage {
       { header: 'Contrato', value: (contract) => `N.º ${contract.number}` },
       { header: 'Cliente', value: (contract) => contract.customerName },
       { header: 'Plan', value: (contract) => contract.serviceName },
+      {
+        header: 'Precio acordado',
+        value: (contract) => formatMoney(contract.monthlyPrice),
+        numeric: true,
+      },
       { header: 'Forma de pago', value: (contract) => contract.methodName },
       { header: 'Inicio', value: (contract) => formatDate(contract.startDate) },
       { header: 'Fin', value: (contract) => formatDate(contract.endDate) },

@@ -66,6 +66,11 @@ public class Account {
         attempts = LoginAttempts.NONE;
     }
 
+    public void changeCustomerEmail(String newEmail) {
+        requireCustomer();
+        email = newEmail;
+    }
+
     public void recordFailedLogin(Instant now) {
         attempts = attempts.fail(now);
     }

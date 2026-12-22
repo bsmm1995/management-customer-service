@@ -38,10 +38,10 @@ class ContractService implements ContractUseCase {
     @Override
     public UUID sign(UUID ticketId, ContractTerms terms) {
         currentUser.requireAnyRole(Role.CASHIER);
-        var contract = Contract.sign(terms, today());
+        var plan = plans.requireAvailable(terms.serviceId());
+        var contract = Contract.sign(terms, plan.price(), today());
         tickets.complete(ticketId, TicketType.SUBSCRIPTION, terms.customerId());
         customers.requireActive(terms.customerId());
-        plans.requireAvailable(terms.serviceId());
         methods.requireAvailable(terms.methodId());
         return contracts.save(contract);
     }
@@ -49,9 +49,9 @@ class ContractService implements ContractUseCase {
     @Override
     public UUID changePlan(UUID id, UUID ticketId, UUID serviceId) {
         var contract = findForCashier(id);
-        var renewal = contract.renewWith(serviceId, today());
+        var plan = plans.requireAvailable(serviceId);
+        var renewal = contract.renewWith(serviceId, plan.price(), today());
         tickets.complete(ticketId, TicketType.CHANGE_PLAN, contract.getCustomerId());
-        plans.requireAvailable(serviceId);
         contracts.save(contract);
         return contracts.save(renewal);
     }

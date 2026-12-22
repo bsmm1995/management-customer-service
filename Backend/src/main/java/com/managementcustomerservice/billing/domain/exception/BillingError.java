@@ -14,6 +14,7 @@ public enum BillingError implements ErrorCode {
     SAME_PAYMENT_METHOD(ErrorKind.CONFLICT, "Select a different payment method."),
     CONTRACT_NOT_CURRENT(ErrorKind.CONFLICT, "The contract is no longer current."),
     CATALOG_IN_USE(ErrorKind.CONFLICT, "A current contract uses this record."),
+    AMOUNT_MISMATCH(ErrorKind.UNPROCESSABLE, "The amount must cover whole months of the agreed price."),
     INVALID_END_DATE(ErrorKind.UNPROCESSABLE, "The end date must be after today.");
 
     private final ErrorKind kind;

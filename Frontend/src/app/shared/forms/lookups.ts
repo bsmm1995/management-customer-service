@@ -5,10 +5,11 @@ import { CustomersService } from '@api/api/customers.service';
 import { PaymentMethodsService } from '@api/api/paymentMethods.service';
 import { ServicePlansService } from '@api/api/servicePlans.service';
 import { UsersService } from '@api/api/users.service';
-import { map, Observable, of } from 'rxjs';
+import { CashRegister } from '@api/model/cashRegister';
+import { map, of } from 'rxjs';
 import { formatMoney } from '@shared/formatting/format';
 import { contractStatuses, Option } from '@shared/formatting/labels';
-import { Field, FormValue } from './field';
+import { Field } from './field';
 
 const LIMIT = 100;
 
@@ -21,6 +22,9 @@ export class Lookups {
   private readonly plans = inject(ServicePlansService);
   private readonly registers = inject(CashRegistersService);
   private readonly users = inject(UsersService);
+
+  /** Cashiers of the registers already offered, whatever the page or search that found them. */
+  private readonly staff = new Map<string, Option[]>();
 
   readonly plan: Field = {
     key: 'serviceId',
@@ -86,7 +90,7 @@ export class Lookups {
           map(({ data }) =>
             data
               .filter((register) => register.cashiers.length)
-              .map(({ id, name }) => ({ value: id, label: name })),
+              .map((register) => this.offer(register)),
           ),
         ),
   };
@@ -94,7 +98,7 @@ export class Lookups {
   readonly registerCashier: Field = {
     ...this.cashier,
     dependsOn: 'registerId',
-    lookup: (_, form) => this.cashiersOf(form),
+    lookup: (_, form) => of(this.staff.get(String(form['registerId'])) ?? []),
   };
 
   /** Current contracts of the customer being served. */
@@ -110,23 +114,18 @@ export class Lookups {
               .filter(({ status }) => contractStatuses[status].severity === 'success')
               .map((contract) => ({
                 value: contract.id,
-                label: `N.º ${contract.number} · ${contract.serviceName} · ${contract.methodName}`,
+                label: `N.º ${contract.number} · ${contract.serviceName} · ${formatMoney(contract.monthlyPrice)}`,
               })),
           ),
         ),
     };
   }
 
-  private cashiersOf(form: FormValue): Observable<Option[]> {
-    const registerId = form['registerId'];
-    if (!registerId) return of([]);
-    return this.registers.listCashRegisters(0, LIMIT).pipe(
-      map(({ data }) =>
-        (data.find((register) => register.id === registerId)?.cashiers ?? []).map((cashier) => ({
-          value: cashier.id,
-          label: cashier.username,
-        })),
-      ),
+  private offer({ id, name, cashiers }: CashRegister): Option {
+    this.staff.set(
+      id,
+      cashiers.map((cashier) => ({ value: cashier.id, label: cashier.username })),
     );
+    return { value: id, label: name };
   }
 }

@@ -13,6 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { catchError, concatMap, finalize, from, map, of, toArray } from 'rxjs';
 import { buildForm } from '@shared/forms/field';
+import { IMPORT_FORMATS, isImportable, readRows } from '@shared/records/models/import-file';
 import { fieldsOf, RecordAction } from '@shared/records/models/record-action';
 
 const MAX_BYTES = 1_000_000;
@@ -20,17 +21,18 @@ const MAX_ROWS = 500;
 /** The first data row of a file is line two, after the header. */
 const FIRST_LINE = 2;
 
-type CsvRow = Record<string, string>;
+type ImportRow = Record<string, string>;
 
 @Component({
-  selector: 'app-csv-import',
+  selector: 'app-file-import',
   imports: [ButtonModule, MessageModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './csv-import.html',
+  templateUrl: './file-import.html',
 })
-export class CsvImport {
+export class FileImport {
   readonly action = input.required<RecordAction>();
   readonly imported = output<void>();
+  protected readonly formats = IMPORT_FORMATS.join(',');
   protected readonly saving = signal(false);
   protected readonly report = signal<{
     severity: 'success' | 'warn' | 'error';
@@ -53,12 +55,12 @@ export class CsvImport {
     input.value = '';
     if (!file || this.saving()) return;
     this.report.set(null);
-    if (file.size > MAX_BYTES || !file.name.toLowerCase().endsWith('.csv')) {
-      this.reject('Selecciona un archivo CSV de hasta 1 MB.');
+    if (file.size > MAX_BYTES || !isImportable(file)) {
+      this.reject('Selecciona un archivo Excel (.xlsx) o CSV de hasta 1 MB.');
       return;
     }
     this.saving.set(true);
-    const rows = await this.parse(file);
+    const rows = await this.parse(file).catch(() => null);
     if (!rows) {
       this.reject(`Revisa el encabezado y el límite de ${MAX_ROWS} filas.`);
       return;
@@ -68,25 +70,27 @@ export class CsvImport {
     else this.reject(`Revisa la fila ${invalid + FIRST_LINE}. No se registró ninguna.`);
   }
 
-  private async parse(file: File): Promise<CsvRow[] | null> {
-    const { default: csv } = await import('papaparse');
-    const { data, errors, meta } = csv.parse<CsvRow>(await file.text(), {
-      header: true,
-      skipEmptyLines: 'greedy',
-      preview: MAX_ROWS + 1,
-    });
-    const accepted = !errors.length && data.length > 0 && data.length <= MAX_ROWS;
-    return accepted && meta.fields?.join(',') === this.header() ? data : null;
+  private async parse(file: File): Promise<ImportRow[] | null> {
+    const [header, ...rows] = await readRows(file, MAX_ROWS + 2);
+    const keys = this.fields().map(({ key }) => key);
+    const accepted =
+      header?.join(',') === this.header() &&
+      rows.length > 0 &&
+      rows.length <= MAX_ROWS &&
+      rows.every((row) => row.length === keys.length);
+    return accepted
+      ? rows.map((row) => Object.fromEntries(keys.map((key, column) => [key, row[column]])))
+      : null;
   }
 
-  private isValid(row: CsvRow): boolean {
+  private isValid(row: ImportRow): boolean {
     return (
       buildForm(this.fields(), row).valid &&
-      this.choices().every(({ key, options }) => options!.some(({ value }) => value === row[key]))
+      this.choices().every(({ key, options }) => options?.some(({ value }) => value === row[key]))
     );
   }
 
-  private send(rows: CsvRow[]) {
+  private send(rows: ImportRow[]) {
     from(rows)
       .pipe(
         concatMap((row, index) =>

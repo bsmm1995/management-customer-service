@@ -41,7 +41,7 @@ export const usernameField: Field = {
   key: 'username',
   label: 'Usuario',
   kind: 'text',
-  hint: 'De 8 a 20 letras y números, con al menos uno de cada tipo.',
+  hint: 'Un nombre corto, no tu correo: de 8 a 20 letras y números, con al menos uno de cada tipo.',
   autocomplete: 'username',
   validators: [Validators.pattern(/^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]{8,20}$/)],
 };
@@ -114,7 +114,12 @@ export const contactGroup: FieldGroup = {
   ],
 };
 
-export const amountField: Field = { ...amount, key: 'amount', label: 'Valor a pagar (USD)' };
+export const amountField: Field = {
+  ...amount,
+  key: 'amount',
+  label: 'Valor a pagar (USD)',
+  hint: 'Uno o más meses completos del precio acordado en el contrato.',
+};
 
 export const planGroup: FieldGroup = {
   fields: [

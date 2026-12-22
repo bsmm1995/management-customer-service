@@ -104,6 +104,10 @@
     {
       "key": "activityGroup",
       "value": "REGISTER"
+    },
+    {
+      "key": "monthlyPrice",
+      "value": "19.99"
     }
   ],
   "item": [
@@ -1155,7 +1159,8 @@
             "exec": [
               "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
               "if (pm.response.code === 200 && !pm.collectionVariables.get('serviceId')) pm.collectionVariables.set('serviceId', pm.response.json().data[0]?.id ?? '');",
-              "if (pm.response.code === 200 && !pm.collectionVariables.get('nextServiceId')) pm.collectionVariables.set('nextServiceId', pm.response.json().data[1]?.id ?? '');"
+              "if (pm.response.code === 200 && !pm.collectionVariables.get('nextServiceId')) pm.collectionVariables.set('nextServiceId', pm.response.json().data[1]?.id ?? '');",
+              "if (pm.response.code === 200 && pm.response.json().data.length) pm.collectionVariables.set('monthlyPrice', pm.response.json().data[0].price);"
             ]
           }
         }
@@ -1586,7 +1591,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"contractId\": \"{{contractId}}\",\n  \"ticketId\": \"{{ticketId}}\",\n  \"amount\": 25.75\n}"
+          "raw": "{\n  \"contractId\": \"{{contractId}}\",\n  \"ticketId\": \"{{ticketId}}\",\n  \"amount\": {{monthlyPrice}}\n}"
         },
         "description": "Record a payment against a current agreement in USD.\n\n**Roles: cashier.**"
       },

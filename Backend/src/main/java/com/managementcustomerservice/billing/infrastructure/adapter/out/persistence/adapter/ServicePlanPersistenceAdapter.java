@@ -24,8 +24,8 @@ class ServicePlanPersistenceAdapter implements ServicePlanRepositoryPort {
     private final Clock clock;
 
     @Override
-    public void requireAvailable(UUID id) {
-        repository.findForReference(id).orElseThrow(BusinessException::notFound);
+    public ServicePlan requireAvailable(UUID id) {
+        return repository.findForReference(id).map(mapper::toDomain).orElseThrow(BusinessException::notFound);
     }
 
     @Override

@@ -28,6 +28,16 @@ class CustomerAccountService implements CustomerAccountUseCase {
     }
 
     @Override
+    public void changeEmail(UUID id, String email) {
+        currentUser.requireAnyRole(Role.CASHIER);
+        var account = accounts.findForUpdate(id).orElseThrow(BusinessException::notFound);
+        if (account.getEmail().equals(email)) return;
+        account.changeCustomerEmail(email);
+        accounts.save(account);
+        access.revoke(id);
+    }
+
+    @Override
     public void changeAccess(UUID id, boolean allowed) {
         currentUser.requireAnyRole(Role.CASHIER);
         var account = accounts.findForUpdate(id).orElseThrow(BusinessException::notFound);

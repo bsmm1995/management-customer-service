@@ -34,6 +34,8 @@ const byCode: Record<string, string> = {
   SERVICE_IN_PROGRESS: 'Finaliza la atención en curso antes de continuar.',
   TICKET_NOT_WAITING: 'El turno ya no está en espera.',
   TICKET_MISMATCH: 'El turno no corresponde a este trámite, cliente o caja.',
+  DAILY_TICKETS_EXHAUSTED: 'No quedan turnos de este trámite para hoy.',
+  AMOUNT_MISMATCH: 'El valor debe cubrir uno o más meses completos del precio acordado.',
   CONTRACT_REQUIRED: 'El cliente necesita un contrato vigente.',
   CONTRACT_NOT_CURRENT: 'El contrato ya no está vigente.',
   OPEN_TICKETS: 'Existen turnos sin finalizar.',

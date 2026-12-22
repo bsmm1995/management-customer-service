@@ -17,6 +17,7 @@ public enum QueueError implements ErrorCode {
     CASHIER_NOT_ASSIGNED("The cashier is not assigned to this register."),
     SERVICE_IN_PROGRESS("Finish the current service first."),
     CONTRACT_REQUIRED("The customer needs a current contract."),
+    DAILY_TICKETS_EXHAUSTED("There are no more tickets of this type for today."),
     TICKET_NOT_WAITING("The ticket is no longer waiting."),
     TICKET_MISMATCH("The ticket does not match this operation.");
 

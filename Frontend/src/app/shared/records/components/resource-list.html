@@ -37,7 +37,7 @@
         (click)="importing.set(!importing())"
       >
         <i class="pi pi-upload" pButtonIcon aria-hidden="true"></i>
-        <span pButtonLabel>Importar CSV</span>
+        <span pButtonLabel>Importar archivo</span>
       </button>
     }
     <button pButton type="button" (click)="show(action)">
@@ -48,7 +48,7 @@
 </div>
 
 @if (importing() && resource().create; as action) {
-  <app-csv-import [action]="action" (imported)="go(0)" />
+  <app-file-import [action]="action" (imported)="go(0)" />
 }
 
 <div aria-live="polite">

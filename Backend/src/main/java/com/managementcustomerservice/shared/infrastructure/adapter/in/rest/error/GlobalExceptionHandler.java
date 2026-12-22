@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.sql.SQLException;
+import java.util.Set;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -30,6 +32,11 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 class GlobalExceptionHandler {
     private static final int MAX_VIOLATIONS = 100;
+    /**
+     * PostgreSQL codes for a duplicate and for a missing or used reference.
+     */
+    private static final Set<String> CONFLICT_STATES = Set.of("23505", "23503");
+    private static final String INVALID_DATA_CLASS = "22";
     private static final String INVALID_FIELD = "Check the field format and length.";
     private final ProblemFactory problems;
 
@@ -60,9 +67,25 @@ class GlobalExceptionHandler {
         return respond(problems.create(request.getRequestURI(), CommonError.VALIDATION_FAILED));
     }
 
-    @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
-    ResponseEntity<ProblemResponseDto> conflict(HttpServletRequest request) {
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ResponseEntity<ProblemResponseDto> concurrentChange(HttpServletRequest request) {
         return respond(problems.create(request.getRequestURI(), CommonError.CONFLICT));
+    }
+
+    /**
+     * Only duplicates and broken references are conflicts. Any other violation is a defect that must reach the log.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ProblemResponseDto> integrity(DataIntegrityViolationException exception, HttpServletRequest request) {
+        String state = exception.getMostSpecificCause() instanceof SQLException cause && cause.getSQLState() != null
+            ? cause.getSQLState() : "";
+        if (CONFLICT_STATES.contains(state)) {
+            return respond(problems.create(request.getRequestURI(), CommonError.CONFLICT));
+        }
+        if (state.startsWith(INVALID_DATA_CLASS)) {
+            return respond(problems.create(request.getRequestURI(), CommonError.VALIDATION_FAILED));
+        }
+        return unexpected(exception, request);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

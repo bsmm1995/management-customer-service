@@ -78,7 +78,7 @@ export class RecordForm implements OnInit {
   }
 
   private lookup(field: Field, term: string) {
-    return field.lookup!(term, this.form.getRawValue()).pipe(
+    return (field.lookup?.(term, this.form.getRawValue()) ?? of<Option[]>([])).pipe(
       catchError((failure: ApiFailure) => {
         this.error.set(describeFailure(failure));
         return of<Option[]>([]);

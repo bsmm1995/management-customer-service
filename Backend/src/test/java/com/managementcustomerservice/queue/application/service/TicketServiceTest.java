@@ -79,10 +79,17 @@ class TicketServiceTest {
 
     @Test
     void ticketsUseTheEcuadorianDay() {
-        when(tickets.nextCode(TicketType.SUBSCRIPTION, LocalDate.of(2029, 12, 31))).thenReturn("CS0001");
+        when(tickets.nextCode(TicketType.SUBSCRIPTION, LocalDate.of(2029, 12, 31))).thenReturn(Optional.of("CS0001"));
         when(tickets.save(any())).thenReturn(TICKET);
         assertThat(service.createAtCounter(CUSTOMER, TicketType.SUBSCRIPTION)).isEqualTo(TICKET);
         verify(customers).requireActive(CUSTOMER);
+    }
+
+    @Test
+    void exhaustedCounterHasItsOwnError() {
+        when(tickets.nextCode(any(), any())).thenReturn(Optional.empty());
+        assertRejected(QueueError.DAILY_TICKETS_EXHAUSTED, () -> service.createAtCounter(CUSTOMER, TicketType.SUBSCRIPTION));
+        verify(tickets, never()).save(any());
     }
 
     @Test
@@ -95,7 +102,7 @@ class TicketServiceTest {
     void customerCanOnlyRequestForTheirOwnRecord() {
         when(currentUser.id()).thenReturn(ACCOUNT);
         when(customers.findIdByAccount(ACCOUNT)).thenReturn(Optional.of(CUSTOMER));
-        when(tickets.nextCode(any(), any())).thenReturn("CS0001");
+        when(tickets.nextCode(any(), any())).thenReturn(Optional.of("CS0001"));
         service.requestOwn(TicketType.SUBSCRIPTION);
         verify(customers).requireActive(CUSTOMER);
     }

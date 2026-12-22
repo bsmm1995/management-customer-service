@@ -37,6 +37,7 @@ public interface BillingEntityMapper {
 
     @Mapping(target = "service", ignore = true)
     @Mapping(target = "method", ignore = true)
+    @Mapping(target = "monthlyPrice", source = "monthlyPrice.amount")
     void update(Contract contract, @MappingTarget ContractEntity entity);
 
     default Money toMoney(BigDecimal amount) {

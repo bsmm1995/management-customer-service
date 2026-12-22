@@ -11,9 +11,9 @@ public interface TicketRepositoryPort {
     Optional<Ticket> findForUpdate(UUID id);
 
     /**
-     * Each prefix restarts at one every business day.
+     * Each prefix restarts at one every business day and runs out after 9,999.
      */
-    String nextCode(TicketType type, LocalDate businessDay);
+    Optional<String> nextCode(TicketType type, LocalDate businessDay);
 
     UUID save(Ticket ticket);
 

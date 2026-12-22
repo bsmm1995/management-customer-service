@@ -3,10 +3,12 @@
 >
   <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-3">
     <div class="min-w-0">
-      <h2 class="m-0 mb-1 text-lg">Importar desde CSV</h2>
-      <p class="m-0 text-color-secondary">Hasta 500 filas, con este encabezado:</p>
+      <h2 class="m-0 mb-1 text-lg">Importar desde Excel o CSV</h2>
+      <p class="m-0 text-color-secondary">
+        Un archivo .xlsx o .csv de hasta 500 filas, con una columna para cada dato:
+      </p>
     </div>
-    <input #file type="file" accept=".csv" hidden (change)="upload(file)" />
+    <input #file type="file" [accept]="formats" hidden (change)="upload(file)" />
     <button
       pButton
       type="button"

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideApi } from '@core/http/provide-api';
 import { Ticket } from '@api/model/ticket';
+import { formatMoney } from '@shared/formatting/format';
 import { Option } from '@shared/formatting/labels';
 import { fieldsOf } from '@shared/records/models/record-action';
 import { TicketActions } from './ticket-actions';
@@ -61,13 +62,29 @@ describe('ticket actions', () => {
     contract.lookup!('', {}).subscribe((options) => (found = options));
     const request = http.expectOne((r) => r.url === '/api/v1/contracts');
     expect(request.request.params.get('customerId')).toBe('customer-5');
-    const terms = { serviceName: 'Fibra 100', methodName: 'Efectivo' };
+    const terms = { serviceName: 'Fibra 100', monthlyPrice: 19.99 };
     request.flush({
       data: [
         { ...terms, id: 'contract-2', number: 2, status: 'RENEWED' },
         { ...terms, id: 'contract-1', number: 1, status: 'REPLACED' },
       ],
     });
-    expect(found).toEqual([{ value: 'contract-2', label: 'N.º 2 · Fibra 100 · Efectivo' }]);
+    expect(found).toEqual([
+      { value: 'contract-2', label: `N.º 2 · Fibra 100 · ${formatMoney(19.99)}` },
+    ]);
+  });
+
+  it('offers the cashiers of a register found by any search', () => {
+    let cashiers: Option[] = [];
+    const [assign] = actions.actionsFor('MANAGER', { ...ticket, status: 'WAITING' });
+    const [register, cashier] = fieldsOf(assign);
+    register.lookup!('Z9', {}).subscribe();
+    http
+      .expectOne((r) => r.url === '/api/v1/registers' && r.params.get('search') === 'Z9')
+      .flush({
+        data: [{ id: 'register-150', name: 'Z9', cashiers: [{ id: 'c-1', username: 'caja2026' }] }],
+      });
+    cashier.lookup!('', { registerId: 'register-150' }).subscribe((found) => (cashiers = found));
+    expect(cashiers).toEqual([{ value: 'c-1', label: 'caja2026' }]);
   });
 });

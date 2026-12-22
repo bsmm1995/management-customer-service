@@ -67,6 +67,19 @@ class CustomerAccountServiceTest {
     }
 
     @Test
+    void newEmailReplacesTheRecoveryAddressAndCancelsPendingLinks() {
+        var account = Account.builder().id(ACCOUNT_ID).role(Role.CUSTOMER).email("old@example.org").build();
+        when(accounts.findForUpdate(ACCOUNT_ID)).thenReturn(Optional.of(account));
+        service.changeEmail(ACCOUNT_ID, "old@example.org");
+        verify(accounts, never()).save(any());
+        service.changeEmail(ACCOUNT_ID, "new@example.org");
+        verify(accounts).save(saved.capture());
+        assertThat(saved.getValue().getEmail()).isEqualTo("new@example.org");
+        verify(resets).deleteByAccount(ACCOUNT_ID);
+        verify(sessions).closeAll(ACCOUNT_ID);
+    }
+
+    @Test
     void suspensionBlocksTheAccountAndEndsItsSessions() {
         storeAccount(Role.CUSTOMER, AccountStatus.ACTIVE);
         service.changeAccess(ACCOUNT_ID, false);

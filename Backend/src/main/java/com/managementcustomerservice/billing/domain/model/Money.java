@@ -19,4 +19,8 @@ public record Money(BigDecimal amount) {
         BusinessException.require(valid, CommonError.VALIDATION_FAILED);
         amount = amount.setScale(DECIMALS, RoundingMode.UNNECESSARY);
     }
+
+    public boolean isMultipleOf(Money unit) {
+        return amount.remainder(unit.amount).signum() == 0;
+    }
 }

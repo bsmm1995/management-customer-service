@@ -41,6 +41,7 @@ class CustomerManagementService implements CustomerManagementUseCase {
         var customer = findForCashier(id);
         customer.update(details);
         customers.save(customer);
+        if (customer.hasAccount()) accounts.changeEmail(customer.getAccountId(), details.email());
     }
 
     @Override
