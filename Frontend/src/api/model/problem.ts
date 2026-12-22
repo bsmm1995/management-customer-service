@@ -11,7 +11,7 @@ import { FieldViolation } from './fieldViolation';
 
 
 /**
- * RFC 9457 problem details (obsoletes RFC 7807) with a stable code and the request identifier.
+ * Problem with the members of RFC 9457 and a stable code.
  */
 export interface Problem { 
     /**
@@ -35,14 +35,6 @@ export interface Problem {
      * Stable code from the error catalog.
      */
     code: string;
-    /**
-     * Identifier of the request, for support.
-     */
-    requestId: string;
-    /**
-     * When the response was created, in UTC.
-     */
-    timestamp: string;
     /**
      * Rejected fields.
      */

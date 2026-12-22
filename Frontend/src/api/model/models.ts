@@ -41,6 +41,7 @@ export * from './paymentMethodPageResponse';
 export * from './paymentMethodRequest';
 export * from './paymentPageResponse';
 export * from './problem';
+export * from './problemResponse';
 export * from './profile';
 export * from './profileResponse';
 export * from './registerOccupancy';

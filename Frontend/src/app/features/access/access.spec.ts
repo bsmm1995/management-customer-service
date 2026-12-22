@@ -67,7 +67,7 @@ describe('access pages', () => {
     http
       .expectOne('/api/v1/registration')
       .flush(
-        { code: 'VALIDATION_FAILED', errors: [{ field: 'phone', message: 'invalid' }] },
+        { error: { code: 'VALIDATION_FAILED', errors: [{ field: 'phone', message: 'invalid' }] } },
         { status: 400, statusText: 'Bad Request' },
       );
     expect(page.step()).toBe(1);

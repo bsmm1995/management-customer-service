@@ -1,9 +1,9 @@
 import { Problem } from '@api/model/problem';
 
-/** Shape shared by HttpErrorResponse and the problem details sent by the API. */
+/** Shape shared by HttpErrorResponse and the envelope that the API sends with every failure. */
 export interface ApiFailure {
   status: number;
-  error?: Partial<Problem> | null;
+  error?: { error?: Partial<Problem> } | null;
 }
 
 export const messages = {
@@ -58,10 +58,10 @@ const byStatus: Record<number, string> = {
 };
 
 export function describeFailure({ status, error }: ApiFailure): string {
-  return byCode[error?.code ?? ''] ?? byStatus[status] ?? messages.operationFailed;
+  return byCode[error?.error?.code ?? ''] ?? byStatus[status] ?? messages.operationFailed;
 }
 
 /** Fields that the server rejected, so each form can mark them. */
 export function rejectedFields({ error }: ApiFailure): string[] {
-  return error?.errors?.map((violation) => violation.field) ?? [];
+  return error?.error?.errors?.map((violation) => violation.field) ?? [];
 }
