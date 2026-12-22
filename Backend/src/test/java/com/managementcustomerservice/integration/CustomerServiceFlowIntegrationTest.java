@@ -30,6 +30,7 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.time.LocalDate;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -83,7 +84,7 @@ class CustomerServiceFlowIntegrationTest {
         assertThat(response.getStatus()).as("%s %s %s", method, path, content).isEqualTo(status);
         if (content.isEmpty()) return null;
         var result = json.readTree(content);
-        if (status >= 400) return result.at("/code");
+        if (status >= 400) return result.at("/error/code");
         matchesContract(method, path, status, result.get("data"));
         return result.get("data");
     }
@@ -315,13 +316,15 @@ class CustomerServiceFlowIntegrationTest {
     }
 
     @Test
-    void operationalEndpointsAreForAdministrators() throws Exception {
+    void monitoringIsPublicAndSchemaHistoryIsForAdministrators() throws Exception {
         String cashier = staff("CASHIER", "metrics");
         assertThat(actuator(null, "health").getStatus()).isEqualTo(200);
         assertThat(actuator(null, "health").getContentAsString()).doesNotContain("components");
-        assertThat(actuator(null, "metrics").getStatus()).isEqualTo(401);
-        assertThat(actuator(cashier, "metrics").getStatus()).isEqualTo(403);
-        assertThat(actuator("operator1", "metrics").getStatus()).isEqualTo(200);
+        for (String endpoint : List.of("info", "metrics", "metrics/jvm.memory.used", "prometheus")) {
+            assertThat(actuator(null, endpoint).getStatus()).as(endpoint).isEqualTo(200);
+        }
+        assertThat(actuator(null, "liquibase").getStatus()).isEqualTo(401);
+        assertThat(actuator(cashier, "liquibase").getStatus()).isEqualTo(403);
         assertThat(actuator("operator1", "liquibase").getContentAsString()).contains("001-schema");
     }
 

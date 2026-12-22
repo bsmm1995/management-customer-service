@@ -5,7 +5,7 @@ import com.managementcustomerservice.shared.domain.model.Role;
 import com.managementcustomerservice.shared.infrastructure.adapter.in.rest.ProblemWriter;
 import com.managementcustomerservice.shared.infrastructure.adapter.out.security.TokenClaims;
 
-import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,14 +27,15 @@ class SecurityConfig {
     private static final String ROLE_PREFIX = "ROLE_";
 
     /**
-     * Probes stay public without details. Every other operational endpoint is for administrators.
+     * Probes and metrics are read by platform tools that hold no account. Health hides its details from them.
      */
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
     SecurityFilterChain actuatorFilterChain(HttpSecurity http, ProblemWriter problems) {
         return stateless(http.securityMatcher(EndpointRequest.toAnyEndpoint()), problems)
             .authorizeHttpRequests(routes -> routes
-                .requestMatchers(EndpointRequest.to(HealthEndpoint.class)).permitAll()
+                .requestMatchers(EndpointRequest.toLinks()).permitAll()
+                .requestMatchers(EndpointRequest.to(PublicEndpoints.MONITORING.toArray(String[]::new))).permitAll()
                 .anyRequest().hasRole(Role.ADMIN.name()))
             .build();
     }
@@ -43,6 +44,7 @@ class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemWriter problems) {
         return stateless(http, problems)
             .authorizeHttpRequests(routes -> routes
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.POST, PublicEndpoints.OPERATIONS.toArray(String[]::new)).permitAll()
                 .requestMatchers(HttpMethod.GET, PublicEndpoints.DOCUMENTATION.toArray(String[]::new)).permitAll()
                 .requestMatchers(API).authenticated()
