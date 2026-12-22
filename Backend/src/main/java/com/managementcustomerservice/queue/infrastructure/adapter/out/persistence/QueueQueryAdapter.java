@@ -1,0 +1,83 @@
+package com.managementcustomerservice.queue.infrastructure.adapter.out.persistence;
+
+import com.managementcustomerservice.queue.application.dto.AssignedCashierView;
+import com.managementcustomerservice.queue.application.dto.CashRegisterView;
+import com.managementcustomerservice.queue.application.dto.TicketView;
+import com.managementcustomerservice.queue.application.dto.TicketViewer;
+import com.managementcustomerservice.queue.application.port.out.QueueQueryPort;
+import com.managementcustomerservice.queue.domain.model.RegisterOccupancy;
+import com.managementcustomerservice.queue.domain.model.TicketStatus;
+import com.managementcustomerservice.shared.application.dto.PageQuery;
+import com.managementcustomerservice.shared.application.dto.PageResult;
+import com.managementcustomerservice.shared.infrastructure.adapter.out.persistence.SearchPattern;
+import com.managementcustomerservice.shared.infrastructure.adapter.out.persistence.SqlPageReader;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.DataClassRowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Repository
+@RequiredArgsConstructor
+class QueueQueryAdapter implements QueueQueryPort {
+    private static final String REGISTERS = """
+        select r.id,r.name,case when s.id is null then 'AVAILABLE' when s.id=:session then 'CURRENT'
+        when s.user_id=:account then 'PREVIOUS' else 'OCCUPIED' end occupancy
+        from registers r left join sessions s on s.id=r.session_id and s.expires_at>now()
+        where r.deleted_at is null and r.name ilike :pattern escape '!'
+        """;
+    private static final String CASHIERS = """
+        select a.register_id,s.id,s.username from assignments a join staff s on s.id=a.cashier_id
+        where a.register_id in (:registers) order by a.slot
+        """;
+    private static final String TICKETS = """
+        select t.id,t.customer_id,c.first_name || ' ' || c.last_name customer_name,t.code,t.type,t.status,
+        t.register_id,r.name register_name,t.cashier_id,s.username cashier_name from tickets t
+        join customers c on c.id=t.customer_id left join registers r on r.id=t.register_id
+        left join staff s on s.id=t.cashier_id where t.deleted_at is null and c.deleted_at is null
+        and t.status=coalesce(cast(:status as varchar),t.status) and t.code ilike :pattern escape '!'
+        and (:role in ('ADMIN','MANAGER') or (:role='CASHIER' and t.cashier_id=:account)
+        or (:role='CUSTOMER' and c.user_id=:account))
+        """;
+    private final SqlPageReader pages;
+    private final JdbcClient jdbc;
+
+    private record RegisterRow(long id, String name, RegisterOccupancy occupancy) {
+    }
+
+    private record AssignmentRow(long registerId, long id, String username) {
+    }
+
+    @Override
+    public PageResult<CashRegisterView> findRegisters(PageQuery query, long accountId, UUID sessionId) {
+        var page = pages.read(RegisterRow.class, query, REGISTERS, "name",
+            Map.of("session", sessionId, "account", accountId, "pattern", SearchPattern.containing(query.text())));
+        var cashiers = findCashiers(page.rows().stream().map(RegisterRow::id).toList());
+        var rows = page.rows().stream().map(row -> new CashRegisterView(row.id(), row.name(), row.occupancy(),
+            cashiers.getOrDefault(row.id(), List.of()))).toList();
+        return new PageResult<>(rows, page.page(), page.size(), page.total());
+    }
+
+    private Map<Long, List<AssignedCashierView>> findCashiers(List<Long> registers) {
+        if (registers.isEmpty()) return Map.of();
+        return jdbc.sql(CASHIERS).param("registers", registers).query(new DataClassRowMapper<>(AssignmentRow.class))
+            .stream().collect(Collectors.groupingBy(AssignmentRow::registerId,
+                Collectors.mapping(row -> new AssignedCashierView(row.id(), row.username()), Collectors.toList())));
+    }
+
+    @Override
+    public PageResult<TicketView> findTickets(PageQuery query, TicketViewer viewer, TicketStatus status) {
+        var values = new HashMap<String, Object>();
+        values.put("status", status == null ? null : status.name());
+        values.put("pattern", SearchPattern.containing(query.text()));
+        values.put("role", viewer.role().name());
+        values.put("account", viewer.accountId());
+        return pages.read(TicketView.class, query, TICKETS, "id desc", values);
+    }
+}

@@ -1,0 +1,84 @@
+package com.managementcustomerservice.billing.infrastructure.adapter.out.persistence;
+
+import com.managementcustomerservice.billing.application.dto.ContractView;
+import com.managementcustomerservice.billing.application.port.out.ContractRepositoryPort;
+import com.managementcustomerservice.billing.domain.model.Contract;
+import com.managementcustomerservice.billing.domain.model.ContractStatus;
+import com.managementcustomerservice.shared.application.dto.PageQuery;
+import com.managementcustomerservice.shared.application.dto.PageResult;
+import com.managementcustomerservice.shared.infrastructure.adapter.out.persistence.SqlPageReader;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Repository
+@RequiredArgsConstructor
+class ContractPersistenceAdapter implements ContractRepositoryPort {
+    private static final Set<ContractStatus> CURRENT = Arrays.stream(ContractStatus.values())
+        .filter(ContractStatus::isCurrent).collect(Collectors.toUnmodifiableSet());
+    private static final String SEARCH = """
+        select k.id,k.customer_id,c.first_name || ' ' || c.last_name customer_name,k.service_id,p.name service_name,
+        k.method_id,m.name method_name,k.start_date,k.end_date,k.status from contracts k
+        join customers c on c.id=k.customer_id join services p on p.id=k.service_id join methods m on m.id=k.method_id
+        where k.deleted_at is null and k.id=coalesce(cast(:number as bigint),k.id)
+        and k.customer_id=coalesce(cast(:customer as bigint),k.customer_id)
+        """;
+    private final ContractJpaRepository repository;
+    private final ServicePlanJpaRepository plans;
+    private final PaymentMethodJpaRepository methods;
+    private final BillingEntityMapper mapper;
+    private final SqlPageReader pages;
+    private final Clock clock;
+
+    @Override
+    public Optional<Contract> findForUpdate(long id) {
+        return repository.findForUpdate(id).map(mapper::toDomain);
+    }
+
+    @Override
+    public long save(Contract contract) {
+        var entity = contract.getId() == null ? new ContractEntity() : repository.getReferenceById(contract.getId());
+        mapper.update(contract, entity);
+        entity.setService(plans.getReferenceById(contract.getServiceId()));
+        entity.setMethod(methods.getReferenceById(contract.getMethodId()));
+        return repository.saveAndFlush(entity).getId();
+    }
+
+    @Override
+    public void retire(long id) {
+        var entity = repository.getReferenceById(id);
+        entity.retire(clock.instant());
+        repository.saveAndFlush(entity);
+    }
+
+    @Override
+    public boolean existsCurrentForCustomer(long customerId, LocalDate today) {
+        return repository.existsByCustomerIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(customerId, CURRENT, today);
+    }
+
+    @Override
+    public boolean existsCurrentForService(long serviceId, LocalDate today) {
+        return repository.existsByServiceIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(serviceId, CURRENT, today);
+    }
+
+    @Override
+    public boolean existsCurrentForMethod(long methodId, LocalDate today) {
+        return repository.existsByMethodIdAndStatusInAndEndDateGreaterThanEqualAndDeletedAtIsNull(methodId, CURRENT, today);
+    }
+
+    @Override
+    public PageResult<ContractView> search(PageQuery query, Long customerId) {
+        var values = new HashMap<String, Object>();
+        values.put("number", query.text().isEmpty() ? null : RecordNumber.parse(query.text()));
+        values.put("customer", customerId);
+        return pages.read(ContractView.class, query, SEARCH, "id desc", values);
+    }
+}

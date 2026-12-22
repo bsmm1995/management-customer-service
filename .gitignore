@@ -3,7 +3,9 @@
 .gradle/
 .kotlin/
 build/
-out/
+# Anchored, because the hexagonal packages are also named out.
+/out/
+/Backend/out/
 target/
 *.class
 *.jar
