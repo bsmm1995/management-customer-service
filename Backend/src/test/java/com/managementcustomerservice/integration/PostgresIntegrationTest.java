@@ -1,6 +1,7 @@
 package com.managementcustomerservice.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import liquibase.exception.LiquibaseException;
 import org.junit.jupiter.api.BeforeAll;
@@ -61,6 +62,14 @@ class PostgresIntegrationTest {
             } finally {
                 connection.rollback();
             }
+        }
+    }
+
+    @Test
+    void menuRejectsUnknownRoles() throws SQLException {
+        try (var connection = PostgresTestDatabase.connect(); var statement = connection.createStatement()) {
+            assertThatThrownBy(() -> statement.execute("insert into menu(role,path,position) values ('CASHER','tickets',1)"))
+                .isInstanceOf(SQLException.class).hasMessageContaining("menu_role_check");
         }
     }
 }

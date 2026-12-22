@@ -13,6 +13,19 @@ The exercise leaves some points open. This page records how each one was read, w
 | Page 3: a ticket has two letters and four digits | Numbering restarts every day and stops at 9999 with `DAILY_TICKETS_EXHAUSTED` | A fifth digit would break the requested format. |
 | Page 2: the cashier registers payments, without further rules | A payment covers one or more whole months of the price agreed in the contract | Without this rule any amount would settle a ticket. |
 
+## Statuses, types and roles without their own tables
+
+The example schema has the tables `userstatus`, `statuscontract`, `attentionstatus`, `attentiontype` and `rol`. The exercise allows changing it, and one question decided each case: can an administrator add a value without changing the code?
+
+| Values | Storage | Reason |
+| --- | --- | --- |
+| Payment methods | Table `methods` | The administrator creates them from the console, and no rule depends on a particular one. |
+| Roles, account, ticket and contract statuses, ticket types | Java enum and a column with a `CHECK` | Each value has rules in the code. A new row would do nothing until somebody programs its behavior. |
+
+A single catalog table for all of them was rejected. A simple foreign key to it would accept a ticket status in a contract, and it would tie the identity, queue and billing modules to the same table.
+
+The cost is that a new status needs a migration and a deployment. If permissions become configurable, roles should move to their own table.
+
 ## What was added without being requested
 
 | Addition | Reason |
