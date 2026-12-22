@@ -2,7 +2,7 @@
   "info": {
     "name": "Customer service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run requests individually against a disposable test database. Set loginUsername and loginPassword in a private local environment. Use operator1 and the initial admin password for the first login. Sign in again when switching roles. Identifiers are UUIDs. Successful creates save them in collection variables, and the lists of registers, services and payment methods fill the ones that are still empty, so send those lists first. Check targets before editing, deleting or cancelling. Set cashierId, registerId and ticketId to match the assignment. The resetToken comes from the reset email. Do not export live credentials or session tokens."
+    "description": "Import it and run the Start here folder: it creates the sample accounts, signs in with every role and fills the variables. Then send any request of the other folders, which follow the tags of the API contract. Each request already uses the token of a role that can run it.\n\nThe first request uses operator1 and the sample ADMIN_PASSWORD of .env.example. If your .env has another password, set it as the current value of loginPassword and do not export it. The sample accounts use samplePassword.\n\nCreated records use new names every time, so requests can be repeated. The email of forgot arrives at Mailpit, http://localhost:8025. Copy the token of its link to resetToken before sending reset. Use only a local test database."
   },
   "variable": [
     {
@@ -10,16 +10,12 @@
       "value": "http://localhost:8080/api/v1"
     },
     {
-      "key": "token",
-      "value": ""
-    },
-    {
       "key": "loginUsername",
       "value": "operator1"
     },
     {
       "key": "loginPassword",
-      "value": ""
+      "value": "LocalReview2026"
     },
     {
       "key": "resetToken",
@@ -108,1611 +104,2284 @@
     {
       "key": "monthlyPrice",
       "value": "19.99"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "managerToken",
+      "value": ""
+    },
+    {
+      "key": "cashierToken",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "managerUsername",
+      "value": "demomanager1"
+    },
+    {
+      "key": "cashierUsername",
+      "value": "democashier1"
+    },
+    {
+      "key": "customerUsername",
+      "value": "democustomer1"
+    },
+    {
+      "key": "samplePassword",
+      "value": "Sample123"
+    },
+    {
+      "key": "registerName",
+      "value": "Demo register"
+    },
+    {
+      "key": "identification",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    },
+    {
+      "key": "ticketType",
+      "value": "SUBSCRIPTION"
     }
   ],
   "item": [
     {
-      "name": "login",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/auth/login",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{{loginPayload}}"
+      "name": "Start here",
+      "description": "Run this folder once, in order. It creates one sample account per role, signs in with all of them and fills the identifiers. Run it again when the tokens expire after 30 minutes.",
+      "item": [
+        {
+          "name": "1. Sign in as administrator",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{loginPayload}}"
+            },
+            "description": "Validate credentials and issue a short-lived bearer token.\n\n**Public.**"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const username = pm.variables.get('loginUsername');",
+                  "const password = pm.variables.get('loginPassword');",
+                  "pm.collectionVariables.set('adminToken', '');",
+                  "if (!username || !password) throw new Error('Set loginUsername and loginPassword in the collection variables or in the selected environment.');",
+                  "pm.variables.set('loginPayload', JSON.stringify({username, password}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.code === 200 ? pm.response.json().data.token : '');"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Validate credentials and issue a short-lived bearer token.\n\n**Public.**"
-      },
-      "event": [
         {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const username = pm.variables.get('loginUsername');",
-              "const password = pm.variables.get('loginPassword');",
-              "pm.collectionVariables.set('token', '');",
-              "if (!username || !password) throw new Error('Set loginUsername and loginPassword in a private environment.');",
-              "pm.variables.set('loginPayload', JSON.stringify({username, password}));"
-            ]
-          }
+          "name": "2. Create the manager",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{managerUsername}}\",\n  \"email\": \"{{managerUsername}}@example.org\",\n  \"role\": \"MANAGER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Sample manager. A 409 means that it already exists from an earlier run."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
-              "pm.collectionVariables.set('token', pm.response.code === 200 ? pm.response.json().data.token : '');"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "forgot",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/auth/forgot",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"maria@example.org\"\n}"
+          "name": "3. Create the cashier",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{cashierUsername}}\",\n  \"email\": \"{{cashierUsername}}@example.org\",\n  \"role\": \"CASHIER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Sample cashier. A 409 means that it already exists from an earlier run."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Send a single-use link to a registered address without revealing membership.\n\n**Public.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "reset",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/auth/reset",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"Sample123\"\n}"
+          "name": "4. Register a customer account",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/registration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{$timestamp}}\",\n  \"email\": \"{{customerUsername}}@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"{{customerUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Sample customer with web access. A 409 means that it already exists from an earlier run."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Consume a reset token and invalidate previous sessions.\n\n**Public.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "logout",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/auth/logout",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "5. Sign in as manager",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{managerUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Stores managerToken."
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Revoke the current session.\n\n**Any signed-in role.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));",
-              "if (pm.response.code === 204) pm.collectionVariables.set('token', '');"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "profile",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/profile",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Return the current account and today's activity in Ecuador.\n\n**Any signed-in role.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "menu",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/menu?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Load authorized navigation entries for the current role. Results use a stable server-defined order.\n\n**Any signed-in role.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "users",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/users?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Administrators see staff. Managers see their own pending requests. Results use a stable server-defined order.\n\n**Roles: administrator, manager.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "createUser",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/users",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"mrivera1\",\n  \"email\": \"maria@example.org\",\n  \"role\": \"MANAGER\",\n  \"password\": \"Sample123\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('managerToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Administrators create active staff. Manager requests require approval.\n\n**Roles: administrator, manager.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('userId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "editUser",
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/users/{{userId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "6. Sign in as cashier",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{cashierUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Stores cashierToken."
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"mrivera1\",\n  \"email\": \"maria@example.org\",\n  \"role\": \"MANAGER\",\n  \"status\": \"ACTIVE\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('cashierToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Update staff details and state after approval.\n\n**Roles: administrator.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "approve",
-      "request": {
-        "method": "PATCH",
-        "url": "{{baseUrl}}/users/{{userId}}/approval",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "7. Sign in as customer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{customerUsername}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Stores customerToken."
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Approve a pending staff account as administrator.\n\n**Roles: administrator.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "deleteUser",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/users/{{userId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Deactivate a staff account and revoke access.\n\n**Roles: administrator.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "register",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/registration",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"0912345679\",\n  \"email\": \"customer8@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"customer8\",\n  \"password\": \"Sample123\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('customerToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Create a customer login and the mandatory subscription ticket atomically.\n\n**Public.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('customerId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "customers",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/customers?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "8. Load the cashier",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/profile",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "description": "Stores cashierId."
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Search active customers by name as cashier. Results use a stable server-defined order.\n\n**Roles: cashier.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "createCustomer",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/customers",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"0912345678\",\n  \"email\": \"maria@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('cashierId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Register a new customer as cashier.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('customerId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "lookup",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/customers/lookup",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "9. Create the register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/registers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{registerName}}\"\n}"
+            },
+            "description": "Sample register. A 409 means that it already exists from an earlier run."
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"identification\": \"0912345678\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201 or 409', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Find a customer by exact identification without putting it in a URL.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "editCustomer",
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/customers/{{customerId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "10. Load the register",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/registers?search={{registerName}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Stores registerId."
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"0912345678\",\n  \"email\": \"maria@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('registerId', pm.response.json().data[0]?.id ?? '');"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Update contact details as cashier.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "changeCustomerStatus",
-      "request": {
-        "method": "PATCH",
-        "url": "{{baseUrl}}/customers/{{customerId}}/status",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "11. Load the plans",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Browse plans with equipment and monthly price in USD. Results use a stable server-defined order.\n\n**Any signed-in role.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"{{customerStatus}}\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('serviceId')) pm.collectionVariables.set('serviceId', pm.response.json().data[0]?.id ?? '');",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('nextServiceId')) pm.collectionVariables.set('nextServiceId', pm.response.json().data[1]?.id ?? '');",
+                  "if (pm.response.code === 200 && pm.response.json().data.length) pm.collectionVariables.set('monthlyPrice', pm.response.json().data[0].price);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement is a separate operation.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "deleteCustomer",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/customers/{{customerId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "12. Load the payment methods",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/payment-methods?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Browse available payment methods. Results use a stable server-defined order.\n\n**Any signed-in role.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Retire a customer without an open contract.\n\n**Roles: cashier.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "registers",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/registers?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Show register availability to staff. Results use a stable server-defined order.\n\n**Roles: administrator, manager, cashier.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200 && !pm.collectionVariables.get('registerId')) pm.collectionVariables.set('registerId', pm.response.json().data[0]?.id ?? '');"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "createRegister",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/registers",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"C01\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('methodId')) pm.collectionVariables.set('methodId', pm.response.json().data[0]?.id ?? '');",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('nextMethodId')) pm.collectionVariables.set('nextMethodId', pm.response.json().data[1]?.id ?? '');"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Names are unique among active records.\n\n**Roles: administrator.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('newRegisterId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "editRegister",
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/registers/{{newRegisterId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "13. Create a customer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{identification}}\",\n  \"email\": \"maria@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\"\n}"
+            },
+            "description": "Register a new customer as cashier.\n\n**Roles: cashier.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"C01\"\n}"
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('identification', String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('customerId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "**Roles: administrator.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "deleteRegister",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/registers/{{newRegisterId}}",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "cashiers",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/cashiers?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "14. Assign the cashier",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/registers/{{registerId}}/assignments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cashierId\": \"{{cashierId}}\"\n}"
+            },
+            "description": "Assigns the sample cashier to the sample register. A 409 means that it is already assigned."
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Managers use numeric identifiers from this directory when assigning registers and tickets. No contact details are returned.\n\n**Roles: manager.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "assign",
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/registers/{{registerId}}/assignments",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"cashierId\": \"{{cashierId}}\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204 or 409', () => pm.expect(pm.response.code).to.be.oneOf([204, 409]));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Assign a cashier to an available slot as manager.\n\n**Roles: manager.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
+          "name": "15. Open the register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/registers/{{registerId}}/session",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "description": "Leaves the cashier ready to serve tickets."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "unassign",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/registers/{{registerId}}/assignments/{{cashierId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Release a cashier slot after closing the session.\n\n**Roles: manager.**"
-      },
-      "event": [
+      "name": "Authentication",
+      "description": "Sign-in, sign-out and password recovery.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "openRegister",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/registers/{{registerId}}/session",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{loginPayload}}"
+            },
+            "description": "Validate credentials and issue a short-lived bearer token.\n\n**Public.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Open an exclusive session as an assigned cashier.\n\n**Roles: cashier.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "closeRegister",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/registers/{{registerId}}/session",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Close your register session after finishing service.\n\n**Roles: cashier.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "tickets",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/tickets?page={{page}}&size={{size}}&status={{ticketStatus}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Customers see their own tickets. Cashiers see their assignments. Search by code. Results use a stable server-defined order.\n\n**Any signed-in role.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "createTicket",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/tickets",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"type\": \"SUBSCRIPTION\"\n}"
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const username = pm.variables.get('loginUsername');",
+                  "const password = pm.variables.get('loginPassword');",
+                  "pm.collectionVariables.set('adminToken', '');",
+                  "if (!username || !password) throw new Error('Set loginUsername and loginPassword in the collection variables or in the selected environment.');",
+                  "pm.variables.set('loginPayload', JSON.stringify({username, password}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.code === 200 ? pm.response.json().data.token : '');"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Issue a ticket at the counter for an existing customer.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('ticketId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "requestTicket",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/tickets/mine",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "forgot",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/forgot",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\"\n}"
+            },
+            "description": "Send a single-use link to a registered address without revealing membership.\n\n**Public.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"type\": \"SUBSCRIPTION\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Request service for the authenticated customer.\n\n**Roles: customer.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('ticketId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "routeTicket",
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/tickets/{{ticketId}}/assignment",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "reset",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/reset",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Consume a reset token and invalidate previous sessions.\n\n**Public.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"registerId\": \"{{registerId}}\",\n  \"cashierId\": \"{{cashierId}}\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Assign a waiting ticket to a register and cashier as manager.\n\n**Roles: manager.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
+          "name": "logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Revoke the current session.\n\n**Any signed-in role.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set('adminToken', '');"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "startTicket",
-      "request": {
-        "method": "PATCH",
-        "url": "{{baseUrl}}/tickets/{{ticketId}}/start",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Begin service at the assigned open register.\n\n**Roles: cashier.**"
-      },
-      "event": [
+      "name": "Profile",
+      "description": "Signed-in account and its authorized navigation.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "deleteTicket",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/tickets/{{ticketId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/profile",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Return the current account and today's activity in Ecuador.\n\n**Any signed-in role.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Cancel a waiting ticket as manager.\n\n**Roles: manager.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "services",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/services?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Browse plans with equipment and monthly price in USD. Results use a stable server-defined order.\n\n**Any signed-in role.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200 && !pm.collectionVariables.get('serviceId')) pm.collectionVariables.set('serviceId', pm.response.json().data[0]?.id ?? '');",
-              "if (pm.response.code === 200 && !pm.collectionVariables.get('nextServiceId')) pm.collectionVariables.set('nextServiceId', pm.response.json().data[1]?.id ?? '');",
-              "if (pm.response.code === 200 && pm.response.json().data.length) pm.collectionVariables.set('monthlyPrice', pm.response.json().data[0].price);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "createService",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/services",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Fiber 200\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Names are unique among active records.\n\n**Roles: administrator.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('newServiceId', pm.response.json().data.id);"
-            ]
-          }
+          "name": "menu",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Load authorized navigation entries for the current role. Results use a stable server-defined order.\n\n**Any signed-in role.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "editService",
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/services/{{newServiceId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "Users",
+      "description": "Staff accounts and approvals.",
+      "item": [
+        {
+          "name": "users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Administrators see staff. Managers see their own pending requests. Results use a stable server-defined order.\n\n**Roles: administrator, manager.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Fiber 200\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "**Roles: administrator.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "deleteService",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/services/{{newServiceId}}",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "methods",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/payment-methods?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "createUser",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user{{$timestamp}}\",\n  \"email\": \"{{userEmail}}\",\n  \"role\": \"CASHIER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Administrators create active staff. Manager requests require approval.\n\n**Roles: administrator, manager.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Browse available payment methods. Results use a stable server-defined order.\n\n**Any signed-in role.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200 && !pm.collectionVariables.get('methodId')) pm.collectionVariables.set('methodId', pm.response.json().data[0]?.id ?? '');",
-              "if (pm.response.code === 200 && !pm.collectionVariables.get('nextMethodId')) pm.collectionVariables.set('nextMethodId', pm.response.json().data[1]?.id ?? '');"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "createMethod",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/payment-methods",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Mobile wallet\"\n}"
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userEmail', `user${Date.now()}@example.org`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('userId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Names are unique among active records.\n\n**Roles: administrator.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('newMethodId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "editMethod",
-      "request": {
-        "method": "PUT",
-        "url": "{{baseUrl}}/payment-methods/{{newMethodId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "editUser",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"edited{{$timestamp}}\",\n  \"email\": \"{{userEmail}}\",\n  \"role\": \"CASHIER\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "description": "Update staff details and state after approval.\n\n**Roles: administrator.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Mobile wallet\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "**Roles: administrator.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "deleteMethod",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/payment-methods/{{newMethodId}}",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "contracts",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/contracts?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "requestUser",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user{{$timestamp}}\",\n  \"email\": \"{{userEmail}}\",\n  \"role\": \"CASHIER\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "A manager requests a staff account. Send approve afterwards to activate it as administrator.\n\n**Roles: manager.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Search contracts by number as cashier. Results use a stable server-defined order.\n\n**Roles: administrator, cashier.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "subscribe",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/contracts",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"serviceId\": \"{{serviceId}}\",\n  \"methodId\": \"{{methodId}}\",\n  \"endDate\": \"2099-01-01\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('userEmail', `user${Date.now()}@example.org`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('userId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Create a subscription and complete its ticket.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('contractId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "changePlan",
-      "request": {
-        "method": "PATCH",
-        "url": "{{baseUrl}}/contracts/{{contractId}}/plan",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "approve",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/users/{{userId}}/approval",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Approve a pending staff account as administrator.\n\n**Roles: administrator.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"serviceId\": \"{{nextServiceId}}\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Replace a contract while retaining its end date.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) pm.collectionVariables.set('previousContractId', pm.collectionVariables.get('contractId'));",
-              "if (pm.response.code === 200) pm.collectionVariables.set('contractId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "changeMethod",
-      "request": {
-        "method": "PATCH",
-        "url": "{{baseUrl}}/contracts/{{contractId}}/method",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "deleteUser",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Deactivate a staff account and revoke access.\n\n**Roles: administrator.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"methodId\": \"{{nextMethodId}}\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Update the payment method on a current contract.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
+          "name": "cashiers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cashiers?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "description": "Managers use numeric identifiers from this directory when assigning registers and tickets. No contact details are returned.\n\n**Roles: manager.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "cancel",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/contracts/{{contractId}}/cancellation",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "Customers",
+      "description": "Customer records and self-registration.",
+      "item": [
+        {
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/registration",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{$timestamp}}\",\n  \"email\": \"client{{$timestamp}}@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\",\n  \"username\": \"client{{$timestamp}}\",\n  \"password\": \"{{samplePassword}}\"\n}"
+            },
+            "description": "Create a customer login and the mandatory subscription ticket atomically.\n\n**Public.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"ticketId\": \"{{ticketId}}\"\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "End the agreement today and preserve its history.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "archive",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/contracts/{{contractId}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "description": "Search active customers by name as cashier. Results use a stable server-defined order.\n\n**Roles: cashier.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Archive a terminated agreement as administrator.\n\n**Roles: administrator.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "pay",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/payments",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"contractId\": \"{{contractId}}\",\n  \"ticketId\": \"{{ticketId}}\",\n  \"amount\": {{monthlyPrice}}\n}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
-        "description": "Record a payment against a current agreement in USD.\n\n**Roles: cashier.**"
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set('paymentId', pm.response.json().data.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "payments",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/payments?page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "createCustomer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{identification}}\",\n  \"email\": \"maria@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\"\n}"
+            },
+            "description": "Register a new customer as cashier.\n\n**Roles: cashier.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "List receipts by contract number as cashier. Results use a stable server-defined order.\n\n**Roles: administrator, cashier.**"
-      },
-      "event": [
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('identification', String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('customerId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "voidPayment",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/payments/{{paymentId}}",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "The record is retained for audit. Its amount cannot be edited.\n\n**Roles: administrator.**"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "dashboard",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/dashboard",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+          "name": "lookup",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/customers/lookup",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identification\": \"{{identification}}\"\n}"
+            },
+            "description": "Find a customer by exact identification without putting it in a URL.\n\n**Roles: cashier.**"
           },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Show account state and staffing activity within an inclusive date range.\n\n**Roles: administrator.**"
-      },
-      "event": [
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
+          "name": "editCustomer",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"María\",\n  \"lastName\": \"Rivera\",\n  \"identification\": \"{{identification}}\",\n  \"email\": \"maria@example.org\",\n  \"phone\": \"0991234567\",\n  \"address\": \"Avenida Amazonas 123, Quito\",\n  \"addressReference\": \"Across from the central park\"\n}"
+            },
+            "description": "Update contact details as cashier.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "changeCustomerStatus",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/customers/{{customerId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"{{customerStatus}}\"\n}"
+            },
+            "description": "Cashiers can suspend an account with no outstanding service. This revokes linked sessions. Retirement is a separate operation.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "deleteCustomer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "description": "Retire a customer without an open contract.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "activity",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/dashboard/activity?group={{activityGroup}}&page={{page}}&size={{size}}",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "description": "Lists active registers, cashiers or managers with their completed tickets, busiest first.\n\n**Roles: administrator.**"
-      },
-      "event": [
+      "name": "Cash registers",
+      "description": "Registers, cashier assignment and exclusive sessions.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
+          "name": "registers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/registers?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Show register availability to staff. Results use a stable server-defined order.\n\n**Roles: administrator, manager, cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('registerId')) pm.collectionVariables.set('registerId', pm.response.json().data[0]?.id ?? '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "createRegister",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/registers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Register {{$timestamp}}\"\n}"
+            },
+            "description": "Names are unique among active records.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('newRegisterId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "editRegister",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/registers/{{newRegisterId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Edited register {{$timestamp}}\"\n}"
+            },
+            "description": "**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "deleteRegister",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/registers/{{newRegisterId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "assign",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/registers/{{registerId}}/assignments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cashierId\": \"{{cashierId}}\"\n}"
+            },
+            "description": "Assign a cashier to an available slot as manager.\n\n**Roles: manager.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "unassign",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/registers/{{registerId}}/assignments/{{cashierId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "description": "Release a cashier slot after closing the session.\n\n**Roles: manager.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "openRegister",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/registers/{{registerId}}/session",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "description": "Open an exclusive session as an assigned cashier.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "closeRegister",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/registers/{{registerId}}/session",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "description": "Close your register session after finishing service.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "description": "Ticket issue, assignment and service.\n\nEach ticket serves one operation. Send createTicket, routeTicket and startTicket, then the operation: subscribe, pay, changePlan, changeMethod or cancel. After each one, ticketType moves to the next type in that order.",
+      "item": [
+        {
+          "name": "tickets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tickets?page={{page}}&size={{size}}&status={{ticketStatus}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "description": "Customers see their own tickets. Cashiers see their assignments. Search by code. Results use a stable server-defined order.\n\n**Any signed-in role.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "createTicket",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tickets",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"type\": \"{{ticketType}}\"\n}"
+            },
+            "description": "Issue a ticket at the counter for an existing customer.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('ticketId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "requestTicket",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tickets/mine",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SUBSCRIPTION\"\n}"
+            },
+            "description": "Request service for the authenticated customer.\n\n**Roles: customer.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "routeTicket",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/assignment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registerId\": \"{{registerId}}\",\n  \"cashierId\": \"{{cashierId}}\"\n}"
+            },
+            "description": "Assign a waiting ticket to a register and cashier as manager.\n\n**Roles: manager.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "startTicket",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/start",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "description": "Begin service at the assigned open register.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "deleteTicket",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "description": "Cancel a waiting ticket as manager.\n\n**Roles: manager.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service plans",
+      "description": "Internet plan catalog.",
+      "item": [
+        {
+          "name": "services",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Browse plans with equipment and monthly price in USD. Results use a stable server-defined order.\n\n**Any signed-in role.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('serviceId')) pm.collectionVariables.set('serviceId', pm.response.json().data[0]?.id ?? '');",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('nextServiceId')) pm.collectionVariables.set('nextServiceId', pm.response.json().data[1]?.id ?? '');",
+                  "if (pm.response.code === 200 && pm.response.json().data.length) pm.collectionVariables.set('monthlyPrice', pm.response.json().data[0].price);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "createService",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/services",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fiber {{$timestamp}}\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
+            },
+            "description": "Names are unique among active records.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('newServiceId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "editService",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/services/{{newServiceId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Edited fiber {{$timestamp}}\",\n  \"description\": \"Residential fiber\",\n  \"equipment\": \"Wi-Fi 6 router\",\n  \"speedMbps\": 200,\n  \"price\": 24.99\n}"
+            },
+            "description": "**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "deleteService",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/services/{{newServiceId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payment methods",
+      "description": "Payment method catalog.",
+      "item": [
+        {
+          "name": "methods",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/payment-methods?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Browse available payment methods. Results use a stable server-defined order.\n\n**Any signed-in role.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('methodId')) pm.collectionVariables.set('methodId', pm.response.json().data[0]?.id ?? '');",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('nextMethodId')) pm.collectionVariables.set('nextMethodId', pm.response.json().data[1]?.id ?? '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "createMethod",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payment-methods",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Method {{$timestamp}}\"\n}"
+            },
+            "description": "Names are unique among active records.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('newMethodId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "editMethod",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/payment-methods/{{newMethodId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Edited method {{$timestamp}}\"\n}"
+            },
+            "description": "**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "deleteMethod",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/payment-methods/{{newMethodId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "The record is retained for audit and rejected while it is in use.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contracts",
+      "description": "Subscription lifecycle.\n\nEach ticket serves one operation. Send createTicket, routeTicket and startTicket, then the operation: subscribe, pay, changePlan, changeMethod or cancel. After each one, ticketType moves to the next type in that order.",
+      "item": [
+        {
+          "name": "contracts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/contracts?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Search contracts by number as cashier. Results use a stable server-defined order.\n\n**Roles: administrator, cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "subscribe",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/contracts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"serviceId\": \"{{serviceId}}\",\n  \"methodId\": \"{{methodId}}\",\n  \"endDate\": \"2099-01-01\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
+            },
+            "description": "Create a subscription and complete its ticket.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('contractId', pm.response.json().data.id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('ticketType', 'PAYMENT');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "changePlan",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/contracts/{{contractId}}/plan",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{nextServiceId}}\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
+            },
+            "description": "Replace a contract while retaining its end date.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('previousContractId', pm.collectionVariables.get('contractId'));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('contractId', pm.response.json().data.id);",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('ticketType', 'CHANGE_METHOD');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "changeMethod",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/contracts/{{contractId}}/method",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"methodId\": \"{{nextMethodId}}\",\n  \"ticketId\": \"{{ticketId}}\"\n}"
+            },
+            "description": "Update the payment method on a current contract.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set('ticketType', 'CANCELLATION');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancel",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/contracts/{{contractId}}/cancellation",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketId\": \"{{ticketId}}\"\n}"
+            },
+            "description": "End the agreement today and preserve its history.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set('ticketType', 'SUBSCRIPTION');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "archive",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/contracts/{{contractId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Archive a terminated agreement as administrator.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "description": "Payments against current contracts.",
+      "item": [
+        {
+          "name": "pay",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cashierToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractId\": \"{{contractId}}\",\n  \"ticketId\": \"{{ticketId}}\",\n  \"amount\": {{monthlyPrice}}\n}"
+            },
+            "description": "Record a payment against a current agreement in USD.\n\n**Roles: cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('paymentId', pm.response.json().data.id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('ticketType', 'CHANGE_PLAN');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "payments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/payments?page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "List receipts by contract number as cashier. Results use a stable server-defined order.\n\n**Roles: administrator, cashier.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "voidPayment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/payments/{{paymentId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "The record is retained for audit. Its amount cannot be edited.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Administrator indicators.",
+      "item": [
+        {
+          "name": "dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Show account state and staffing activity within an inclusive date range.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "activity",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/activity?group={{activityGroup}}&page={{page}}&size={{size}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "description": "Lists active registers, cashiers or managers with their completed tickets, busiest first.\n\n**Roles: administrator.**"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

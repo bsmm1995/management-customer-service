@@ -26,7 +26,7 @@ You need Docker with Compose, and ports 8080, 8081 and 8025 free. The first buil
    node scripts/demo-data.mjs
    ```
 
-   The usernames and passwords are written to `.env.demo`. Run it once, on an empty installation.
+   The usernames and passwords are written to `.env.demo`. Run it once, on an empty installation. After erasing the data, delete `.env.demo` before running it again.
 
 To stop, run `docker compose down`. Add `--volumes` to erase the data too. The database and the administrator keep the passwords of the first start, so erase the data if you change them in `.env`.
 
@@ -40,7 +40,7 @@ To stop, run `docker compose down`. Add `--volumes` to erase the data too. The d
 
 Every port is published on the loopback address only.
 
-To use Postman, import the [collection](postman/customer-service.postman_collection.json), set `loginUsername` and `loginPassword`, and send `login` first. It stores the token for the other requests.
+To use Postman, import the [collection](postman/customer-service.postman_collection.json) and run its `Start here` folder. It creates a sample account per role, signs in with all of them and fills the variables, so any other request can be sent. It uses the sample administrator password. If your `.env` has another `ADMIN_PASSWORD`, set it in the `loginPassword` variable.
 
 ## Where to find each deliverable
 

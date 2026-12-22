@@ -20,7 +20,7 @@ Page numbers refer to the exercise. The demo script described in the [README](..
 
 ## Using the Postman collection
 
-Send the requests one by one and sign in again to change role. Creating a record saves its identifier for the next requests. After a plan change, the old contract is in `previousContractId`. Copy it to `contractId` to archive it.
+Run the `Start here` folder first, and again when the tokens expire after 30 minutes. Then send the requests one by one. Each one uses the token of a role that can run it, and creating a record saves its identifier for the next requests. Every contract operation needs its own ticket: send `createTicket`, `routeTicket` and `startTicket`, and then `subscribe`, `pay`, `changePlan`, `changeMethod` or `cancel`, in that order. After a plan change, the old contract is in `previousContractId`. Copy it to `contractId` to archive it.
 
 ## Automated tests
 
