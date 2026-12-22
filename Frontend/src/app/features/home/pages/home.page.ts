@@ -6,6 +6,7 @@ import { SessionStore } from '@core/session/session.store';
 import { MyTickets } from '@features/tickets/components/my-tickets';
 import { TicketList } from '@features/tickets/components/ticket-list';
 import { UserList } from '@features/users/components/user-list';
+import { roleLabels } from '@shared/formatting/labels';
 import { Metric, MetricStrip } from '@shared/ui/metric-strip';
 import { PageHeader } from '@shared/ui/page-header';
 
@@ -22,6 +23,10 @@ const summaries = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@if (profile(); as person) {
     <app-page-header [heading]="'Hola, ' + person.username" [summary]="summaries[person.role]" />
+    <p class="mt-0 mb-4 flex flex-wrap column-gap-4 row-gap-2">
+      <span><i class="pi pi-id-card mr-2" aria-hidden="true"></i>{{ roles[person.role] }}</span>
+      <span><i class="pi pi-envelope mr-2" aria-hidden="true"></i>{{ person.email }}</span>
+    </p>
     @if (error()) {
       <p-message severity="error" class="mb-3 block">{{ error() }}</p-message>
     }
@@ -45,6 +50,7 @@ export class HomePage {
   private readonly sessions = inject(SessionService);
   protected readonly profile = inject(SessionStore).profile;
   protected readonly summaries = summaries;
+  protected readonly roles = roleLabels;
   protected readonly error = signal('');
   protected readonly metrics = computed<Metric[]>(() => {
     const profile = this.profile();

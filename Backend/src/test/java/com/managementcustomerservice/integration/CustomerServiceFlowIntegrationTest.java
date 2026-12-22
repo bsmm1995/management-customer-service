@@ -89,11 +89,15 @@ class CustomerServiceFlowIntegrationTest {
         return result.get("data");
     }
 
-    private void matchesContract(String method, String path, int status, JsonNode data) {
+    private JsonNode operation(String method, String path) {
         String route = path.replaceAll("[?].*", "");
-        var operation = contract.get("paths").properties().stream()
+        return contract.get("paths").properties().stream()
             .filter(p -> ("/api/v1" + route).matches(p.getKey().replaceAll("[{][a-zA-Z]+}", "[0-9a-f-]{36}")))
             .map(p -> p.getValue().path(method.toLowerCase(Locale.ROOT))).filter(o -> !o.isMissingNode()).findFirst().orElseThrow();
+    }
+
+    private void matchesContract(String method, String path, int status, JsonNode data) {
+        var operation = operation(method, path);
         var schema = resolve(resolve(operation.at("/responses/" + status + "/content/application~1json/schema")).at("/properties/data"));
         for (JsonNode row : data.isArray() ? data : json.createArrayNode().add(data)) {
             var item = data.isArray() ? resolve(schema.get("items")) : schema;
@@ -117,6 +121,7 @@ class CustomerServiceFlowIntegrationTest {
 
     private void rejected(String user, String method, String path, int status, String code, Object body) throws Exception {
         assertThat(call(user, method, path, status, body).asString()).isEqualTo(code);
+        assertThat(operation(method, path).get("responses").has(String.valueOf(status))).as(method + " " + path).isTrue();
     }
 
     private String staff(String role, String prefix) throws Exception {

@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -71,6 +71,13 @@ describe('session', () => {
     http.expectOne((r) => r.url === '/api/v1/menu').flush({ data: [{ path: 'payments' }] });
     expect(session.active()).toBe(true);
     expect(session.menu()).toEqual(['payments']);
+  });
+
+  it('sends the token only to the API', () => {
+    open([]);
+    TestBed.inject(HttpClient).get('https://example.org/file').subscribe();
+    const request = http.expectOne('https://example.org/file').request;
+    expect(request.headers.has('Authorization')).toBe(false);
   });
 
   it('keeps nothing when the credentials are rejected', () => {

@@ -28,7 +28,10 @@ info:
     - Personal identifications travel in request bodies, never in addresses.
     - Requests are limited to 64 KB. Public operations accept 20 attempts per minute from each address.
 
-    ## Errors
+    ## Response codes
+
+    Success is reported by the status alone: `200` returns data, `201` returns the identifier of the new record and
+    `204` has no body.
 
     Failures wrap the problem in `error` and add the same `meta` as successful responses. The members of `error`
     follow RFC 9457. `error.code` is stable and safe to branch on. `error.errors` lists the rejected fields.
@@ -1768,6 +1771,8 @@ paths:
           $ref: '#/components/responses/CONFLICT'
         '413':
           $ref: '#/components/responses/PAYLOAD_TOO_LARGE'
+        '422':
+          $ref: '#/components/responses/AMOUNT_MISMATCH'
         '500':
           $ref: '#/components/responses/INTERNAL_SERVER_ERROR'
     get:
@@ -2424,6 +2429,26 @@ components:
               detail: The request body is too large.
               instance: /api/v1/resource
               code: PAYLOAD_TOO_LARGE
+    AMOUNT_MISMATCH:
+      description: The amount violates a business rule.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemResponse'
+          example:
+            meta:
+              requestId: 550e8400-e29b-41d4-a716-446655440000
+              timestamp: '2026-12-21T19:30:00Z'
+            error:
+              type: urn:problem:customer-service:amount-mismatch
+              title: Unprocessable Content
+              status: 422
+              detail: The amount must cover whole months of the agreed price.
+              instance: /api/v1/resource
+              code: AMOUNT_MISMATCH
     INVALID_END_DATE:
       description: The dates violate a business rule.
       headers:
