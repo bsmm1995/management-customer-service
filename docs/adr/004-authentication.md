@@ -15,7 +15,7 @@ Centralize authentication in [Spring Security](../../Backend/src/main/java/com/m
 3. Spring checks the signature, issuer and token lifetime. It verifies that the session remains valid and belongs to the user, that the role matches the current role and that the account is active and has not been soft-deleted.
 4. Use cases check roles through [CurrentUserPort](../../Backend/src/main/java/com/managementcustomerservice/shared/application/port/out/CurrentUserPort.java) and must enforce access to individual resources. A manager may propose an account, but only an administrator may approve it.
 5. Logout removes the current session. A password reset invalidates all sessions for that account. A valid session does not establish recent user activity.
-6. [RequestLimitFilter](../../Backend/src/main/java/com/managementcustomerservice/shared/infrastructure/adapter/in/rest/RequestLimitFilter.java) caps every body at 64 KB and public operations at 20 attempts per minute from each address. Repeated failures also lock the account for a time.
+6. [RequestLimitFilter](../../Backend/src/main/java/com/managementcustomerservice/shared/infrastructure/adapter/in/rest/filter/RequestLimitFilter.java) caps every body at 64 KB and public operations at 20 attempts per minute from each address. Repeated failures also lock the account for a time.
 7. Actuator `health`, `info`, `metrics` and `prometheus` need no token. `liquibase` requires an administrator. nginx does not publish any of them.
 
 ## Alternatives and consequences

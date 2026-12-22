@@ -11,6 +11,8 @@
 | [`shared`](../../Frontend/src/app/shared) | Forms, record lists, labels, formats and small visual components |
 | [`features`](../../Frontend/src/app/features) | One folder for each business area, loaded on demand |
 
+Every feature keeps its routed screens in `pages` and the parts they use in `components`.
+
 Services and models come from the generated client. Components are standalone, use signals and `OnPush`, and keep requests out of templates. Guards and menus guide navigation. The API decides permissions.
 
 Keep English names in code, documentation, addresses and API messages. Visible text uses Ecuadorian Spanish. Failure messages come from the stable `code` of a problem. The token lives in memory, so a browser reload signs out.
@@ -25,7 +27,7 @@ Each form declares typed [fields](../../Frontend/src/app/shared/forms/fields.ts)
 
 ## Lists
 
-[ResourceList](../../Frontend/src/app/shared/records/resource-list.ts) provides search, pagination, loading, empty and failed states. It shows a table on wide screens and cards on phones. A feature declares its columns and the actions of each role. All lists use zero-based pages, a default size of 10 and a maximum of 100. The server imposes a stable order and treats wildcard characters literally.
+[ResourceList](../../Frontend/src/app/shared/records/components/resource-list.ts) provides search, pagination, loading, empty and failed states. It shows a table on wide screens and cards on phones. A feature declares its columns and the actions of each role. All lists use zero-based pages, a default size of 10 and a maximum of 100. The server imposes a stable order and treats wildcard characters literally.
 
 ## Visual language
 

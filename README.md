@@ -42,7 +42,8 @@ Every port is published on the loopback address only. Use synthetic data.
 Backend/src/main/java/.../{identity,customer,queue,billing,reporting,shared}
   domain           rules, aggregates and errors, without frameworks
   application      port/in, port/out, use cases, commands and views
-  infrastructure   adapter/in/rest, adapter/out, integration and config
+  infrastructure   adapter/in/rest/{controller,mapper}, adapter/out/persistence/{adapter,entity,mapper,repository},
+                   adapter/out/{integration,mail,security} and config
 Frontend/src/app
   core             session, guards, interceptor, theme
   layout           public and signed-in frames
